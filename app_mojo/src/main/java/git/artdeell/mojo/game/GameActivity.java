@@ -7,7 +7,6 @@ import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_ENABLE_GYRO;
 import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_SUSTAINED_PERFORMANCE;
 import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_USE_ALTERNATE_SURFACE;
 import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_VIRTUAL_MOUSE_START;
-import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_ZINK_PREFER_SYSTEM_DRIVER;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -46,12 +45,13 @@ import com.kdt.LoggerView;
 
 import git.artdeell.mojo.BaseActivity;
 import git.artdeell.mojo.CallbackBridge;
-import git.artdeell.mojo.game.renderer.GameRenderer;
-import git.artdeell.mojo.utils.GpuUtils;
+import git.artdeell.mojo.game.launch.EnvIntentProcessor;
+import git.artdeell.mojo.game.launch.JvmIntentProcessor;
+import git.artdeell.mojo.game.launch.McOptionIntentProcessor;
+import git.artdeell.mojo.game.launch.MemoryAllocationIntentProcessor;
 import git.artdeell.mojo.utils.KeycodeUtils;
 import git.artdeell.mojo.Logger;
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.authenticator.accounts.Accounts;
 import git.artdeell.mojo.input.ControlButtonMenuListener;
 import git.artdeell.mojo.input.ControlData;
 import git.artdeell.mojo.input.ControlDrawerData;
@@ -62,32 +62,27 @@ import git.artdeell.mojo.input.EditorExitable;
 import git.artdeell.mojo.input.keyboard.TouchCharInput;
 import git.artdeell.mojo.input.mouse.GyroControl;
 import git.artdeell.mojo.input.mouse.HotbarView;
-import git.artdeell.mojo.instances.Instance;
-import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.utils.lifecycle.ContextExecutor;
 import git.artdeell.mojo.game.platform.Platform;
 import git.artdeell.mojo.game.platform.backend.DummyBackend;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.prefs.QuickSettingSideDialog;
 import git.artdeell.mojo.services.GameService;
-import git.artdeell.mojo.tasks.AsyncAssetManager;
 import git.artdeell.mojo.utils.JREUtils;
 import git.artdeell.mojo.utils.MCOptionUtils;
-import git.artdeell.mojo.authenticator.accounts.Account;
-import git.artdeell.mojo.utils.jre.GameRunner;
 
 import java.io.File;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
-import java.util.Objects;
 
 import git.artdeell.mojo.R;
 
 public class GameActivity extends BaseActivity implements ControlButtonMenuListener, EditorExitable, ServiceConnection {
-    public static final String INTENT_LAUNCH_VERSION = "intent_version";
-    public static final String INTENT_LAUNCH_CLASSPATH = "intent_classpath";
+    public static final String INTENT_STARTUP_GUARD = "GA_StartupGuard";
+    public static final String INTENT_CUSTOM_CONTROLS = "GA_Controls";
 
     public static TouchCharInput touchCharInput;
+    public static String controlPath = null;
     private GameView launcherGLView;
     private static WeakReference<GameCursorView> weakCursor;
     private LoggerView loggerView;
@@ -98,10 +93,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private ControlLayout mControlLayout;
     private HotbarView mHotbarView;
     private View mLoadingScreen;
-    private GameRenderer mGameRenderer;
-
-    Instance instance;
-    Account account;
 
     private ArrayAdapter<String> gameActionArrayAdapter;
     private AdapterView.OnItemClickListener gameActionClickListener;
@@ -117,21 +108,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        instance = Instances.loadSelectedInstance();
-        account = Accounts.getCurrent();
-        if(instance == null) {
-            Toast.makeText(this, R.string.instance_dir_missing, Toast.LENGTH_LONG).show();
-            finish();
-            return;
-        }
-        mGameRenderer = new GameRenderer(instance.getLaunchRenderer());
-
-        if(!PREF_ZINK_PREFER_SYSTEM_DRIVER) {
-            mGameRenderer.overrideVulkanDriver();
-        }
-
-        AsyncAssetManager.extractDefaultSettings(this, instance.getGameDirectory());
-        MCOptionUtils.load(instance.getGameDirectory().getAbsolutePath());
 
         Intent gameServiceIntent = new Intent(this, GameService.class);
         // Start the service a bit early
@@ -237,16 +213,15 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             Logger.begin(latestLogFile.getAbsolutePath());
 
             Intent activityIntent = getIntent();
-            Bundle extras = Objects.requireNonNull(activityIntent.getExtras());
-            String version = extras.getString(INTENT_LAUNCH_VERSION);
-            File[] classpath = (File[]) extras.getSerializable(INTENT_LAUNCH_CLASSPATH);
 
-            activityIntent.removeExtra(INTENT_LAUNCH_VERSION);
-            activityIntent.removeExtra(INTENT_LAUNCH_CLASSPATH);
+            controlPath = activityIntent.hasExtra(controlPath) ? activityIntent.getStringExtra(INTENT_CUSTOM_CONTROLS) : Tools.CTRLDEF_FILE;
 
-            setIntent(activityIntent);
+            if(activityIntent.getBooleanExtra(INTENT_STARTUP_GUARD, false)) {
+                Toast.makeText(this, R.string.main_please_restart, Toast.LENGTH_LONG).show();
+                finish();
+            }
 
-            setTitle("MojoLauncher (" + version + ")");
+            setTitle("MojoLauncher");
 
             // Menu
             gameActionArrayAdapter = new ArrayAdapter<>(this,
@@ -265,17 +240,13 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             navDrawer.setOnItemClickListener(gameActionClickListener);
             drawerLayout.closeDrawers();
 
+
+            Log.i("GameActivity", "Preparing for ready");
             launcherGLView.setSurfaceReadyListener(() -> {
                 try {
+                    Log.i("GameActivity", "Now ready");
                     Tools.runOnUiThread(() -> { if(PREF_VIRTUAL_MOUSE_START) launcherGLView.mCursorView.setVisibility(View.VISIBLE); });
-                    if(version == null || classpath == null) {
-                        Tools.runOnUiThread(()->{
-                            Toast.makeText(this, R.string.main_please_restart, Toast.LENGTH_LONG).show();
-                            finish();
-                        });
-                        return;
-                    }
-                    runCraft(version, classpath);
+                    start(activityIntent);
                 }catch (Throwable e){
                     Tools.showErrorRemote(e);
                 }
@@ -288,7 +259,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private void loadControls() {
         try {
             // Load keys
-            mControlLayout.loadLayout(instance.getLaunchControls());
+            mControlLayout.loadLayout(controlPath);
         } catch(IOException e) {
             try {
                 Log.w("MainActivity", "Unable to load the control file, loading the default now", e);
@@ -409,13 +380,31 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         }
     }
 
-    private void runCraft(String versionId, File[] classpath) throws Throwable {
-        Logger.appendToLog("--------- Starting game with Launcher Debug!");
-        Tools.printLauncherInfo(versionId, instance.getLaunchArgs(), mGameRenderer.getCurrentRenderer(), this);
-        JREUtils.redirectAndPrintJRELog();
-        GameRunner.launchGame(this, account, instance, versionId, classpath, mGameRenderer);
-        //Note that we actually stall in the above function, even if the game crashes. But let's be safe.
-        Tools.runOnUiThread(()-> mServiceBinder.isActive = false);
+    private void start(Intent intent) {
+        try {
+            JREUtils.redirectAndPrintJRELog();
+            Log.i("GameActivity", "Processor: MA");
+            if (!new MemoryAllocationIntentProcessor().handleLaunchIntent(this, intent)) return;
+            Log.i("GameActivity", "Processor: MO");
+            if (!new McOptionIntentProcessor().handleLaunchIntent(this, intent)) return;
+            Log.i("GameActivity", "Processor: E");
+            if (!new EnvIntentProcessor().handleLaunchIntent(this, intent)) return;
+            Log.i("GameActivity", "Processor: J");
+            if (!new JvmIntentProcessor().handleLaunchIntent(this, intent)) return;
+            Tools.runOnUiThread(()-> mServiceBinder.isActive = false);
+            Tools.restartLauncherActivity(this);
+            Tools.fullyExit();
+        } catch (Exception e) {
+            Log.i("GameActivity", "Processor fail", e);
+            Tools.showError(this, e, true);
+        }
+    }
+
+    public void cleanUpIntent(Intent intent) {
+        Bundle extras = new Bundle();
+        extras.putBoolean(INTENT_STARTUP_GUARD, true);
+        intent.replaceExtras(extras);
+        Tools.runOnUiThread(()->setIntent(intent));
     }
 
     private void dialogSendCustomKey() {
@@ -543,19 +532,15 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public void exitEditor() {
-        try {
-            mControlLayout.loadLayout((CustomControls)null);
-            mControlLayout.setModifiable(false);
-            System.gc();
-            mControlLayout.loadLayout(instance.getLaunchControls());
-            mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
-        } catch (Exception e) {
-            Tools.showError(this,e);
-        }
+        mControlLayout.loadLayout((CustomControls)null);
+        mControlLayout.setModifiable(false);
+        System.gc();
 
         navDrawer.setAdapter(gameActionArrayAdapter);
         navDrawer.setOnItemClickListener(gameActionClickListener);
         isInEditor = false;
+
+        loadControls();
     }
 
     @Override

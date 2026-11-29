@@ -76,7 +76,7 @@ public class RTRecyclerViewAdapter extends PackageAdapter<RTRecyclerViewAdapter.
 
             // Problematic runtime moment, force propose deletion
             mDeleteButton.setVisibility(View.VISIBLE);
-            if(runtime.versionString == null){
+            if(runtime.isCorrupt()){
                 mExtraNameTextView.setText(R.string.multirt_runtime_corrupt);
             }else{
                 mExtraNameTextView.setText(mContext.getString(R.string.multirt_runtime_incompatiblearch, runtime.arch));

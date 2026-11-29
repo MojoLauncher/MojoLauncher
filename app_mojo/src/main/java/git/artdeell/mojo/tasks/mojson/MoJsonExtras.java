@@ -1,5 +1,7 @@
 package git.artdeell.mojo.tasks.mojson;
 
+import android.content.Intent;
+
 import git.artdeell.mojo.JVersionList;
 import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
@@ -26,7 +28,7 @@ public class MoJsonExtras {
     }
 
     public interface DoneListener{
-        void onDownloadDone(File[] classpath);
+        void onDownloadDone(Intent launchIntent);
         void onDownloadFailed(Throwable throwable);
     }
 }

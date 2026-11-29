@@ -1,5 +1,7 @@
 package git.artdeell.mojo.modding.optifine;
 
+import android.content.Intent;
+
 import git.artdeell.mojo.JVersionList;
 import git.artdeell.mojo.tasks.mojson.MoJsonExtras;
 import git.artdeell.mojo.tasks.mojson.MoJsonDownloader;
@@ -64,7 +66,7 @@ public class OptiFineDownloadTask implements MoJsonExtras.DoneListener {
     }
 
     @Override
-    public void onDownloadDone(File[] classpath) {
+    public void onDownloadDone(Intent intent) {
         synchronized (mDownloadLock) {
             mDownloaderThrowable = null;
             mDownloadLock.notifyAll();

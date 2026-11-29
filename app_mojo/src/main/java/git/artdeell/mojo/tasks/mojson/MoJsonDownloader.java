@@ -2,6 +2,7 @@ package git.artdeell.mojo.tasks.mojson;
 
 import static git.artdeell.mojo.MojoApplication.sExecutorService;
 
+import android.content.Context;
 import android.content.res.AssetManager;
 import android.util.Log;
 
@@ -19,9 +20,12 @@ import git.artdeell.mojo.NewJREUtil;
 import git.artdeell.mojo.R;
 
 import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.authenticator.accounts.Accounts;
 import git.artdeell.mojo.downloader.Downloader;
 import git.artdeell.mojo.downloader.TaskMetadata;
 import git.artdeell.mojo.downloader.VerificationException;
+import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.tasks.mojson.mirrors.DownloadMirror;
 import git.artdeell.mojo.tasks.mojson.mirrors.MirrorTamperedException;
 import git.artdeell.mojo.prefs.LauncherPreferences;
@@ -30,6 +34,7 @@ import git.artdeell.mojo.utils.DownloadUtils;
 import git.artdeell.mojo.utils.FileUtils;
 import git.artdeell.mojo.utils.JSONUtils;
 import git.artdeell.mojo.utils.PresentableException;
+import git.artdeell.mojo.utils.jre.GameRunner;
 import git.artdeell.mojo.utils.jre.RuntimeSelectionException;
 import git.artdeell.mojo.utils.maven.MavenName;
 import git.artdeell.mojo.value.DependentLibrary;
@@ -83,18 +88,23 @@ public class MoJsonDownloader extends Downloader {
 
     /**
      * Start the game version download process on the global executor service.
-     * @param assetManager AssetManager, used for automatic installation of JRE 17 if needed
+     * @param context used for automatically installing the Java runtime and preparing the startup intent. Set to null if only downloading is required.
      * @param version The JMinecraftVersionList.Version from the version list, if available
      * @param realVersion The version ID (necessary)
      * @param listener The download status listener
      */
-    public void start(@Nullable AssetManager assetManager, @Nullable JVersionList.Version version,
+    public void start(@Nullable Context context, @Nullable JVersionList.Version version,
                       @NonNull String realVersion, // this was there for a reason
                       @NonNull MoJsonExtras.DoneListener listener) {
         sExecutorService.execute(() -> {
             try {
-                downloadGame(assetManager, version, realVersion);
-                listener.onDownloadDone(mClassPath.toArray(new File[0]));
+                downloadGame(context != null ? context.getAssets() : null, version, realVersion);
+                Instance instance = context != null ? Instances.loadSelectedInstance() : null;
+                if(instance != null) {
+                    listener.onDownloadDone(GameRunner.prepareLaunchIntent(context, Accounts.getCurrent(), instance, realVersion, mClassPath));
+                } else {
+                    listener.onDownloadDone(null);
+                }
             } catch(JsonParseException e) {
                 listener.onDownloadFailed(e); // Handled separately from the general case because it subclasses RuntimeException. Ugh.
             } catch(RuntimeException e) {

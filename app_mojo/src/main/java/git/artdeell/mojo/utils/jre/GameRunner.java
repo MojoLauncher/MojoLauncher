@@ -1,6 +1,8 @@
 package git.artdeell.mojo.utils.jre;
 
 import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
 import android.util.ArrayMap;
 import android.util.Log;
 import android.widget.Toast;
@@ -8,15 +10,21 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import git.artdeell.mojo.Architecture;
 import git.artdeell.mojo.JVersionList;
 import git.artdeell.mojo.Logger;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.authenticator.accounts.Account;
+import git.artdeell.mojo.game.GameActivity;
+import git.artdeell.mojo.game.launch.EnvIntentProcessor;
+import git.artdeell.mojo.game.launch.JvmIntentProcessor;
+import git.artdeell.mojo.game.launch.McOptionIntentProcessor;
+import git.artdeell.mojo.game.launch.MemoryAllocationIntentProcessor;
 import git.artdeell.mojo.game.renderer.def.Renderers;
 import git.artdeell.mojo.game.renderer.impl.GLESRenderSpec;
 import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.tasks.AsyncAssetManager;
 import git.artdeell.mojo.utils.DownloadUtils;
+import git.artdeell.mojo.utils.PresentableException;
 import git.artdeell.mojo.utils.lifecycle.LifecycleAwareAlertDialog;
 import git.artdeell.mojo.multirt.MultiRTUtils;
 import git.artdeell.mojo.multirt.Runtime;
@@ -39,8 +47,10 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import git.artdeell.mojo.R;
 
@@ -115,11 +125,11 @@ public class GameRunner {
         return renderDistance > 7;
     }
 
-    private static boolean isGl4esCompatible(JVersionList.Version version) throws Exception{
+    private static boolean isGl4esCompatible(JVersionList.Version version) throws ParseException {
         return DateUtils.dateBefore(DateUtils.getOriginalReleaseDate(version), 2025, 1, 7);
     }
 
-    private static boolean isCompatContext(JVersionList.Version version) throws Exception{
+    private static boolean isCompatContext(JVersionList.Version version) throws ParseException {
         // Day before the release date of 21w10a, the first OpenGL 3 Core Minecraft version
         return DateUtils.dateBefore(DateUtils.getOriginalReleaseDate(version), 2021, 3, 9);
     }
@@ -133,87 +143,163 @@ public class GameRunner {
     }
 
     // Autoswitch to provided renderer if supported, otherwise - crash with resId dialog message
-    private static void switchRendererIfSupported(boolean support,
-                                                  RenderSpec renderer,
-                                                  GameRenderer gameRenderer,
-                                                  Instance instance,
-                                                  AppCompatActivity activity,
-                                                  int resId) throws InterruptedException, IOException {
-        if(support) {
-            instance.renderer = renderer.tag();
+    private static @NonNull RenderSpec updateRenderer(Context context,
+                                       String rendererTag,
+                                       Instance instance,
+                                       int resId) throws PresentableException, IOException {
+        RenderSpec newSpec = GameRenderer.requireCompatible(context, rendererTag);
+        if(newSpec != null) {
+            instance.renderer = newSpec.tag();
             instance.write();
-            gameRenderer.setCurrentRenderer(renderer);
+            return newSpec;
         }else {
-            showDialog(activity, resId);
-            System.exit(0);
+            throw new PresentableException(resId);
         }
     }
 
-    public static void launchGame(final AppCompatActivity activity, Account account,
-                                  Instance instance, String versionId, File[] classpath, GameRenderer gameRenderer) throws Throwable {
-        if(!performAuthPing(activity, account)) account = account.toLocal();
-
-        int freeDeviceMemory = Tools.getFreeDeviceMemory(activity);
-        int localeString;
-        int freeAddressSpace = Architecture.is32BitsDevice() ? Tools.getMaxContinuousAddressSpaceSize() : -1;
-        Log.i("MemStat", "Free RAM: " + freeDeviceMemory + " Addressable: " + freeAddressSpace);
-        boolean showAddressMemoryWarning = freeDeviceMemory > freeAddressSpace && freeAddressSpace != -1;
-        if(showAddressMemoryWarning) {
-            freeDeviceMemory = freeAddressSpace;
-            localeString = R.string.address_memory_warning_msg;
-        } else {
-            localeString = R.string.memory_warning_msg;
-        }
-
-        if(LauncherPreferences.PREF_RAM_ALLOCATION > freeDeviceMemory && (showAddressMemoryWarning || LauncherPreferences.PREF_SHOW_MEMORY_WARNING_DIALOG)) {
-            int finalDeviceMemory = freeDeviceMemory;
-            LifecycleAwareAlertDialog.DialogCreator dialogCreator = (dialog, builder) -> {
-                builder.setMessage(activity.getString(localeString, finalDeviceMemory, LauncherPreferences.PREF_RAM_ALLOCATION))
-                        .setPositiveButton(android.R.string.ok, (d, w) -> {
-                        });
-
-                if (!showAddressMemoryWarning) {
-                    builder.setNegativeButton(R.string.option_do_not_show_again, (d, w) -> {
-                        LauncherPreferences.DEFAULT_PREF.edit().putBoolean("showMemoryWarning", false).apply();
-                        Toast.makeText(activity, R.string.notification_permission_toast, Toast.LENGTH_SHORT).show();
-                    });
-                }
-            };
-
-
-                if (LifecycleAwareAlertDialog.haltOnDialog(activity.getLifecycle(), activity, dialogCreator)) {
-                    return; // If the dialog's lifecycle has ended, return without
-                    // actually launching the game, thus giving us the opportunity
-                    // to start after the activity is shown again
-                }
-            }
+    public static Intent prepareLaunchIntent(Context context, Account account, Instance instance, String versionId, Set<File> classPath) throws PresentableException {
         File gamedir = instance.getGameDirectory();
+
+        AsyncAssetManager.extractDefaultSettings(context, gamedir);
+
         JVersionList.Version versionInfo = Tools.getVersionInfo(versionId);
         // We don't need the library list, the asset index, client download info for the code below
         versionInfo.libraries = null;
         versionInfo.downloads = null;
 
-        RenderSpec renderer = gameRenderer.getCurrentRenderer();
+        RenderSpec renderer = GameRenderer.requireCompatibleWithFallback(context, instance.getLaunchRenderer());
 
-        if(!versionInfo.disableRendererChecks) {
-            // Switch renderer to GL4ES when running a compat context version on LTW
-            if(isCompatContext(versionInfo) && !hasAngelica(gamedir) && renderer instanceof GLESRenderSpec.LTWRenderSpec) {
-                switchRendererIfSupported(true, GameRenderer.getKnownRenderer(Renderers.GL4ES_RENDERER), gameRenderer, instance, activity, 0);
-            }
+        try {
+            if (!versionInfo.disableRendererChecks) {
+                // Switch renderer to GL4ES when running a compat context version on LTW
+                if (isCompatContext(versionInfo) && !hasAngelica(gamedir) && renderer instanceof GLESRenderSpec.LTWRenderSpec) {
+                    renderer = GameRenderer.getKnownRenderer(Renderers.GL4ES_RENDERER);
+                }
 
-            boolean isGl4es = renderer instanceof GLESRenderSpec.GL4ESRenderSpec;
-            RenderSpec ltw = GameRenderer.getKnownRenderer(Renderers.LTW_RENDERER);
-            boolean ltwSupported = ltw != null && ltw.compatibleDevice(activity);
-            // Block Sodium from running with GL4ES on 1.17+
-            if(!isCompatContext(versionInfo) && isGl4es && hasSodium(gamedir)) {
-                switchRendererIfSupported(ltwSupported, ltw, gameRenderer, instance, activity, R.string.compat_sodium_not_supported);
-            }
+                boolean isGl4es = renderer instanceof GLESRenderSpec.GL4ESRenderSpec;
+                // Block Sodium from running with GL4ES on 1.17+
+                if (!isCompatContext(versionInfo) && isGl4es && hasSodium(gamedir)) {
+                    renderer = updateRenderer(context, Renderers.LTW_RENDERER, instance, R.string.compat_sodium_not_supported);
+                }
 
-            // Switch renderer to LTW when running 1.21.5
-            if(!isGl4esCompatible(versionInfo) && isGl4es) {
-                switchRendererIfSupported(ltwSupported, ltw, gameRenderer, instance, activity, R.string.compat_version_not_supported);
+                // Switch renderer to LTW when running 1.21.5
+                if (!isGl4esCompatible(versionInfo) && isGl4es) {
+                    renderer = updateRenderer(context, Renderers.LTW_RENDERER, instance, R.string.compat_version_not_supported);
+                }
             }
+        } catch (ParseException e) {
+            throw new PresentableException(e, R.string.err_date_parse_failed);
+        } catch (IOException e) {
+            throw new PresentableException(e, R.string.err_config_save);
         }
+
+        int requiredJavaVersion = 8;
+        if(versionInfo.javaVersion != null) requiredJavaVersion = versionInfo.javaVersion.majorVersion;
+
+        Runtime runtime = MultiRTUtils.forceReread(pickRuntime(instance, requiredJavaVersion));
+
+        // Pre-process specific files
+        disableSplash(gamedir);
+        List<String> launchArgs = getMoJsonClientArgs(account, versionInfo, gamedir);
+
+        // Select the appropriate openGL version
+        OldVersionsUtils.selectOpenGlVersion(versionInfo);
+
+        ArrayList<String> launchClassPath = new ArrayList<>(classPath.size());
+        for(File classpathEntry : classPath) {
+            String entryPath = classpathEntry.getPath();
+            if(!classpathEntry.exists()) {
+                Log.w("GameRunner", "Skipped classpath entry " + entryPath + " because it is missing");
+            }
+            launchClassPath.add(entryPath);
+        }
+        launchClassPath.trimToSize();
+
+        List<String> javaArgList = new ArrayList<>();
+
+        if (versionInfo.logging != null && versionInfo.logging.client != null && versionInfo.logging.client.file != null) {
+            String configFile = Tools.DIR_DATA + "/security/" + versionInfo.logging.client.file.id.replace("client", "log4j-rce-patch");
+            if (!new File(configFile).exists()) {
+                configFile = Tools.DIR_GAME_NEW + "/" + versionInfo.logging.client.file.id;
+            }
+            javaArgList.add("-Dlog4j.configurationFile=" + configFile);
+            versionInfo.logging = null;
+        }
+
+        // This allows some mods to use additional libs provided via plugin so we don't need to bloat our app with uncommon stuff
+        String additionalNativesDir;
+        LibraryPlugin natives;
+        if((natives = LibraryPlugin.discoverPlugin(context, LibraryPlugin.ID_NATIVES_PLUGIN)) != null){
+            additionalNativesDir = natives.getLibraryPath();
+            File dir = new File(additionalNativesDir);
+            if(dir.isDirectory()){
+                String overrides = String.join(" ", dir.list((f, s) -> s.endsWith(".so")));
+                JREUtils.setLibraryOverrides(additionalNativesDir, overrides);
+            }
+            additionalNativesDir = ':' + additionalNativesDir;
+        } else additionalNativesDir = "";
+
+        File versionSpecificNativesDir = new File(Tools.DIR_CACHE, "natives/"+versionId);
+        if(versionSpecificNativesDir.exists()) {
+            String dirPath = versionSpecificNativesDir.getAbsolutePath();
+            javaArgList.add("-Djava.library.path="+dirPath+":"+Tools.NATIVE_LIB_DIR+additionalNativesDir);
+            javaArgList.add("-Djna.boot.library.path="+dirPath);
+            // Sometimes, the game can extract natives itself onto this path
+            javaArgList.add("-Dorg.lwjgl.librarypath="+dirPath);
+        } else {
+            javaArgList.add("-Djava.library.path="+Tools.NATIVE_LIB_DIR+additionalNativesDir);
+        }
+
+        File lwjglExtractDir = new File(Tools.DIR_CACHE, "lwjgl_native/"+versionId);
+        try {
+            FileUtils.ensureDirectory(lwjglExtractDir);
+        } catch (IOException e) {
+            throw new PresentableException(R.string.err_extract_dir);
+        }
+        javaArgList.add("-Dorg.lwjgl.system.SharedLibraryExtractPath="+lwjglExtractDir.getAbsolutePath());
+
+        addAuthlibInjectorArgs(javaArgList, account);
+        addNoBlocklistArgs(javaArgList);
+
+        mergeMoJsonArgs(javaArgList, getMoJsonJvmArgs(versionId));
+
+        versionInfo.arguments = null;
+        versionInfo.minecraftArguments = null;
+        versionInfo.assets = null;
+        versionInfo.assetIndex = null;
+
+        String userJvmArgs = instance.getLaunchArgs();
+
+        javaArgList.addAll(JREUtils.parseJavaArguments(userJvmArgs));
+
+        javaArgList.add("-Dorg.lwjgl.opengl.libname=libGLMojo.so");
+        javaArgList.add("-Dorg.lwjgl.freetype.libname="+ Tools.NATIVE_LIB_DIR+"/libfreetype.so");
+
+        String mainClass = versionInfo.mainClass;
+
+        Bundle extras = new Bundle();
+
+        HashMap<String, String> userInfo = new HashMap<>();
+        userInfo.put("Game version", versionId);
+        userInfo.put("User Java arguments", userJvmArgs);
+
+        JvmIntentProcessor.prepareJvmLaunchParams(extras, runtime, javaArgList, launchClassPath, mainClass, launchArgs);
+        EnvIntentProcessor.configureLaunchEnv(extras, renderer.tag(), versionInfo.environment, gamedir.getAbsolutePath());
+        EnvIntentProcessor.configureUserInfo(extras, userInfo);
+        McOptionIntentProcessor.addOptionsDir(extras, gamedir.getAbsolutePath());
+        MemoryAllocationIntentProcessor.enableMemoryAllocCheck(extras);
+
+        extras.putString(GameActivity.INTENT_CUSTOM_CONTROLS, instance.getLaunchControls());
+
+        Intent gameIntent = new Intent(context, GameActivity.class);
+        gameIntent.putExtras(extras);
+        return gameIntent;
+    }
+
+    /*public static void launchGame(final AppCompatActivity activity, Account account,
+                                  Instance instance, GameRenderer gameRenderer) throws Throwable {
+        if(!performAuthPing(activity, account)) account = account.toLocal();
+
 
         boolean isLtw = renderer instanceof GLESRenderSpec.LTWRenderSpec;
 
@@ -234,118 +320,9 @@ public class GameRunner {
             if(showDialog(activity, R.string.ltw_4x_msaa_warning_msg)) return;
         }
 
-        int requiredJavaVersion = 8;
-        if(versionInfo.javaVersion != null) requiredJavaVersion = versionInfo.javaVersion.majorVersion;
 
-        Runtime runtime = MultiRTUtils.forceReread(pickRuntime(instance, requiredJavaVersion));
 
-        // Pre-process specific files
-        disableSplash(gamedir);
-        List<String> launchArgs = getMoJsonClientArgs(account, versionInfo, gamedir);
-
-        // Select the appropriate openGL version
-        OldVersionsUtils.selectOpenGlVersion(versionInfo);
-
-        ArrayList<String> launchClassPath = new ArrayList<>(classpath.length);
-        for(int i = 0; i < classpath.length; i++) {
-            File classpathEntry = classpath[i];
-            String entryPath = classpathEntry.getAbsolutePath();
-            if(!classpathEntry.exists()) {
-                Log.w("GameRunner", "Skipped classpath entry " + entryPath + " because it is missing");
-            }
-            launchClassPath.add(entryPath);
-            // Unreference the classpath entry to avoid retaining it on heap
-            classpath[i] = null;
-        }
-        launchClassPath.trimToSize();
-
-        List<String> javaArgList = new ArrayList<>();
-
-        if (versionInfo.logging != null && versionInfo.logging.client != null && versionInfo.logging.client.file != null) {
-            String configFile = Tools.DIR_DATA + "/security/" + versionInfo.logging.client.file.id.replace("client", "log4j-rce-patch");
-            if (!new File(configFile).exists()) {
-                configFile = Tools.DIR_GAME_NEW + "/" + versionInfo.logging.client.file.id;
-            }
-            javaArgList.add("-Dlog4j.configurationFile=" + configFile);
-        }
-
-        // This allows some mods to use additional libs provided via plugin so we don't need to bloat our app with uncommon stuff
-        String additionalNativesDir;
-        LibraryPlugin natives;
-        if((natives = LibraryPlugin.discoverPlugin(activity, LibraryPlugin.ID_NATIVES_PLUGIN)) != null){
-            additionalNativesDir = natives.getLibraryPath();
-            File dir = new File(additionalNativesDir);
-            if(dir.isDirectory()){
-                String overrides = String.join(" ", dir.list((f, s) -> s.endsWith(".so")));
-                JREUtils.setLibraryOverrides(additionalNativesDir, overrides);
-            }
-            additionalNativesDir = ':' + additionalNativesDir;
-        } else additionalNativesDir = "";
-
-        versionInfo.logging = null;
-
-        File versionSpecificNativesDir = new File(Tools.DIR_CACHE, "natives/"+versionId);
-        if(versionSpecificNativesDir.exists()) {
-            String dirPath = versionSpecificNativesDir.getAbsolutePath();
-            javaArgList.add("-Djava.library.path="+dirPath+":"+Tools.NATIVE_LIB_DIR+additionalNativesDir);
-            javaArgList.add("-Djna.boot.library.path="+dirPath);
-            // Sometimes, the game can extract natives itself onto this path
-            javaArgList.add("-Dorg.lwjgl.librarypath="+dirPath);
-        } else {
-            javaArgList.add("-Djava.library.path="+Tools.NATIVE_LIB_DIR+additionalNativesDir);
-        }
-
-        File lwjglExtractDir = new File(Tools.DIR_CACHE, "lwjgl_native/"+versionId);
-        FileUtils.ensureDirectory(lwjglExtractDir);
-        javaArgList.add("-Dorg.lwjgl.system.SharedLibraryExtractPath="+lwjglExtractDir.getAbsolutePath());
-
-        addAuthlibInjectorArgs(javaArgList, account);
-        addNoBlocklistArgs(javaArgList);
-
-        mergeMoJsonArgs(javaArgList, getMoJsonJvmArgs(versionId));
-
-        versionInfo.arguments = null;
-        versionInfo.minecraftArguments = null;
-        versionInfo.assets = null;
-        versionInfo.assetIndex = null;
-
-        javaArgList.addAll(JREUtils.parseJavaArguments(instance.getLaunchArgs()));
-
-        Map<String, String> versionEnvMap = versionInfo.environment;
-
-        // TODO: this should be decoupled from GameRunner completely
-        gameRenderer.setupEnvironment(activity);
-        JREUtils.setGameEnvironment(activity, versionEnvMap);
-        JREUtils.chdir(instance.getGameDirectory().getAbsolutePath());
-
-        if(!gameRenderer.maybeSetupRenderer()) {
-            if(showDialog(activity, R.string.gr_err_renderer_load_Failed)) return;
-            System.exit(0);
-        }
-        javaArgList.add("-Dorg.lwjgl.opengl.libname=libGLMojo.so");
-        javaArgList.add("-Dorg.lwjgl.freetype.libname="+ Tools.NATIVE_LIB_DIR+"/libfreetype.so");
-
-        activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg,LauncherPreferences.PREF_RAM_ALLOCATION), Toast.LENGTH_SHORT).show());
-
-        Log.i("GameRunner", "Running with "+ launchArgs.toString());
-
-        String mainClass = versionInfo.mainClass;
-
-        try {
-            JavaRunner.nativeSetupExit(activity);
-            JavaRunner.startJvm(runtime, javaArgList, launchClassPath, mainClass, launchArgs);
-        }catch (VMLoadException e) {
-            LifecycleAwareAlertDialog.DialogCreator dialogCreator = (dialog, builder) ->
-                builder.setMessage(e.toString(activity)).setPositiveButton(android.R.string.ok, (d, w)->{});
-
-            if(LifecycleAwareAlertDialog.haltOnDialog(activity.getLifecycle(), activity, dialogCreator)) {
-                return;
-            }
-        }
-
-        Tools.restartLauncherActivity(activity);
-        Tools.fullyExit();
-    }
+    }*/
 
     private static void disableSplash(File dir) {
         File configDir = new File(dir, "config");

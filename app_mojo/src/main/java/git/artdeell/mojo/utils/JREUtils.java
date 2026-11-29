@@ -4,14 +4,11 @@ import android.content.*;
 import android.system.*;
 import android.util.*;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import java.io.*;
 import java.util.*;
 
 import git.artdeell.mojo.Logger;
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.multirt.Runtime;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.utils.plugins.LibraryPlugin;
 import git.artdeell.mojo.prefs.*;
@@ -80,7 +77,7 @@ public class JREUtils {
         if(ffmpeg == null) return;
         envMap.put("POJAV_FFMPEG_PATH", ffmpeg.resolveAbsolutePath("libffmpeg.so"));
     }
-    public static void setGameEnvironment(Context context, Map<String, String> versionSpecificEnv) throws Throwable {
+    public static void setGameEnvironment(Context context, Map<String, String> versionSpecificEnv) throws IOException, ErrnoException {
         Map<String, String> envMap = new ArrayMap<>();
         if(versionSpecificEnv != null) envMap.putAll(versionSpecificEnv);
 		// This is currently required for YSM mod to function

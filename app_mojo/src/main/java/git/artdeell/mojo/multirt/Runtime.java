@@ -19,7 +19,10 @@ public class Runtime {
         this.arch = arch;
         this.javaVersion = javaVersion;
     }
-    
+
+    public boolean isCorrupt() {
+        return versionString == null;
+    }
 
 
     @Override
