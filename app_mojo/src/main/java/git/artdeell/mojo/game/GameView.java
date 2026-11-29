@@ -2,7 +2,6 @@ package git.artdeell.mojo.game;
 
 import static git.artdeell.mojo.CallbackBridge.windowRate;
 import static git.artdeell.mojo.game.GameActivity.touchCharInput;
-import static git.artdeell.mojo.utils.MCOptionUtils.getMcScale;
 import static git.artdeell.mojo.CallbackBridge.sendMouseButton;
 import static git.artdeell.mojo.CallbackBridge.windowHeight;
 import static git.artdeell.mojo.CallbackBridge.windowWidth;
@@ -34,7 +33,6 @@ import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.game.render.SurfaceProvider;
 import git.artdeell.mojo.game.render.SurfaceViewSurfaceProvider;
 import git.artdeell.mojo.game.render.TextureViewSurfaceProvider;
-import git.artdeell.mojo.utils.MCOptionUtils;
 
 import git.artdeell.mojo.R;
 import git.artdeell.mojoexec.MojoExec;
@@ -293,10 +291,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         refreshSize(true);
 
         //Load Minecraft options:
-        /*MCOptionUtils.set("fullscreen", "off");
-        MCOptionUtils.set("overrideWidth", String.valueOf(windowWidth));
-        MCOptionUtils.set("overrideHeight", String.valueOf(windowHeight));
-        MCOptionUtils.save();
+        /*
         getMcScale();*/
 
         new Thread(() -> {
