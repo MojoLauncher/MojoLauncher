@@ -214,7 +214,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
             Intent activityIntent = getIntent();
 
-            controlPath = activityIntent.hasExtra(controlPath) ? activityIntent.getStringExtra(INTENT_CUSTOM_CONTROLS) : Tools.CTRLDEF_FILE;
+            controlPath = activityIntent.hasExtra(INTENT_CUSTOM_CONTROLS) ? activityIntent.getStringExtra(INTENT_CUSTOM_CONTROLS) : Tools.CTRLDEF_FILE;
 
             if(activityIntent.getBooleanExtra(INTENT_STARTUP_GUARD, false)) {
                 Toast.makeText(this, R.string.main_please_restart, Toast.LENGTH_LONG).show();
