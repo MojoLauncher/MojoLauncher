@@ -1,4 +1,4 @@
-package git.artdeell.mojo.utils.jre;
+package git.artdeell.mojo.tasks.mojson;
 
 import android.content.Context;
 import android.content.Intent;
@@ -8,7 +8,6 @@ import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 
 import git.artdeell.mojo.JVersionList;
 import git.artdeell.mojo.Logger;
@@ -25,7 +24,6 @@ import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.tasks.AsyncAssetManager;
 import git.artdeell.mojo.utils.DownloadUtils;
 import git.artdeell.mojo.utils.PresentableException;
-import git.artdeell.mojo.utils.lifecycle.LifecycleAwareAlertDialog;
 import git.artdeell.mojo.multirt.MultiRTUtils;
 import git.artdeell.mojo.multirt.Runtime;
 import git.artdeell.mojo.prefs.LauncherPreferences;
@@ -54,7 +52,7 @@ import java.util.Set;
 
 import git.artdeell.mojo.R;
 
-public class GameRunner {
+public class MoJsonLaunchBuilder {
     /**
      * Optimization mods based on Sodium can mitigate the render distance issue. Check if Sodium
      * or its derivative is currently installed to skip the render distance check.
@@ -134,14 +132,6 @@ public class GameRunner {
         return DateUtils.dateBefore(DateUtils.getOriginalReleaseDate(version), 2021, 3, 9);
     }
 
-    private static boolean showDialog(AppCompatActivity activity, int message) throws InterruptedException {
-        LifecycleAwareAlertDialog.DialogCreator dialogCreator = ((alertDialog, dialogBuilder) ->
-                dialogBuilder.setMessage(activity.getString(message))
-                        .setCancelable(false)
-                        .setPositiveButton(android.R.string.ok, (d, w)->{}));
-        return LifecycleAwareAlertDialog.haltOnDialog(activity.getLifecycle(), activity, dialogCreator);
-    }
-
     // Autoswitch to provided renderer if supported, otherwise - crash with resId dialog message
     private static @NonNull RenderSpec updateRenderer(Context context,
                                        String rendererTag,
@@ -158,6 +148,8 @@ public class GameRunner {
     }
 
     public static Intent prepareLaunchIntent(Context context, Account account, Instance instance, String versionId, Set<File> classPath) throws PresentableException {
+        //if(!performAuthPing(context, account)) account = account.toLocal();
+
         File gamedir = instance.getGameDirectory();
 
         AsyncAssetManager.extractDefaultSettings(context, gamedir);
@@ -187,6 +179,17 @@ public class GameRunner {
                     renderer = updateRenderer(context, Renderers.LTW_RENDERER, instance, R.string.compat_version_not_supported);
                 }
             }
+
+            boolean isLtw = renderer instanceof GLESRenderSpec.LTWRenderSpec;
+
+            if(isLtw && checkRenderDistance(versionInfo, gamedir)) {
+                // TODO: notify user about this somehow. Needs to be context-independent
+                MCOptionUtils.set("renderDistance", "7");
+            }
+
+            GameOptionsUtils.fixOptions(isLtw);
+            MCOptionUtils.save();
+
         } catch (ParseException e) {
             throw new PresentableException(e, R.string.err_date_parse_failed);
         } catch (IOException e) {
@@ -295,34 +298,6 @@ public class GameRunner {
         gameIntent.putExtras(extras);
         return gameIntent;
     }
-
-    /*public static void launchGame(final AppCompatActivity activity, Account account,
-                                  Instance instance, GameRenderer gameRenderer) throws Throwable {
-        if(!performAuthPing(activity, account)) account = account.toLocal();
-
-
-        boolean isLtw = renderer instanceof GLESRenderSpec.LTWRenderSpec;
-
-        if(isLtw && checkRenderDistance(versionInfo, gamedir)) {
-            if(showDialog(activity, R.string.ltw_render_distance_warning_msg)) return;
-            // If the code goes here, it means that the user clicked "OK". Fix the render distance.
-            try {
-                MCOptionUtils.set("renderDistance", "7");
-                MCOptionUtils.save();
-            }catch (Exception e) {
-                Log.e("Tools", "Failed to fix render distance setting", e);
-            }
-        }
-
-        GameOptionsUtils.fixOptions(isLtw);
-
-        if(isLtw && GpuUtils.getGlInfo().forcedMsaa) {
-            if(showDialog(activity, R.string.ltw_4x_msaa_warning_msg)) return;
-        }
-
-
-
-    }*/
 
     private static void disableSplash(File dir) {
         File configDir = new File(dir, "config");

@@ -34,7 +34,6 @@ import git.artdeell.mojo.utils.DownloadUtils;
 import git.artdeell.mojo.utils.FileUtils;
 import git.artdeell.mojo.utils.JSONUtils;
 import git.artdeell.mojo.utils.PresentableException;
-import git.artdeell.mojo.utils.jre.GameRunner;
 import git.artdeell.mojo.utils.jre.RuntimeSelectionException;
 import git.artdeell.mojo.utils.maven.MavenName;
 import git.artdeell.mojo.value.DependentLibrary;
@@ -101,7 +100,7 @@ public class MoJsonDownloader extends Downloader {
                 downloadGame(context != null ? context.getAssets() : null, version, realVersion);
                 Instance instance = context != null ? Instances.loadSelectedInstance() : null;
                 if(instance != null) {
-                    listener.onDownloadDone(GameRunner.prepareLaunchIntent(context, Accounts.getCurrent(), instance, realVersion, mClassPath));
+                    listener.onDownloadDone(MoJsonLaunchBuilder.prepareLaunchIntent(context, Accounts.getCurrent(), instance, realVersion, mClassPath));
                 } else {
                     listener.onDownloadDone(null);
                 }
