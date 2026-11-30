@@ -3,6 +3,8 @@ package git.artdeell.mojo.game.launch;
 import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AppCompatActivity;
+
 import java.util.Map;
 
 import git.artdeell.mojo.Logger;
@@ -12,9 +14,12 @@ import git.artdeell.mojo.game.GameActivity;
 import git.artdeell.mojo.game.renderer.GameRenderer;
 import git.artdeell.mojo.game.renderer.RenderSpec;
 import git.artdeell.mojo.game.renderer.RendererEnv;
+import git.artdeell.mojo.game.renderer.impl.GLESRenderSpec;
 import git.artdeell.mojo.prefs.LauncherPreferences;
+import git.artdeell.mojo.utils.GpuUtils;
 import git.artdeell.mojo.utils.JREUtils;
 import git.artdeell.mojo.utils.PresentableException;
+import git.artdeell.mojo.utils.lifecycle.LifecycleAwareAlertDialog;
 import git.artdeell.mojoexec.MojoExec;
 
 public class EnvIntentProcessor implements IntentProcessor {
@@ -31,6 +36,14 @@ public class EnvIntentProcessor implements IntentProcessor {
 
     public static void configureUserInfo(Bundle extras, Map<String, String> userInfo) {
         extras.putParcelable(EXTRA_STARTUP_INFO, new StringStringMapWrapper(userInfo));
+    }
+
+    private static boolean showDialog(AppCompatActivity activity, int message) throws InterruptedException {
+        LifecycleAwareAlertDialog.DialogCreator dialogCreator = ((alertDialog, dialogBuilder) ->
+                dialogBuilder.setMessage(activity.getString(message))
+                        .setCancelable(false)
+                        .setPositiveButton(android.R.string.ok, (d, w)->{}));
+        return LifecycleAwareAlertDialog.haltOnDialog(activity.getLifecycle(), activity, dialogCreator);
     }
 
     @Override
@@ -54,6 +67,10 @@ public class EnvIntentProcessor implements IntentProcessor {
 
             if(!renderSpec.compatibleDevice(gameActivity))
                 throw new PresentableException(R.string.global_error, R.string.err_renderer_incompat, renderer);
+
+            if(renderSpec instanceof GLESRenderSpec.LTWRenderSpec && GpuUtils.getGlInfo().forcedMsaa) {
+                if(showDialog(gameActivity, R.string.ltw_4x_msaa_warning_msg)) return false;
+            }
 
             RendererEnv rendererEnv = new RendererEnv(renderSpec);
 
