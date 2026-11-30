@@ -82,7 +82,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public static final String INTENT_CUSTOM_CONTROLS = "GA_Controls";
 
     public static TouchCharInput touchCharInput;
-    public static String controlPath = null;
     private GameView launcherGLView;
     private static WeakReference<GameCursorView> weakCursor;
     private LoggerView loggerView;
@@ -93,6 +92,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private ControlLayout mControlLayout;
     private HotbarView mHotbarView;
     private View mLoadingScreen;
+    private String mStartupControls;
 
     private ArrayAdapter<String> gameActionArrayAdapter;
     private AdapterView.OnItemClickListener gameActionClickListener;
@@ -108,11 +108,10 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        initLayout(R.layout.activity_basemain);
 
         Intent gameServiceIntent = new Intent(this, GameService.class);
-        // Start the service a bit early
         ContextCompat.startForegroundService(this, gameServiceIntent);
-        initLayout(R.layout.activity_basemain);
 
         Platform.initialize(this, launcherGLView);
 
@@ -214,12 +213,13 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
             Intent activityIntent = getIntent();
 
-            controlPath = activityIntent.hasExtra(INTENT_CUSTOM_CONTROLS) ? activityIntent.getStringExtra(INTENT_CUSTOM_CONTROLS) : Tools.CTRLDEF_FILE;
-
-            if(activityIntent.getBooleanExtra(INTENT_STARTUP_GUARD, false)) {
-                Toast.makeText(this, R.string.main_please_restart, Toast.LENGTH_LONG).show();
-                finish();
+            if(activityIntent.hasExtra(INTENT_CUSTOM_CONTROLS)) {
+                mStartupControls = activityIntent.getStringExtra(INTENT_CUSTOM_CONTROLS);
+            } else {
+                mStartupControls = Tools.CTRLDEF_FILE;
             }
+
+            loadControls();
 
             setTitle("MojoLauncher");
 
@@ -240,17 +240,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             navDrawer.setOnItemClickListener(gameActionClickListener);
             drawerLayout.closeDrawers();
 
-
-            Log.i("GameActivity", "Preparing for ready");
-            launcherGLView.setSurfaceReadyListener(() -> {
-                try {
-                    Log.i("GameActivity", "Now ready");
-                    Tools.runOnUiThread(() -> { if(PREF_VIRTUAL_MOUSE_START) launcherGLView.mCursorView.setVisibility(View.VISIBLE); });
-                    start(activityIntent);
-                }catch (Throwable e){
-                    Tools.showErrorRemote(e);
-                }
-            });
+            launcherGLView.setSurfaceReadyListener(() -> start(activityIntent));
         } catch (Throwable e) {
             Tools.showError(this, e, true);
         }
@@ -259,7 +249,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private void loadControls() {
         try {
             // Load keys
-            mControlLayout.loadLayout(controlPath);
+            mControlLayout.loadLayout(mStartupControls);
         } catch(IOException e) {
             try {
                 Log.w("MainActivity", "Unable to load the control file, loading the default now", e);
@@ -272,15 +262,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         }
         mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
         mControlLayout.toggleControlVisible();
-    }
-
-    @Override
-    public void onAttachedToWindow() {
-        // Post to get the correct display dimensions after layout.
-        mControlLayout.post(()->{
-            Tools.getDisplayMetrics(this);
-            loadControls();
-        });
     }
 
     /** Boilerplate binding */
@@ -383,13 +364,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private void start(Intent intent) {
         try {
             JREUtils.redirectAndPrintJRELog();
-            Log.i("GameActivity", "Processor: MA");
             if (!new MemoryAllocationIntentProcessor().handleLaunchIntent(this, intent)) return;
-            Log.i("GameActivity", "Processor: MO");
             if (!new McOptionIntentProcessor().handleLaunchIntent(this, intent)) return;
-            Log.i("GameActivity", "Processor: E");
             if (!new EnvIntentProcessor().handleLaunchIntent(this, intent)) return;
-            Log.i("GameActivity", "Processor: J");
             if (!new JvmIntentProcessor().handleLaunchIntent(this, intent)) return;
             Tools.runOnUiThread(()-> mServiceBinder.isActive = false);
             Tools.restartLauncherActivity(this);
@@ -403,6 +380,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public void cleanUpIntent(Intent intent) {
         Bundle extras = new Bundle();
         extras.putBoolean(INTENT_STARTUP_GUARD, true);
+        extras.putString(INTENT_CUSTOM_CONTROLS, mStartupControls);
         intent.replaceExtras(extras);
         Tools.runOnUiThread(()->setIntent(intent));
     }
@@ -547,6 +525,11 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public void onServiceConnected(ComponentName name, IBinder service) {
         GameService.LocalBinder localBinder = (GameService.LocalBinder) service;
         mServiceBinder = localBinder;
+        if(PREF_VIRTUAL_MOUSE_START) launcherGLView.mCursorView.setVisibility(View.VISIBLE);
+        if(!localBinder.isActive && getIntent().getBooleanExtra(INTENT_STARTUP_GUARD, false)) {
+            Toast.makeText(this, R.string.main_please_restart, Toast.LENGTH_LONG).show();
+            finish();
+        }
         launcherGLView.start(localBinder.isActive);
         localBinder.isActive = true;
     }
