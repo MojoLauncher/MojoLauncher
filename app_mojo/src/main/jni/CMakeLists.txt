@@ -5,6 +5,12 @@ cmake_minimum_required(VERSION 3.22.1)
 
 add_subdirectory(mojoexec)
 
+# ------ FreeType ------
+
+set(BUILD_SHARED_LIBS           ON CACHE BOOL "" FORCE)
+set(DISABLE_FORCE_DEBUG_POSTFIX ON CACHE BOOL "" FORCE)
+add_subdirectory(freetype)
+
 # ------   GLFW   ------
 
 set(GLFW_BUILD_WAYLAND  OFF CACHE BOOL "" FORCE)

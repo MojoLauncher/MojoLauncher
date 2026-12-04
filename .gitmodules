@@ -10,3 +10,6 @@
 [submodule "NoBlocklist"]
 	path = NoBlocklist
 	url = https://github.com/MojoLauncher/NoBlocklist
+[submodule "freetype"]
+	path = freetype
+	url = https://github.com/freetype/freetype
