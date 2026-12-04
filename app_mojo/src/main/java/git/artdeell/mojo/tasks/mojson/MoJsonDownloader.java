@@ -214,7 +214,7 @@ public class MoJsonDownloader extends Downloader {
 
             if(name.module.equals("jna") && name.provider.equals("net.java.dev.jna") && !dependentLibrary.replaced) {
                 // Special handling for JNA Android natives
-                scheduleAarDownload(Tools.MAVEN_CENTRAL, dependentLibrary);
+                scheduleAarDownload(Tools.MAVEN_CENTRAL, toVanillaName(dependentLibrary.name));
             }
 
             if(name.module.equals("asm") && name.provider.equals("org.ow2.asm")) {
@@ -356,11 +356,11 @@ public class MoJsonDownloader extends Downloader {
      * Schedule the download of an AAR library containing the required natives, for later extraction
      * and adding to the library path.
      * @param baseRepository the source Maven repository to download from.
-     * @param dependentLibrary the DependentLibrary to get the path from
+     * @param name the library to get the name from.
      * @throws IOException in case if download scheduling fails.
      */
-    private void scheduleAarDownload(String baseRepository, DependentLibrary dependentLibrary) throws PresentableException {
-        String path = dependentLibrary.name.toPath(null, ".aar");
+    private void scheduleAarDownload(String baseRepository, MavenName name) throws PresentableException {
+        String path = name.toPath(null, ".aar");
         String downloadUrl = baseRepository + path;
         File targetPath = new File(Tools.DIR_HOME_LIBRARY, path);
         mDeclaredNatives.add(new NativeLibraryExtractable(targetPath, null));
@@ -547,5 +547,11 @@ public class MoJsonDownloader extends Downloader {
 
     private void metadataAccessException() throws PresentableException {
         throw new PresentableException(R.string.mjdl_json_error_title, R.string.mjdl_json_error_subtitle_1);
+    }
+
+    private static MavenName toVanillaName(MavenName name){
+        int suffix = name.version.indexOf("-mojang");
+        if(suffix == -1) return name;
+        return new MavenName(name.provider, name.module, name.version.substring(0, suffix), name.extra);
     }
 }
