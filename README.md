@@ -45,7 +45,7 @@ You can get MojoLauncher via four methods:
 ```
 If you are building on Windows:
 * Replace `./gradlew` with `.\gradlew.bat`
-* Make sure `mojoexec`, `sdl`, `glfw` are symlinked into `app_mojo/src/main/jni/`
+* Make sure all native dependency submodules are symlinked into `app_mojo/src/main/jni/` (you can check in `CMakeLists.txt`)
 
 ## Current roadmap
 - [x] Instance system in favor of profiles
