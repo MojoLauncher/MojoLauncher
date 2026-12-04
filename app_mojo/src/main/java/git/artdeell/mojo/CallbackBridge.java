@@ -24,11 +24,11 @@ public class CallbackBridge {
 
     public static void performClick(int button) {
         double ox = Platform.cursorX, oy = Platform.cursorY;
-        Platform.sendMouseButtonEvent(button, 1, CallbackBridge.getCurrentMods());
+        PLATFORM.sendMouseButtonEvent(button, 1, CallbackBridge.getCurrentMods());
         sChoreographer.postFrameCallbackDelayed(l -> {
             Platform.cursorX = ox;
             Platform.cursorY = oy;
-            Platform.sendMouseButtonEvent(button, 0, CallbackBridge.getCurrentMods());
+            PLATFORM.sendMouseButtonEvent(button, 0, CallbackBridge.getCurrentMods());
         }, 33);
     }
 
@@ -43,7 +43,7 @@ public class CallbackBridge {
     }
 
     public static void sendMouseKeycode(int button, int modifiers, boolean isDown) {
-        Platform.sendMouseButtonEvent(button, isDown ? 1 : 0, modifiers);
+        PLATFORM.sendMouseButtonEvent(button, isDown ? 1 : 0, modifiers);
     }
 
     public static void sendScroll(double xoffset, double yoffset) {

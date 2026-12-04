@@ -227,15 +227,6 @@ public class Platform {
     }
 
     /**
-     * Send mouse button event to the platform implementation
-     * Prefer using this over {@link PlatformBackend#sendMouseButtonEvent(int, int, int)
-     *
-     */
-    public static void sendMouseButtonEvent(int button, int state, int mods) {
-        PLATFORM.sendMouseButtonEvent(button, state, mods);
-    }
-
-    /**
      * Register Platform grab listener
      *
      * @param pgl Grab listener
