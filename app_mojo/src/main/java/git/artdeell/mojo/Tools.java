@@ -59,7 +59,7 @@ import git.artdeell.mojo.utils.maven.MavenName;
 import git.artdeell.mojo.utils.maven.MavenNameAdapter;
 import git.artdeell.mojo.utils.memory.MemoryHoleFinder;
 import git.artdeell.mojo.utils.memory.SelfMapsParser;
-import git.artdeell.mojo.multirt.MultiRTUtils;
+import git.artdeell.mojo.runtime.multirt.MultiRTUtils;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.utils.FileUtils;
 import git.artdeell.mojo.utils.GpuUtils;

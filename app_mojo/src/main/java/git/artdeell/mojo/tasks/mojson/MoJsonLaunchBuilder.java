@@ -24,8 +24,8 @@ import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.tasks.AsyncAssetManager;
 import git.artdeell.mojo.utils.DownloadUtils;
 import git.artdeell.mojo.utils.PresentableException;
-import git.artdeell.mojo.multirt.MultiRTUtils;
-import git.artdeell.mojo.multirt.Runtime;
+import git.artdeell.mojo.runtime.multirt.MultiRTUtils;
+import git.artdeell.mojo.runtime.multirt.Runtime;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.game.renderer.GameRenderer;
 import git.artdeell.mojo.game.renderer.RenderSpec;
@@ -451,7 +451,7 @@ public class MoJsonLaunchBuilder {
         String runtime = Tools.getSelectedRuntime(instance);
         String profileRuntime = instance.selectedRuntime;
         Runtime pickedRuntime = MultiRTUtils.read(runtime);
-        if(runtime == null || pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
+        if(runtime == null || pickedRuntime.version == 0 || pickedRuntime.version < targetJavaVersion) {
             String preferredRuntime = MultiRTUtils.getNearestJreName(targetJavaVersion);
             if(preferredRuntime == null) throw new RuntimeException("Failed to autopick runtime!");
             if(profileRuntime != null) {

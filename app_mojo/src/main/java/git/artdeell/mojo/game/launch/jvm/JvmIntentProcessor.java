@@ -9,10 +9,10 @@ import java.util.List;
 
 import git.artdeell.mojo.game.GameActivity;
 import git.artdeell.mojo.game.launch.IntentProcessor;
-import git.artdeell.mojo.multirt.MultiRTUtils;
-import git.artdeell.mojo.multirt.Runtime;
-import git.artdeell.mojo.utils.jre.JavaRunner;
-import git.artdeell.mojo.utils.jre.VMLoadException;
+import git.artdeell.mojo.runtime.multirt.MultiRTUtils;
+import git.artdeell.mojo.runtime.multirt.Runtime;
+import git.artdeell.mojo.runtime.java.JavaRunner;
+import git.artdeell.mojo.runtime.java.VMLoadException;
 import git.artdeell.mojo.utils.lifecycle.LifecycleAwareAlertDialog;
 
 public class JvmIntentProcessor implements IntentProcessor {
