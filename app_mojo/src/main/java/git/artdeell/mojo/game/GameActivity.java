@@ -46,6 +46,7 @@ import com.kdt.LoggerView;
 import git.artdeell.mojo.BaseActivity;
 import git.artdeell.mojo.CallbackBridge;
 import git.artdeell.mojo.game.launch.EnvIntentProcessor;
+import git.artdeell.mojo.game.launch.dotnet.DotnetIntentProcessor;
 import git.artdeell.mojo.game.launch.jvm.JvmIntentProcessor;
 import git.artdeell.mojo.game.launch.mc.McOptionIntentProcessor;
 import git.artdeell.mojo.game.launch.jvm.MemoryAllocationIntentProcessor;
@@ -367,7 +368,10 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             if (!new MemoryAllocationIntentProcessor().handleLaunchIntent(this, intent)) return;
             if (!new McOptionIntentProcessor().handleLaunchIntent(this, intent)) return;
             if (!new EnvIntentProcessor().handleLaunchIntent(this, intent)) return;
+
             if (!new JvmIntentProcessor().handleLaunchIntent(this, intent)) return;
+            if (!new DotnetIntentProcessor().handleLaunchIntent(this, intent)) return;
+
             Tools.runOnUiThread(()-> mServiceBinder.isActive = false);
             Tools.restartLauncherActivity(this);
             Tools.fullyExit();
