@@ -16,6 +16,7 @@ import git.artdeell.mojo.Architecture;
 import git.artdeell.mojo.JAssetInfo;
 import git.artdeell.mojo.JAssets;
 import git.artdeell.mojo.JVersionList;
+import git.artdeell.mojo.game.launch.mc.MoJsonLaunchBuilder;
 import git.artdeell.mojo.runtime.RuntimeManager;
 import git.artdeell.mojo.R;
 

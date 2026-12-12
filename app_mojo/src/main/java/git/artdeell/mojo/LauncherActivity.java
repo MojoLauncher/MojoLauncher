@@ -32,6 +32,7 @@ import git.artdeell.mojo.extra.ExtraListener;
 import git.artdeell.mojo.fragments.MainMenuFragment;
 import git.artdeell.mojo.fragments.MicrosoftLoginFragment;
 import git.artdeell.mojo.fragments.SelectAuthFragment;
+import git.artdeell.mojo.game.GameType;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.InstanceInstaller;
 import git.artdeell.mojo.instances.Instances;
@@ -114,25 +115,8 @@ public class LauncherActivity extends BaseActivity {
             return false;
         }
 
-        if (!Tools.isValidString(selectedInstance.versionId)){
-            Toast.makeText(this, R.string.error_no_version, Toast.LENGTH_LONG).show();
-            return false;
-        }
-
-        if(Accounts.getCurrent() == null){
-            Toast.makeText(this, R.string.no_saved_accounts, Toast.LENGTH_LONG).show();
-            ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true);
-            return false;
-        }
-        String normalizedVersionId = MoJsonExtras.normalizeVersionId(selectedInstance.versionId);
-        JVersionList.Version mcVersion = MoJsonExtras.getListedVersion(normalizedVersionId);
-        new MoJsonDownloader().start(
-                this,
-                mcVersion,
-                normalizedVersionId,
-                new ContextAwareDoneListener(this)
-        );
-        return false;
+        GameType type = selectedInstance.type;
+        return type.bootstrapper.bootstrap(this, selectedInstance);
     };
 
     private final TaskCountListener mDoubleLaunchPreventionListener = taskCount -> {

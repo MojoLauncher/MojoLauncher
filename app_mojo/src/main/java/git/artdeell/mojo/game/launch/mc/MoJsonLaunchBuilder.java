@@ -1,5 +1,6 @@
-package git.artdeell.mojo.tasks.mojson;
+package git.artdeell.mojo.game.launch.mc;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -13,15 +14,20 @@ import git.artdeell.mojo.JVersionList;
 import git.artdeell.mojo.Logger;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.authenticator.accounts.Account;
+import git.artdeell.mojo.authenticator.accounts.Accounts;
+import git.artdeell.mojo.extra.ExtraConstants;
+import git.artdeell.mojo.extra.ExtraCore;
 import git.artdeell.mojo.game.GameActivity;
+import git.artdeell.mojo.game.launch.Bootstrapper;
 import git.artdeell.mojo.game.launch.EnvIntentProcessor;
 import git.artdeell.mojo.game.launch.jvm.JvmIntentProcessor;
-import git.artdeell.mojo.game.launch.mc.McOptionIntentProcessor;
 import git.artdeell.mojo.game.launch.jvm.MemoryAllocationIntentProcessor;
 import git.artdeell.mojo.game.renderer.def.Renderers;
 import git.artdeell.mojo.game.renderer.impl.GLESRenderSpec;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.tasks.AsyncAssetManager;
+import git.artdeell.mojo.tasks.mojson.MoJsonDownloader;
+import git.artdeell.mojo.tasks.mojson.MoJsonExtras;
 import git.artdeell.mojo.utils.DownloadUtils;
 import git.artdeell.mojo.utils.PresentableException;
 import git.artdeell.mojo.runtime.multirt.MultiRTUtils;
@@ -37,6 +43,7 @@ import git.artdeell.mojo.utils.JREUtils;
 import git.artdeell.mojo.utils.JSONUtils;
 import git.artdeell.mojo.utils.MCOptionUtils;
 import git.artdeell.mojo.utils.OldVersionsUtils;
+import git.artdeell.mojo.utils.lifecycle.ContextAwareDoneListener;
 import git.artdeell.mojo.utils.plugins.LibraryPlugin;
 
 import java.io.File;
@@ -52,7 +59,7 @@ import java.util.Set;
 
 import git.artdeell.mojo.R;
 
-public class MoJsonLaunchBuilder {
+public class MoJsonLaunchBuilder implements Bootstrapper {
     /**
      * Optimization mods based on Sodium can mitigate the render distance issue. Check if Sodium
      * or its derivative is currently installed to skip the render distance check.
@@ -461,5 +468,28 @@ public class MoJsonLaunchBuilder {
             runtime = preferredRuntime;
         }
         return runtime;
+    }
+
+    public boolean bootstrap(Activity context, Instance instance) {
+        if (!Tools.isValidString(instance.versionId)){
+            Toast.makeText(context, R.string.error_no_version, Toast.LENGTH_LONG).show();
+            return false;
+        }
+
+        if(Accounts.getCurrent() == null){
+            Toast.makeText(context, R.string.no_saved_accounts, Toast.LENGTH_LONG).show();
+            ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true);
+            return false;
+        }
+
+        String normalizedVersionId = MoJsonExtras.normalizeVersionId(instance.versionId);
+        JVersionList.Version mcVersion = MoJsonExtras.getListedVersion(normalizedVersionId);
+        new MoJsonDownloader().start(
+                context,
+                mcVersion,
+                normalizedVersionId,
+                new ContextAwareDoneListener(context)
+        );
+        return true;
     }
 }

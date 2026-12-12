@@ -1,5 +1,6 @@
-package git.artdeell.mojo.game.launch;
+package git.artdeell.mojo.game.launch.vs;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,13 +11,16 @@ import java.util.Map;
 
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.game.GameActivity;
+import git.artdeell.mojo.game.launch.Bootstrapper;
+import git.artdeell.mojo.game.launch.EnvIntentProcessor;
 import git.artdeell.mojo.game.launch.dotnet.DotnetIntentProcessor;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.runtime.multirt.MultiRTUtils;
 import git.artdeell.mojo.runtime.multirt.Runtime;
 import git.artdeell.mojo.utils.SymlinkUtils;
+import git.artdeell.mojo.utils.lifecycle.ContextAwareDoneListener;
 
-public class VintageIntentBuilder {
+public class VintageLaunchBuilder implements Bootstrapper {
 
     private static File findCertsDir() {
         File certsDir = new File("/apex/com.android.conscrypt/cacerts/");
@@ -57,5 +61,13 @@ public class VintageIntentBuilder {
         Intent intent = new Intent(context, GameActivity.class);
         intent.putExtras(bundle);
         return intent;
+    }
+
+    @Override
+    public boolean bootstrap(Activity context, Instance instance) {
+        Intent i = prepareLaunchIntent(context, instance);
+        ContextAwareDoneListener c = new ContextAwareDoneListener(context);
+        c.onDownloadDone(i);
+        return true;
     }
 }
