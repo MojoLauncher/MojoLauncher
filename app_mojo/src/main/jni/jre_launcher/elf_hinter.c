@@ -30,6 +30,12 @@ static bool hinter_for_each_dependency(const char* lib_path, void** popstack, in
     if(read(lib_fd, target, realstat.st_size) != realstat.st_size) goto exit;
 
     ELF_EHDR *ehdr = (ELF_EHDR*)target;
+    if(ehdr->e_ident[EI_CLASS] != P_ELFCLASS) {
+        LOGE("Hinter failed on %s: wrong elf class", lib_path);
+        result = false;
+        goto exit;
+    }
+
     ELF_SHDR *shdr = (ELF_SHDR*)(target + ehdr->e_shoff);
     for(ELF_HALF i = 0; i < ehdr->e_shnum; i++) {
         ELF_SHDR *hdr = &shdr[i];

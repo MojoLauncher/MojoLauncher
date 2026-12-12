@@ -14,6 +14,7 @@
 #define ELF_XWORD Elf64_Xword
 #define ELF_DYN Elf64_Dyn
 #define ELF_SYM Elf64_Sym
+#define P_ELFCLASS ELFCLASS64
 
 #define PLATFORM_64
 #elif defined(__arm__) || defined(__i386__)
@@ -23,6 +24,7 @@
 #define ELF_XWORD Elf32_Xword
 #define ELF_DYN Elf32_Dyn
 #define ELF_SYM Elf32_Sym
+#define P_ELFCLASS ELFCLASS32
 #else
 #error please add architecture macro with correct bitness
 #endif
