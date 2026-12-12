@@ -15,6 +15,33 @@
 
 #include <mojoexec.h>
 
+// Plugin GL may be separate from EGL. Keep handles loaded for the life of the game process.
+static void* plugin_gl_handle = NULL;
+
+static void* open_plugin_library(JNIEnv *env, jstring path) {
+    if (!path) return NULL;
+    const char* name = (*env)->GetStringUTFChars(env, path, NULL);
+    if (!name) return NULL;
+    void* handle = dlopen(name, RTLD_NOW | RTLD_GLOBAL);
+    if (!handle) LOGE("Plugin dlopen failed: %s", dlerror());
+    (*env)->ReleaseStringUTFChars(env, path, name);
+    return handle;
+}
+
+JNIEXPORT jboolean JNICALL Java_git_artdeell_mojo_game_renderer_plugins_PluginNative_loadDependency(JNIEnv* env, jclass cls, jstring path) {
+    (void)cls;
+    return open_plugin_library(env, path) != NULL;
+}
+JNIEXPORT jboolean JNICALL Java_git_artdeell_mojo_game_renderer_plugins_PluginNative_setGlLibrary(JNIEnv* env, jclass cls, jstring path) {
+    (void)cls;
+    plugin_gl_handle = open_plugin_library(env, path);
+    return plugin_gl_handle != NULL;
+}
+JNIEXPORT void JNICALL Java_git_artdeell_mojo_game_renderer_plugins_PluginNative_clearGlLibrary(JNIEnv* env, jclass cls) {
+    (void)env; (void)cls;
+    plugin_gl_handle = NULL;
+}
+
 /**
  * Basically a verbatim implementation of ndlopen(), found at
  * https://github.com/PojavLauncherTeam/lwjgl3/blob/3.3.1/modules/lwjgl/core/src/generated/c/linux/org_lwjgl_system_linux_DynamicLinkLoader.c#L11
@@ -34,6 +61,7 @@ static jlong ndlopen_bugfix(__attribute__((unused)) JNIEnv *env,
     // Load renderer using egl_acquire
     if(strstr(filename, "libGLMojo.so") == filename) {
         printf("LWJGL linkerhook: replacing OpenGL with renderspec driver\n");
+        if (plugin_gl_handle) return (jlong) plugin_gl_handle;
         return (jlong) mojoexec_acq_egl_handle();
     }
 

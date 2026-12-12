@@ -47,3 +47,7 @@ The APK is generated under `app_mojo/build/outputs/apk/full/debug/`. On Windows 
 ## Credits and license
 
 This codebase is based on [MojoLauncher](https://github.com/MojoLauncher/MojoLauncher), which builds on [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher). The launcher icon comes from the linked [reference repository](https://github.com/kushaladhikari982648-lgtm/issues). Thank you to all upstream contributors and the authors of the included components. See [LICENSE](LICENSE) and the notices in `app_mojo/src/main/assets/licenses` for license information.
+
+### Experimental renderer plugins
+
+Installed FCL/Zalith renderer APKs with supported metadata and extracted native libraries may appear in the renderer list in Video settings and profile settings. Restart the settings screen after installing a plugin, then select it. Plugin code runs with the launcher's permissions: **only install plugins you trust**. Android package visibility is needed to discover plugins with arbitrary package names. This adapter is experimental and has not been verified with a real FCL plugin or physical GPU; not all EGL/GL arrangements, ABIs, or dependencies are supported. If a plugin fails to load, the game stops rather than silently pretending it is using it.

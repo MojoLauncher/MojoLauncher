@@ -126,7 +126,14 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             finish();
             return;
         }
-        mGameRenderer = new GameRenderer(instance.getLaunchRenderer());
+        try {
+            mGameRenderer = new GameRenderer(this, instance.getLaunchRenderer());
+        } catch (IllegalStateException e) {
+            Log.e("GameActivity", "Renderer is unavailable", e);
+            Toast.makeText(this, R.string.fcl_plugin_missing, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
 
         if(!PREF_ZINK_PREFER_SYSTEM_DRIVER) {
             mGameRenderer.overrideVulkanDriver();

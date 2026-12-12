@@ -93,4 +93,7 @@
     <string name="launcher_video_choose">Choose a video</string>
     <string name="launcher_video_remove">Remove video</string>
     <string name="launcher_video_error">Unable to play the selected video. Choose a supported video and allow access.</string>
+    <string name="fcl_plugin_missing">Selected renderer plugin is missing or invalid. Choose another renderer in the profile settings.</string>
+    <string name="fcl_plugin_renderer">Experimental renderer plugin</string>
+    <string name="fcl_plugin_notice">Installed FCL or Zalith renderer APKs appear in the renderer list when their metadata and libraries are supported. Plugins run native code with launcher permissions: install only plugins you trust. Compatibility is experimental; not every plugin or device is supported.</string>
 </resources>
