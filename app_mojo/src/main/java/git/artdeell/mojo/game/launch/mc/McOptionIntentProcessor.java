@@ -1,10 +1,11 @@
-package git.artdeell.mojo.game.launch;
+package git.artdeell.mojo.game.launch.mc;
 
 import android.content.Intent;
 import android.os.Bundle;
 
 import git.artdeell.mojo.CallbackBridge;
 import git.artdeell.mojo.game.GameActivity;
+import git.artdeell.mojo.game.launch.IntentProcessor;
 import git.artdeell.mojo.utils.MCOptionUtils;
 
 public class McOptionIntentProcessor implements IntentProcessor {

@@ -1,4 +1,4 @@
-package git.artdeell.mojo.game.launch;
+package git.artdeell.mojo.game.launch.jvm;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -9,6 +9,7 @@ import git.artdeell.mojo.Architecture;
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.game.GameActivity;
+import git.artdeell.mojo.game.launch.IntentProcessor;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.utils.lifecycle.LifecycleAwareAlertDialog;
 
