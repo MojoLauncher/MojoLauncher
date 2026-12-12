@@ -1757,13 +1757,13 @@
             "size": 99240,
             "url": "https://github.com/MojoLauncher/lwjgl2-glfw/releases/download/vv8m/lwjgl-native-arm64-v8a.jar"
           },
-          "natives-linux-x86": {
+          "natives-linux": {
             "path": "org/lwjgl/lwjgl-platform/2.9.4-mojo/lwjgl-native-x86_64.jar",
             "sha1": "26e922ff981072ce9d5154a8d720f98de359aac0",
             "size": 100331,
             "url": "https://github.com/MojoLauncher/lwjgl2-glfw/releases/download/vv8m/lwjgl-native-x86_64.jar"
           },
-          "natives-linux": {
+          "natives-linux-x86": {
             "path": "org/lwjgl/lwjgl-platform/2.9.4-mojo/lwjgl-native-x86.jar",
             "sha1": "70d88c536cf5f1d251b7985b7da34a2fc2ff9647",
             "size": 107351,
