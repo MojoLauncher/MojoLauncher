@@ -61,8 +61,9 @@ jobs:
             python3 - <<'PYLOG'
           from pathlib import Path
           lines = Path('/tmp/orbit-gradle.log').read_text(errors='replace').splitlines()
-          highlights = [line for line in lines if any(term in line.lower() for term in ('error:', 'fatal error', 'cmake error', 'what went wrong', 'could not', 'failed for task'))]
-          message = '\n'.join(highlights[-20:] or lines[-25:]).replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D')
+          indexes = [i for i, line in enumerate(lines) if any(term in line.lower() for term in ('error:', 'fatal error', 'cmake error', 'what went wrong', 'failed for task'))]
+          selected = sorted({j for i in indexes[-8:] for j in range(max(0, i-2), min(len(lines), i+12))})
+          message = '\n'.join([lines[i] for i in selected] or lines[-40:]).replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D')
           print('::error::' + message)
           PYLOG
             exit 1
