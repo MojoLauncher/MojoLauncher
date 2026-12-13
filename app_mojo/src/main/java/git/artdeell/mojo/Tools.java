@@ -555,6 +555,12 @@ public final class Tools {
         Logger.appendToLog("Info: RAM allocated: " + LauncherPreferences.PREF_RAM_ALLOCATION + " Mb");
         Logger.appendToLog("Info: Graphics device: "+info.vendor+ " "+info.renderer+" (OpenGL ES "+info.glesMajorVersion+")");
         Logger.appendToLog("Info: Selected renderer: " + renderer.tag() + " (" + renderer.name() + ")");
+        Logger.appendToLog("Info: Game surface: " + CallbackBridge.windowWidth + "x" + CallbackBridge.windowHeight
+                + ", display refresh: " + CallbackBridge.windowRate + "Hz, render scale: "
+                + Math.round(LauncherPreferences.PREF_SCALE_FACTOR * 100) + "%");
+        Logger.appendToLog("Info: Surface type: " + (LauncherPreferences.PREF_USE_ALTERNATE_SURFACE ? "SurfaceView" : "TextureView")
+                + ", sustained performance requested: " + LauncherPreferences.PREF_SUSTAINED_PERFORMANCE
+                + ", high refresh requested: " + LauncherPreferences.PREF_HIGH_REFRESH);
     }
 
     public static JVersionList.Version getVersionInfo(String versionName) {

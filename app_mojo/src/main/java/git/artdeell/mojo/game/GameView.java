@@ -53,6 +53,10 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
 
     private final SurfaceProvider mSurfaceProvider = LauncherPreferences.PREF_USE_ALTERNATE_SURFACE ? new SurfaceViewSurfaceProvider() : new TextureViewSurfaceProvider();
     private boolean mRefreshOnly = true;
+    // The surface must be sized once for each new provider, but not reallocated for
+    // display-rate changes or duplicate layout notifications.
+    private int mSurfaceWidth = 0;
+    private int mSurfaceHeight = 0;
     /* Surface ready listener, used by the activity to launch minecraft */
     SurfaceReadyListener mSurfaceReadyListener = null;
     final Object mSurfaceReadyListenerLock = new Object();
@@ -125,6 +129,8 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         if (Tools.isAndroid8OrHigher()) setUpPointerCapture();
         mInGUIProcessor.setAbstractTouchpad(mCursorView);
         mRefreshOnly = isAlreadyRunning;
+        mSurfaceWidth = 0;
+        mSurfaceHeight = 0;
         mSurface = mSurfaceProvider.create(getContext(), this);
         this.addView(mSurface);
         this.mCursorView.bringToFront();
@@ -312,7 +318,11 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         // Default to 60Hz update rate if we can't fetch Display object
         windowRate = current != null ? current.getRefreshRate() : 60f;
         MojoExec.setDisplayParams(windowWidth, windowHeight, windowRate);
-        mSurfaceProvider.updateSize();
+        if (SurfaceResizePolicy.needsResize(mSurfaceWidth, mSurfaceHeight, newWidth, newHeight)) {
+            mSurfaceWidth = newWidth;
+            mSurfaceHeight = newHeight;
+            mSurfaceProvider.updateSize();
+        }
     }
 
     private void realStart(){
