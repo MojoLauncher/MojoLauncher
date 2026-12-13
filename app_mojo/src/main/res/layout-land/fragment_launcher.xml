@@ -5,7 +5,7 @@
     android:layout_height="match_parent" android:orientation="horizontal"
     android:background="@android:color/transparent" android:padding="8dp">
     <ScrollView android:layout_width="144dp" android:layout_height="match_parent"
-        android:background="@drawable/launcher_workspace_card" android:fillViewport="true">
+        android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:padding="8dp">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -30,12 +30,12 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:background="@drawable/launcher_workspace_card" android:orientation="vertical" android:padding="12dp" android:layout_marginBottom="8dp">
+                android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card" android:orientation="vertical" android:padding="12dp" android:layout_marginBottom="8dp">
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/launcher_adventure" android:textColor="#F4F5F7" android:textSize="16sp" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/launcher_tagline" android:textColor="#B8BEC8" android:textSize="11sp" />
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:background="@drawable/launcher_workspace_card" android:orientation="vertical"
+                android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card" android:orientation="vertical"
                 android:padding="16dp" android:layout_marginBottom="8dp">
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/launcher_profile_heading" android:textColor="#B8BEC8" android:textSize="12sp" />
@@ -58,7 +58,7 @@
                     android:layout_height="56dp" android:text="@string/main_play" />
             </LinearLayout>
             <LinearLayout android:id="@+id/tools_panel" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:background="@drawable/launcher_workspace_card" android:orientation="vertical" android:padding="8dp"
+                android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card" android:orientation="vertical" android:padding="8dp"
                 android:visibility="gone">
                 <com.kdt.mcgui.LauncherMenuButton android:id="@+id/custom_control_button" style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent" android:drawableStart="@drawable/ic_px_gamepad" android:text="@string/mcl_option_customcontrol" />
                 <com.kdt.mcgui.LauncherMenuButton android:id="@+id/open_files_button" style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent" android:drawableStart="@drawable/ic_px_folder" android:text="@string/mcl_button_open_directory" />

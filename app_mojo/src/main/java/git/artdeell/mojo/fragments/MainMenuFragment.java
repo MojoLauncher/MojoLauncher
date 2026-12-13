@@ -64,8 +64,20 @@ public class MainMenuFragment extends Fragment {
         super(R.layout.fragment_launcher);
     }
 
+    private void applyPanelOpacity(View view) {
+        if ("orbit_panel".equals(view.getTag()) && view.getBackground() != null) {
+            int percent = Math.max(15, Math.min(100, LauncherPreferences.DEFAULT_PREF.getInt("launcher_panel_opacity", 80)));
+            view.getBackground().mutate().setAlpha(Math.round(percent * 255f / 100f));
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) applyPanelOpacity(group.getChildAt(i));
+        }
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        applyPanelOpacity(view);
         Button mNewsButton = view.findViewById(R.id.news_button);
         Button mDiscordButton = view.findViewById(R.id.social_media_button);
         Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
@@ -99,7 +111,7 @@ public class MainMenuFragment extends Fragment {
         view.findViewById(R.id.background_video_button).setOnClickListener(v ->
                 new AlertDialog.Builder(requireContext()).setTitle(R.string.launcher_video_background)
                         .setItems(new String[]{getString(R.string.launcher_video_choose), getString(R.string.launcher_video_remove)}, (dialog, which) -> {
-                            if (which == 0) mBackgroundPicker.launch(new String[]{"video/*"});
+                            if (which == 0) mBackgroundPicker.launch(new String[]{"video/*", "image/*"});
                             else {
                                 LauncherPreferences.DEFAULT_PREF.edit().remove("launcher_video_background").apply();
                                 ((LauncherActivity) requireActivity()).applyLauncherBackground();

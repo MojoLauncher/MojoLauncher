@@ -17,7 +17,7 @@ Orbit Launcher is an Android launcher for Minecraft: Java Edition, built on Mojo
 - Browse and import modpacks using the launcher's existing modpack tools.
 - View, enable, disable, and delete installed mod files in the selected profile; view and delete downloaded resource and shader packs.
 - Custom controls, Java installer, game-directory access, and log sharing.
-- Optional looping, muted video background in the home screen; low-end launcher mode pauses it and loads smaller download thumbnails.
+- Home-screen wallpapers support muted looping video (including device-supported MP4), GIF, and device-supported still images; animated WebP requires Android 9 or later. Use Tools → Launcher wallpaper. Playback and codecs depend on the device. Low-end mode loads smaller download thumbnails. The Video settings tab adjusts home panel opacity, and Controls adjusts the in-game settings handle size. Drag the FPS counter to reposition it.
 - An optional high-refresh-rate request for the game window on Android 6 and later. Android and the device decide whether to honor it; the option does not raise the game FPS limit.
 
 These changes are under development and need testing on Android devices. Downloads require an internet connection; CurseForge support requires an API key at build time.

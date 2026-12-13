@@ -398,6 +398,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onResume() {
         super.onResume();
+        if (mDrawerPullButton instanceof git.artdeell.mojo.input.handleview.DrawerPullButton)
+            ((git.artdeell.mojo.input.handleview.DrawerPullButton) mDrawerPullButton).updateSize();
         applyRefreshRatePreference();
         updateFpsCounter();
         ContextExecutor.setActivity(this);

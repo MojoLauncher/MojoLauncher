@@ -12,6 +12,9 @@
             android:icon="@drawable/ic_px_image_renderer"
             app2:useSimpleSummaryProvider="true"/>
 
+        <git.artdeell.mojo.prefs.CustomSeekBarPreference android:key="launcher_panel_opacity"
+            android:title="@string/launcher_opacity_title" android:summary="@string/launcher_opacity_summary"
+            android:defaultValue="80" app2:min="15" android:max="100" app2:seekBarIncrement="5" app2:showSeekBarValue="true" />
         <SwitchPreferenceCompat android:key="show_presented_fps" android:defaultValue="false" android:title="@string/fps_counter_title" android:summary="@string/fps_counter_summary" />
 
         <Preference android:title="@string/fcl_plugin_renderer" android:summary="@string/fcl_plugin_notice" android:selectable="false" />

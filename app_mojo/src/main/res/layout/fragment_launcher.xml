@@ -17,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/launcher_workspace_card"
+            android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card"
             android:orientation="vertical"
             android:padding="16dp">
 
@@ -67,7 +67,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/launcher_workspace_card"
+            android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card"
             android:orientation="vertical"
             android:padding="12dp">
 

@@ -104,7 +104,7 @@
             android:layout_width="48dp" android:layout_height="48dp"
             android:layout_gravity="top|end" android:elevation="10dp" />
 
-        <TextView android:id="@+id/orbit_fps_counter"
+        <git.artdeell.mojo.input.handleview.DraggableFpsCounter android:id="@+id/orbit_fps_counter"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_gravity="top|start" android:layout_margin="8dp"
             android:paddingHorizontal="8dp" android:paddingVertical="4dp"

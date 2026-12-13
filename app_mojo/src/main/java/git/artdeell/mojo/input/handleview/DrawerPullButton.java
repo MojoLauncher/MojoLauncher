@@ -33,10 +33,19 @@ public class DrawerPullButton extends View {
         setClickable(true);
     }
 
+    public void updateSize() {
+        int percent = Math.max(60, Math.min(160, preferences.getInt("game_menu_size", 100)));
+        int pixels = Math.round(48 * getResources().getDisplayMetrics().density * percent / 100f);
+        android.view.ViewGroup.LayoutParams params = getLayoutParams();
+        if (params != null && (params.width != pixels || params.height != pixels)) {
+            params.width = pixels; params.height = pixels; restored = false; setLayoutParams(params);
+        }
+    }
+
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         if (icon == null) return;
-        int inset = Math.round(10 * getResources().getDisplayMetrics().density);
+        int inset = Math.round(Math.min(getWidth(), getHeight()) * 0.21f);
         icon.setBounds(inset, inset, getWidth() - inset, getHeight() - inset);
         icon.draw(canvas);
     }

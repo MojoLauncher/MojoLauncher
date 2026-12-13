@@ -57,6 +57,7 @@ public class LauncherActivity extends BaseActivity {
     private ImageButton mSettingsButton;
     private ProgressLayout mProgressLayout;
     private LauncherBackgroundVideo mBackgroundVideo;
+    private git.artdeell.mojo.views.LauncherBackgroundImage mBackgroundImage;
     private boolean mForeground;
     private ProgressServiceKeeper mProgressServiceKeeper;
     private NotificationManager mNotificationManager;
@@ -223,6 +224,7 @@ public class LauncherActivity extends BaseActivity {
     protected void onPause() {
         mForeground = false;
         if (mBackgroundVideo != null) mBackgroundVideo.stop();
+        if (mBackgroundImage != null) mBackgroundImage.stop();
         super.onPause();
         ContextExecutor.clearActivity();
     }
@@ -236,6 +238,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         if (mBackgroundVideo != null) mBackgroundVideo.stop();
+        if (mBackgroundImage != null) mBackgroundImage.stop();
         super.onDestroy();
         mProgressLayout.cleanUpObservers();
         ProgressKeeper.removeTaskCountListener(mProgressLayout);
@@ -335,27 +338,42 @@ public class LauncherActivity extends BaseActivity {
 
     /** Stuff all the view boilerplate here */
     public void applyLauncherBackground() {
-        if (mBackgroundVideo == null || mFragmentView == null) return;
+        if (mBackgroundVideo == null || mBackgroundImage == null || mFragmentView == null) return;
         Fragment current = getSupportFragmentManager().findFragmentById(R.id.container_fragment);
         String uri = LauncherPreferences.DEFAULT_PREF.getString("launcher_video_background", "");
-        if (!mForeground || !(current instanceof MainMenuFragment) || LauncherPreferences.PREF_LOW_END_MODE || uri.isEmpty()) {
-            mBackgroundVideo.stop();
-            mBackgroundVideo.setVisibility(View.GONE);
+        if (!mForeground || !(current instanceof MainMenuFragment) || uri.isEmpty()) {
+            mBackgroundVideo.stop(); mBackgroundVideo.setVisibility(View.GONE);
+            mBackgroundImage.stop(); mBackgroundImage.setVisibility(View.GONE);
             return;
         }
         try {
             Uri parsed = Uri.parse(uri);
-            if (!"content".equals(parsed.getScheme())) throw new IllegalArgumentException("Invalid video URI");
-            mBackgroundVideo.setVisibility(View.VISIBLE);
-            mBackgroundVideo.play(parsed);
+            if (!"content".equals(parsed.getScheme())) throw new IllegalArgumentException("Invalid wallpaper URI");
+            String mime = getContentResolver().getType(parsed);
+            String path = parsed.toString().toLowerCase(java.util.Locale.ROOT);
+            boolean image = (mime != null && mime.startsWith("image/")) || path.endsWith(".gif") || path.endsWith(".png") || path.endsWith(".jpg") || path.endsWith(".jpeg") || path.endsWith(".webp");
+            if (image) {
+                mBackgroundVideo.stop(); mBackgroundVideo.setVisibility(View.GONE);
+                mBackgroundImage.setVisibility(View.VISIBLE);
+                mBackgroundImage.play(parsed, "image/gif".equalsIgnoreCase(mime) || path.endsWith(".gif"));
+            } else {
+                mBackgroundImage.stop(); mBackgroundImage.setVisibility(View.GONE);
+                mBackgroundVideo.setVisibility(View.VISIBLE); mBackgroundVideo.play(parsed);
+            }
         } catch (RuntimeException e) {
-            mBackgroundVideo.setVisibility(View.GONE);
+            mBackgroundVideo.stop(); mBackgroundVideo.setVisibility(View.GONE);
+            mBackgroundImage.stop(); mBackgroundImage.setVisibility(View.GONE);
             Toast.makeText(this, R.string.launcher_video_error, Toast.LENGTH_LONG).show();
         }
     }
 
     private void bindViews(){
         mBackgroundVideo = findViewById(R.id.launcher_background_video);
+        mBackgroundImage = findViewById(R.id.launcher_background_image);
+        mBackgroundImage.setErrorListener(() -> {
+            mBackgroundImage.setVisibility(View.GONE);
+            Toast.makeText(this, R.string.launcher_video_error, Toast.LENGTH_LONG).show();
+        });
         mBackgroundVideo.setErrorListener(() -> {
             mBackgroundVideo.setVisibility(View.GONE);
             Toast.makeText(this, R.string.launcher_video_error, Toast.LENGTH_LONG).show();

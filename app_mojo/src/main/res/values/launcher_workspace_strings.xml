@@ -88,11 +88,11 @@
     <string name="high_refresh_title">Request highest refresh rate</string>
     <string name="high_refresh_summary">Ask Android for the fastest display mode at the current resolution while playing. The device may ignore this request; it does not change the game FPS limit.</string>
     <string name="low_end_title">Low-end launcher mode</string>
-    <string name="low_end_summary">Reduce launcher background work by pausing video backgrounds and loading smaller download thumbnails. Does not change game resolution, memory, or FPS.</string>
-    <string name="launcher_video_background">Video background</string>
-    <string name="launcher_video_choose">Choose a video</string>
-    <string name="launcher_video_remove">Remove video</string>
-    <string name="launcher_video_error">Unable to play the selected video. Choose a supported video and allow access.</string>
+    <string name="low_end_summary">Reduce launcher memory use by loading smaller download thumbnails. Does not change game resolution, memory, or FPS.</string>
+    <string name="launcher_video_background">Launcher wallpaper</string>
+    <string name="launcher_video_choose">Choose video or image</string>
+    <string name="launcher_video_remove">Remove wallpaper</string>
+    <string name="launcher_video_error">Unable to load this wallpaper. Check file access and try a format supported by your device.</string>
     <string name="fcl_plugin_missing">Selected renderer plugin is missing or invalid. Choose another renderer in the profile settings.</string>
     <string name="fcl_plugin_renderer">Experimental renderer plugin</string>
     <string name="fcl_plugin_notice">Installed FCL or Zalith renderer APKs appear in the renderer list when their metadata and libraries are supported. Plugins run native code with launcher permissions: install only plugins you trust. Compatibility is experimental; not every plugin or device is supported.</string>
@@ -108,7 +108,7 @@
     <string name="fps_waiting">FPS: —</string>
     <string name="fps_backend_unavailable">FPS unavailable for this backend</string>
     <string name="fps_counter_title">Show FPS counter</string>
-    <string name="fps_counter_summary">Counts successful GLFW EGL frame submissions on either surface. Other backends may be unavailable.</string>
+    <string name="fps_counter_summary">Drag the counter to move it. Counts successful GLFW EGL frame submissions; other backends may be unavailable.</string>
     <string name="memory_headroom_warning">Available memory: %1$d MB. The selected Java heap is %2$d MB, leaving less than 25%% of currently available memory for Android, native libraries and graphics. Consider lowering it or closing other apps. Continue anyway?</string>
     <string name="memory_guidance_title">Memory guidance</string>
     <string name="memory_guidance_summary">Heap defaults consider total device RAM. Your saved selection is preserved. Leave memory for Android, the GPU and native code; allocating too much can cause crashes or stutter. Adjust for your modpack.</string>
@@ -121,4 +121,8 @@
     <string name="version_card_detail">Minecraft %1$s · %2$s · %3$s</string>
     <string name="shader_engine_warning">Shader engine compatibility cannot be verified automatically. Check whether this pack supports the shader engine installed in this profile.</string>
     <string name="profile_install_destination">Profile: %1$s · Minecraft %2$s · %3$s</string>
+    <string name="floating_size_title">Floating settings size</string>
+    <string name="floating_size_summary">Size of the in-game settings handle; applied when returning to the game.</string>
+    <string name="launcher_opacity_title">Launcher panel opacity</string>
+    <string name="launcher_opacity_summary">Adjust home screen panel backgrounds without fading text. Return home to see the change.</string>
 </resources>
