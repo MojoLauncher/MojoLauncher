@@ -54,4 +54,8 @@ Installed FCL/Zalith renderer APKs with supported metadata and extracted native 
 
 ### In-game overlay and memory
 
-Drag the existing game-menu button to reposition it. Its menu provides quick settings and an FPS toggle. The counter measures successful GLFW EGL frame submissions on either rendering surface, not display refresh; non-GLFW and non-EGL backends may not report FPS. The RAM default for a new setting follows a conservative device-memory table; existing allocations are preserved and a warning is shown when the chosen heap leaves little currently available memory.
+Drag the existing game-menu button to reposition it. Its menu provides quick settings and an FPS toggle. The counter measures successful GLFW and SDL EGL frame submissions on either rendering surface, not display refresh; Vulkan or other non-EGL paths may not report FPS. The RAM default for a new setting follows a conservative device-memory table; existing allocations are preserved and a warning is shown when the chosen heap leaves little currently available memory.
+
+### Investigating low or unstable FPS
+
+The FPS overlay counts submitted EGL frames (GLFW and SDL) and cannot improve FPS or measure physical presentation. If it says unavailable, the selected renderer may use another path. Compare the same profile and world with the counter off and on. Try a lower **Video → Resolution scaler**, reduce Minecraft render distance and disable shaders while testing. High-refresh requests and sustained performance are device-dependent and are not guaranteed boosts. Keep the renderer, mods, RAM, and game FPS limit the same when comparing versions. If the issue persists, include the device/GPU, Minecraft version, renderer, resolution percentage, surface setting, allocated RAM, mods and launcher log.

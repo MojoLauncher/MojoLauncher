@@ -1,7 +1,7 @@
 #include <jni.h>
 #include <stdatomic.h>
 
-/* Successful GLFW EGL swaps, not display refreshes. Count only while enabled. */
+/* Successful GLFW and SDL EGL swaps, not display refreshes. Count only while enabled. */
 static atomic_uint frames = 0;
 static atomic_bool enabled = 0;
 

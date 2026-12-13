@@ -102,17 +102,21 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private TextView mFpsCounter;
     private final Handler mFpsHandler = new Handler(Looper.getMainLooper());
     private long mPreviousFpsTime;
+    private long mLastSubmittedFrameTime;
     private final Runnable mFpsUpdate = new Runnable() {
         @Override public void run() {
             if (mFpsCounter == null || launcherGLView == null || !LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false)) return;
             long now = SystemClock.elapsedRealtime();
             int frames = GameFrameCounter.takeFrames();
-            if (!(PLATFORM instanceof GLFWBackend)) {
-                mFpsCounter.setText(R.string.fps_backend_unavailable);
-            } else if (mPreviousFpsTime != 0 && now > mPreviousFpsTime) {
+            boolean supported = PLATFORM instanceof GLFWBackend || PLATFORM instanceof git.artdeell.mojo.game.platform.backend.SDLBackend;
+            if (frames > 0) mLastSubmittedFrameTime = now;
+            if (!supported || (mLastSubmittedFrameTime != 0 && now - mLastSubmittedFrameTime > 5000)) {
+                setFpsText(getString(R.string.fps_backend_unavailable));
+            } else if (mPreviousFpsTime != 0 && now > mPreviousFpsTime && (frames > 0 || mLastSubmittedFrameTime != 0)) {
                 int fps = (int) Math.round(frames * 1000d / (now - mPreviousFpsTime));
-                mFpsCounter.setText(getString(R.string.fps_presented_format, fps));
+                setFpsText(getString(R.string.fps_presented_format, fps));
             }
+            if (supported && mLastSubmittedFrameTime == 0) mLastSubmittedFrameTime = now;
             mPreviousFpsTime = now;
             mFpsHandler.postDelayed(this, 1000);
         }
@@ -518,10 +522,15 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         loggerView.setVisibility(View.VISIBLE);
     }
 
+    private void setFpsText(String text) {
+        if (!android.text.TextUtils.equals(mFpsCounter.getText(), text)) mFpsCounter.setText(text);
+    }
+
     private void updateFpsCounter() {
         if (mFpsCounter == null) return;
         mFpsHandler.removeCallbacks(mFpsUpdate);
         mPreviousFpsTime = 0;
+        mLastSubmittedFrameTime = 0;
         boolean enabled = LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false);
         GameFrameCounter.setEnabled(enabled);
         mFpsCounter.setVisibility(enabled ? View.VISIBLE : View.GONE);

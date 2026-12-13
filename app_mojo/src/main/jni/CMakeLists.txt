@@ -53,7 +53,18 @@ set(SDL_TESTS		 OFF CACHE BOOL "" FORCE)
 set(SDL_EXAMPLES	 OFF CACHE BOOL "" FORCE)
 set(SDL3_MAINPROJECT OFF CACHE BOOL "" FORCE)
 add_subdirectory(sdl)
-target_link_libraries(SDL3-shared PRIVATE mojoexec)
+# SDL-based Minecraft versions do not call GLFW. Wrap only the Android EGL swap
+# function, preserving the original implementation and recording successful swaps.
+set(_orbit_sdl_android_gl "${CMAKE_CURRENT_SOURCE_DIR}/sdl/src/video/android/SDL_androidgl.c")
+get_target_property(_orbit_sdl_sources SDL3-shared SOURCES)
+list(FIND _orbit_sdl_sources "${_orbit_sdl_android_gl}" _orbit_sdl_source_index)
+if(_orbit_sdl_source_index EQUAL -1)
+    message(FATAL_ERROR "SDL Android GLES source changed; update FPS instrumentation")
+endif()
+list(REMOVE_ITEM _orbit_sdl_sources "${_orbit_sdl_android_gl}")
+set_property(TARGET SDL3-shared PROPERTY SOURCES "${_orbit_sdl_sources}")
+target_sources(SDL3-shared PRIVATE orbitfps/sdl_androidgl_counted.c)
+target_link_libraries(SDL3-shared PRIVATE mojoexec orbitfps)
 
 # ----------------------
 

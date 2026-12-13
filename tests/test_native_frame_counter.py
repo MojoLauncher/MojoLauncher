@@ -32,3 +32,14 @@ class NativeFrameCounterTest(unittest.TestCase):
             enable(None, None, 0)
             fps.orbit_frame_submitted()
             self.assertEqual(0, take(None, None))
+
+    def test_both_egl_backends_are_wired(self):
+        cmake = (ROOT / 'app_mojo/src/main/jni/CMakeLists.txt').read_text()
+        wrapper = (ROOT / 'app_mojo/src/main/jni/orbitfps/sdl_androidgl_counted.c').read_text()
+        activity = (ROOT / 'app_mojo/src/main/java/git/artdeell/mojo/game/GameActivity.java').read_text()
+        self.assertIn('sdl_androidgl_counted.c', cmake)
+        self.assertIn('SDL3-shared PRIVATE mojoexec orbitfps', cmake)
+        self.assertIn('if (success) orbit_frame_submitted()', wrapper)
+        self.assertIn('orbit_original_Android_GLES_SwapWindow(device, window)', wrapper)
+        self.assertIn('PLATFORM instanceof GLFWBackend || PLATFORM instanceof git.artdeell.mojo.game.platform.backend.SDLBackend', activity)
+        self.assertIn('mLastSubmittedFrameTime > 5000', activity)

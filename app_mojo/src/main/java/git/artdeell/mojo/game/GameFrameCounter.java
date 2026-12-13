@@ -1,6 +1,6 @@
 package git.artdeell.mojo.game;
 
-/** Counts successful GLFW EGL buffer swaps, not physical display refreshes. */
+/** Counts successful GLFW or SDL EGL buffer swaps, not physical display refreshes. */
 public final class GameFrameCounter {
     static { System.loadLibrary("orbitfps"); }
     private GameFrameCounter() { }
