@@ -17,7 +17,7 @@ Orbit Launcher is an Android launcher for Minecraft: Java Edition, built on Mojo
 - Browse and import modpacks using the launcher's existing modpack tools.
 - View, enable, disable, and delete installed mod files in the selected profile; view and delete downloaded resource and shader packs.
 - Custom controls, Java installer, game-directory access, and log sharing.
-- Optional looping, muted video background in the home screen; low-end launcher mode pauses it and avoids download thumbnails.
+- Optional looping, muted video background in the home screen; low-end launcher mode pauses it and loads smaller download thumbnails.
 - An optional high-refresh-rate request for the game window on Android 6 and later. Android and the device decide whether to honor it; the option does not raise the game FPS limit.
 
 These changes are under development and need testing on Android devices. Downloads require an internet connection; CurseForge support requires an API key at build time.
@@ -51,3 +51,7 @@ This codebase is based on [MojoLauncher](https://github.com/MojoLauncher/MojoLau
 ### Experimental renderer plugins
 
 Installed FCL/Zalith renderer APKs with supported metadata and extracted native libraries may appear in the renderer list in Video settings and profile settings. Restart the settings screen after installing a plugin, then select it. Plugin code runs with the launcher's permissions: **only install plugins you trust**. Android package visibility is needed to discover plugins with arbitrary package names. This adapter is experimental and has not been verified with a real FCL plugin or physical GPU; not all EGL/GL arrangements, ABIs, or dependencies are supported. If a plugin fails to load, the game stops rather than silently pretending it is using it.
+
+### In-game overlay and memory
+
+The floating settings button opens quick settings, the game menu, and the presented-FPS toggle. Presented FPS counts frames delivered to the TextureView, not Minecraft's engine FPS; it is unavailable with alternate SurfaceView rendering. The RAM default for a new setting follows a conservative device-memory table; existing allocations are preserved and a warning is shown when the chosen heap leaves little currently available memory.

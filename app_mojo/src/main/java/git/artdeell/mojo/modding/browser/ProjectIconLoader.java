@@ -35,14 +35,16 @@ public final class ProjectIconLoader {
     public static void load(ImageView image, String address) {
         image.setTag(address);
         image.setImageResource(R.drawable.orbit_modern_mods);
-        if (LauncherPreferences.PREF_LOW_END_MODE || address == null || address.isEmpty()) return;
-        Bitmap cached = CACHE.get(address);
+        if (address == null || address.isEmpty()) return;
+        int maxDimension = LauncherPreferences.PREF_LOW_END_MODE ? 64 : 256;
+        String cacheKey = address + "#" + maxDimension;
+        Bitmap cached = CACHE.get(cacheKey);
         if (cached != null) { image.setImageBitmap(cached); return; }
         WeakReference<ImageView> target = new WeakReference<>(image);
         WORKERS.execute(() -> {
-            Bitmap bitmap = download(address);
+            Bitmap bitmap = download(address, maxDimension);
             if (bitmap == null) return;
-            CACHE.put(address, bitmap);
+            CACHE.put(cacheKey, bitmap);
             Tools.runOnUiThread(() -> {
                 ImageView current = target.get();
                 if (current != null && address.equals(current.getTag())) current.setImageBitmap(bitmap);
@@ -50,7 +52,7 @@ public final class ProjectIconLoader {
         });
     }
 
-    private static Bitmap download(String address) {
+    private static Bitmap download(String address, int maxDimension) {
         HttpURLConnection connection = null;
         try {
             URL url = new URL(address);
@@ -76,7 +78,7 @@ public final class ProjectIconLoader {
             BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
             if (options.outWidth <= 0 || options.outHeight <= 0 || options.outWidth > 8192 || options.outHeight > 8192) return null;
             options.inSampleSize = 1;
-            while (options.outWidth / options.inSampleSize > 256 || options.outHeight / options.inSampleSize > 256) options.inSampleSize *= 2;
+            while (options.outWidth / options.inSampleSize > maxDimension || options.outHeight / options.inSampleSize > maxDimension) options.inSampleSize *= 2;
             options.inJustDecodeBounds = false;
             return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
         } catch (IOException | RuntimeException ignored) {

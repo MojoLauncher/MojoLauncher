@@ -12,5 +12,6 @@ public interface SurfaceProvider{
         void onSurfaceAvailable(Surface surface);
         void onSurfaceResized();
         void onSurfaceDestroyed();
+        default void onFramePresented() { }
     }
 }

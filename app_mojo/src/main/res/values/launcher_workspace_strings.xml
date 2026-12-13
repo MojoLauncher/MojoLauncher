@@ -88,7 +88,7 @@
     <string name="high_refresh_title">Request highest refresh rate</string>
     <string name="high_refresh_summary">Ask Android for the fastest display mode at the current resolution while playing. The device may ignore this request; it does not change the game FPS limit.</string>
     <string name="low_end_title">Low-end launcher mode</string>
-    <string name="low_end_summary">Reduce launcher background work by pausing video backgrounds and not loading download thumbnails. Does not change game resolution, memory, or FPS.</string>
+    <string name="low_end_summary">Reduce launcher background work by pausing video backgrounds and loading smaller download thumbnails. Does not change game resolution, memory, or FPS.</string>
     <string name="launcher_video_background">Video background</string>
     <string name="launcher_video_choose">Choose a video</string>
     <string name="launcher_video_remove">Remove video</string>
@@ -99,4 +99,17 @@
     <string name="force_vsync_unavailable">Not applied by the current renderer backend. Use the game’s VSync and frame limit settings instead.</string>
     <string name="performance_help_title">Performance tips</string>
     <string name="performance_help_summary">For a repeatable test, use the same world and settings. Try a lower resolution scale, reduce render and simulation distances, and test with and without VSync. Sustained performance may help consistency on supported devices but can reduce peak speed. Avoid overheating and excessive RAM allocation.</string>
+    <string name="floating_settings">Game settings</string>
+    <string name="floating_quick_settings">Quick settings</string>
+    <string name="floating_game_menu">Game menu</string>
+    <string name="floating_show_fps">Show presented FPS</string>
+    <string name="floating_hide_fps">Hide presented FPS</string>
+    <string name="fps_presented_format">Presented FPS: %1$d</string>
+    <string name="fps_waiting">Presented FPS: —</string>
+    <string name="fps_surface_unavailable">Presented FPS unavailable with alternate surface. Disable it in Video settings and restart the game.</string>
+    <string name="fps_counter_title">Show presented FPS</string>
+    <string name="fps_counter_summary">Counts frames shown by the TextureView surface. Unavailable with alternate surface rendering. This is not the game engine’s FPS.</string>
+    <string name="memory_headroom_warning">Available memory: %1$d MB. The selected Java heap is %2$d MB, leaving less than 25%% of currently available memory for Android, native libraries and graphics. Consider lowering it or closing other apps. Continue anyway?</string>
+    <string name="memory_guidance_title">Memory guidance</string>
+    <string name="memory_guidance_summary">Heap defaults consider total device RAM. Your saved selection is preserved. Leave memory for Android, the GPU and native code; allocating too much can cause crashes or stutter. Adjust for your modpack.</string>
 </resources>

@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import git.artdeell.mojo.Architecture;
 import git.artdeell.mojo.JVersionList;
 import git.artdeell.mojo.Logger;
+import git.artdeell.mojo.prefs.HeapAllocationPolicy;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.authenticator.accounts.Account;
 import git.artdeell.mojo.game.renderer.def.Renderers;
@@ -157,15 +158,16 @@ public class GameRunner {
         int localeString;
         int freeAddressSpace = Architecture.is32BitsDevice() ? Tools.getMaxContinuousAddressSpaceSize() : -1;
         Log.i("MemStat", "Free RAM: " + freeDeviceMemory + " Addressable: " + freeAddressSpace);
-        boolean showAddressMemoryWarning = freeDeviceMemory > freeAddressSpace && freeAddressSpace != -1;
+        boolean showAddressMemoryWarning = freeAddressSpace > 0 && LauncherPreferences.PREF_RAM_ALLOCATION > freeAddressSpace;
         if(showAddressMemoryWarning) {
             freeDeviceMemory = freeAddressSpace;
             localeString = R.string.address_memory_warning_msg;
         } else {
-            localeString = R.string.memory_warning_msg;
+            localeString = R.string.memory_headroom_warning;
         }
 
-        if(LauncherPreferences.PREF_RAM_ALLOCATION > freeDeviceMemory && (showAddressMemoryWarning || LauncherPreferences.PREF_SHOW_MEMORY_WARNING_DIALOG)) {
+        if ((showAddressMemoryWarning || HeapAllocationPolicy.leavesLittleFreeMemory(LauncherPreferences.PREF_RAM_ALLOCATION, freeDeviceMemory))
+                && (showAddressMemoryWarning || LauncherPreferences.PREF_SHOW_MEMORY_WARNING_DIALOG)) {
             int finalDeviceMemory = freeDeviceMemory;
             LifecycleAwareAlertDialog.DialogCreator dialogCreator = (dialog, builder) -> {
                 builder.setMessage(activity.getString(localeString, finalDeviceMemory, LauncherPreferences.PREF_RAM_ALLOCATION))

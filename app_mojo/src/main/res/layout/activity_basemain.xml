@@ -106,6 +106,22 @@
 			</LinearLayout>
 		</FrameLayout>
 
+        <ImageButton
+            android:id="@+id/orbit_floating_settings"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:layout_gravity="top|end" android:layout_margin="12dp"
+            android:background="@drawable/orbit_floating_button"
+            android:src="@drawable/ic_px_sliders" android:padding="10dp"
+            android:contentDescription="@string/floating_settings" />
+
+        <TextView android:id="@+id/orbit_fps_counter"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="top|start" android:layout_margin="8dp"
+            android:paddingHorizontal="8dp" android:paddingVertical="4dp"
+            android:background="@drawable/orbit_floating_button"
+            android:text="@string/fps_waiting" android:textColor="@android:color/white"
+            android:textSize="12sp" android:visibility="gone" />
+
 		<com.kdt.LoggerView
 			android:id="@+id/mainLoggerView"
 			android:layout_width="match_parent"

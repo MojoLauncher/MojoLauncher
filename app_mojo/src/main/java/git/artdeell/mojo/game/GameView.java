@@ -53,6 +53,9 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
 
     private final SurfaceProvider mSurfaceProvider = LauncherPreferences.PREF_USE_ALTERNATE_SURFACE ? new SurfaceViewSurfaceProvider() : new TextureViewSurfaceProvider();
     private boolean mRefreshOnly = true;
+    private int mPresentedFrameCount;
+    public int getPresentedFrameCount() { return mPresentedFrameCount; }
+    @Override public void onFramePresented() { mPresentedFrameCount++; }
     // The surface must be sized once for each new provider, but not reallocated for
     // display-rate changes or duplicate layout notifications.
     private int mSurfaceWidth = 0;

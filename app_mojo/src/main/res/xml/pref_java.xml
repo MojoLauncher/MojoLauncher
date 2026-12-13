@@ -20,6 +20,8 @@
             android:summary="@string/mcl_setting_subtitle_javaargs"
             android:title="@string/mcl_setting_title_javaargs" />
 
+        <Preference android:title="@string/memory_guidance_title" android:summary="@string/memory_guidance_summary" android:selectable="false" />
+
         <git.artdeell.mojo.prefs.CustomSeekBarPreference
             android:key="allocation"
             android:icon="@drawable/ic_px_ram"

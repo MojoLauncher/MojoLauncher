@@ -129,6 +129,20 @@ class LauncherWorkspaceTest(unittest.TestCase):
             for control in controls:
                 self.assertIn(control, ids, name)
 
+    def test_ingame_menu_presented_fps_and_low_end_icons(self):
+        layout = ET.parse(RES / 'layout/activity_basemain.xml')
+        ids = [e.get(ANDROID_ID, '').removeprefix('@+id/') for e in layout.iter()]
+        self.assertIn('orbit_floating_settings', ids)
+        self.assertIn('orbit_fps_counter', ids)
+        game = (ROOT / 'app_mojo/src/main/java/git/artdeell/mojo/game/GameActivity.java').read_text()
+        texture = (ROOT / 'app_mojo/src/main/java/git/artdeell/mojo/game/render/TextureViewSurfaceProvider.java').read_text()
+        loader = (ROOT / 'app_mojo/src/main/java/git/artdeell/mojo/modding/browser/ProjectIconLoader.java').read_text()
+        self.assertIn('showFloatingMenu()', game)
+        self.assertIn('mFpsHandler.removeCallbacks(mFpsUpdate)', game)
+        self.assertIn('mCallback.onFramePresented()', texture)
+        self.assertIn('PREF_LOW_END_MODE ? 64 : 256', loader)
+        self.assertNotIn('PREF_LOW_END_MODE || address', loader)
+
     def test_video_background_and_refresh_controls(self):
         for layout in ('layout/fragment_launcher.xml', 'layout-land/fragment_launcher.xml'):
             ids = [e.get(ANDROID_ID, '').removeprefix('@+id/') for e in ET.parse(RES / layout).iter()]

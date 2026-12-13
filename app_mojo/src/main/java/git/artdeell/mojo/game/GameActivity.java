@@ -21,6 +21,9 @@ import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.Display;
 import android.view.InputDevice;
@@ -95,6 +98,28 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private DrawerLayout drawerLayout;
     private ListView navDrawer;
     private View mDrawerPullButton;
+    private TextView mFpsCounter;
+    private final Handler mFpsHandler = new Handler(Looper.getMainLooper());
+    private int mPreviousFrames;
+    private long mPreviousFpsTime;
+    private final Runnable mFpsUpdate = new Runnable() {
+        @Override public void run() {
+            if (mFpsCounter == null || launcherGLView == null || !LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false)) return;
+            if (PREF_USE_ALTERNATE_SURFACE) {
+                mFpsCounter.setText(R.string.fps_surface_unavailable);
+                return;
+            }
+            long now = SystemClock.elapsedRealtime();
+            int frames = launcherGLView.getPresentedFrameCount();
+            if (mPreviousFpsTime != 0 && now > mPreviousFpsTime) {
+                int fps = (int) Math.round((frames - mPreviousFrames) * 1000d / (now - mPreviousFpsTime));
+                mFpsCounter.setText(getString(R.string.fps_presented_format, fps));
+            }
+            mPreviousFrames = frames;
+            mPreviousFpsTime = now;
+            mFpsHandler.postDelayed(this, 1000);
+        }
+    };
     private GyroControl mGyroControl = null;
     private ControlLayout mControlLayout;
     private HotbarView mHotbarView;
@@ -235,6 +260,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         mControlLayout.setMenuListener(this);
 
         mDrawerPullButton.setOnClickListener(v -> onClickedMenu());
+        findViewById(R.id.orbit_floating_settings).setOnClickListener(v -> showFloatingMenu());
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
         launcherGLView.mCursorView.setCursorScale(LauncherPreferences.PREF_MOUSESCALE);
         weakCursor = new WeakReference<>(launcherGLView.mCursorView);
@@ -330,6 +356,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         loggerView = findViewById(R.id.mainLoggerView);
         touchCharInput = findViewById(R.id.mainTouchCharInput);
         mDrawerPullButton = findViewById(R.id.drawer_button);
+        mFpsCounter = findViewById(R.id.orbit_fps_counter);
         mHotbarView = findViewById(R.id.hotbar_view);
         mLoadingScreen = findViewById(R.id.main_loading_screen);
     }
@@ -367,6 +394,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public void onResume() {
         super.onResume();
         applyRefreshRatePreference();
+        updateFpsCounter();
         ContextExecutor.setActivity(this);
         if(PREF_ENABLE_GYRO) mGyroControl.enable();
         PLATFORM.setHovered(true);
@@ -374,6 +402,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onPause() {
+        mFpsHandler.removeCallbacks(mFpsUpdate);
+        mPreviousFpsTime = 0;
         ContextExecutor.clearActivity();
         mGyroControl.disable();
         // Avoid going through the JNI each time.
@@ -478,6 +508,32 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     private void openLogOutput() {
         loggerView.setVisibility(View.VISIBLE);
+    }
+
+    private void updateFpsCounter() {
+        if (mFpsCounter == null) return;
+        mFpsHandler.removeCallbacks(mFpsUpdate);
+        mPreviousFpsTime = 0;
+        boolean enabled = LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false);
+        mFpsCounter.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        if (enabled) {
+            mFpsCounter.setText(R.string.fps_waiting);
+            mFpsHandler.post(mFpsUpdate);
+        }
+    }
+
+    private void showFloatingMenu() {
+        boolean showFps = LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false);
+        CharSequence[] actions = {getString(R.string.floating_quick_settings),
+                getString(showFps ? R.string.floating_hide_fps : R.string.floating_show_fps),
+                getString(R.string.floating_game_menu)};
+        new AlertDialog.Builder(this).setTitle(R.string.floating_settings).setItems(actions, (dialog, which) -> {
+            if (which == 0) openQuickSettings();
+            else if (which == 1) {
+                LauncherPreferences.DEFAULT_PREF.edit().putBoolean("show_presented_fps", !showFps).apply();
+                updateFpsCounter();
+            } else onClickedMenu();
+        }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
     private void openQuickSettings() {
