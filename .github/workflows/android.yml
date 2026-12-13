@@ -54,7 +54,19 @@ jobs:
           gradle-version: '8.14.5'
       - name: Build test APKs
         run: |
-          gradle :app_mojo:assembleFullDebug :app_mojo:assembleNoruntimeDebug
+          set -o pipefail
+          if gradle :app_mojo:assembleFullDebug :app_mojo:assembleNoruntimeDebug 2>&1 | tee /tmp/orbit-gradle.log; then
+            :
+          else
+            python3 - <<'PYLOG'
+          from pathlib import Path
+          lines = Path('/tmp/orbit-gradle.log').read_text(errors='replace').splitlines()
+          highlights = [line for line in lines if any(term in line.lower() for term in ('error:', 'fatal error', 'cmake error', 'what went wrong', 'could not', 'failed for task'))]
+          message = '\n'.join(highlights[-20:] or lines[-25:]).replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D')
+          print('::error::' + message)
+          PYLOG
+            exit 1
+          fi
       - name: Verify APK signatures and checksums
         run: |
           set -euo pipefail
