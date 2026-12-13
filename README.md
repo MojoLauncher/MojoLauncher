@@ -54,4 +54,4 @@ Installed FCL/Zalith renderer APKs with supported metadata and extracted native 
 
 ### In-game overlay and memory
 
-The floating settings button opens quick settings, the game menu, and the presented-FPS toggle. Presented FPS counts frames delivered to the TextureView, not Minecraft's engine FPS; it is unavailable with alternate SurfaceView rendering. The RAM default for a new setting follows a conservative device-memory table; existing allocations are preserved and a warning is shown when the chosen heap leaves little currently available memory.
+Drag the existing game-menu button to reposition it. Its menu provides quick settings and an FPS toggle. The counter measures successful GLFW EGL frame submissions on either rendering surface, not display refresh; non-GLFW and non-EGL backends may not report FPS. The RAM default for a new setting follows a conservative device-memory table; existing allocations are preserved and a warning is shown when the chosen heap leaves little currently available memory.

@@ -71,6 +71,7 @@ import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.utils.lifecycle.ContextExecutor;
 import git.artdeell.mojo.game.platform.Platform;
 import git.artdeell.mojo.game.platform.backend.DummyBackend;
+import git.artdeell.mojo.game.platform.backend.GLFWBackend;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.prefs.QuickSettingSideDialog;
 import git.artdeell.mojo.services.GameService;
@@ -100,22 +101,18 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private View mDrawerPullButton;
     private TextView mFpsCounter;
     private final Handler mFpsHandler = new Handler(Looper.getMainLooper());
-    private int mPreviousFrames;
     private long mPreviousFpsTime;
     private final Runnable mFpsUpdate = new Runnable() {
         @Override public void run() {
             if (mFpsCounter == null || launcherGLView == null || !LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false)) return;
-            if (PREF_USE_ALTERNATE_SURFACE) {
-                mFpsCounter.setText(R.string.fps_surface_unavailable);
-                return;
-            }
             long now = SystemClock.elapsedRealtime();
-            int frames = launcherGLView.getPresentedFrameCount();
-            if (mPreviousFpsTime != 0 && now > mPreviousFpsTime) {
-                int fps = (int) Math.round((frames - mPreviousFrames) * 1000d / (now - mPreviousFpsTime));
+            int frames = GameFrameCounter.takeFrames();
+            if (!(PLATFORM instanceof GLFWBackend)) {
+                mFpsCounter.setText(R.string.fps_backend_unavailable);
+            } else if (mPreviousFpsTime != 0 && now > mPreviousFpsTime) {
+                int fps = (int) Math.round(frames * 1000d / (now - mPreviousFpsTime));
                 mFpsCounter.setText(getString(R.string.fps_presented_format, fps));
             }
-            mPreviousFrames = frames;
             mPreviousFpsTime = now;
             mFpsHandler.postDelayed(this, 1000);
         }
@@ -260,7 +257,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         mControlLayout.setMenuListener(this);
 
         mDrawerPullButton.setOnClickListener(v -> onClickedMenu());
-        findViewById(R.id.orbit_floating_settings).setOnClickListener(v -> showFloatingMenu());
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
         launcherGLView.mCursorView.setCursorScale(LauncherPreferences.PREF_MOUSESCALE);
         weakCursor = new WeakReference<>(launcherGLView.mCursorView);
@@ -284,8 +280,10 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             setTitle("MojoLauncher (" + version + ")");
 
             // Menu
-            gameActionArrayAdapter = new ArrayAdapter<>(this,
-                    android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_ingame));
+            java.util.List<String> gameActions = new java.util.ArrayList<>(java.util.Arrays.asList(getResources().getStringArray(R.array.menu_ingame)));
+            gameActions.add(getString(LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false)
+                    ? R.string.floating_hide_fps : R.string.floating_show_fps));
+            gameActionArrayAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, gameActions);
             gameActionClickListener = (parent, view, position, id) -> {
                 switch(position) {
                      case 0: dialogForceClose(GameActivity.this); break;
@@ -293,6 +291,13 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                      case 2: dialogSendCustomKey(); break;
                      case 3: openQuickSettings(); break;
                      case 4: openCustomControls(); break;
+                     case 5:
+                         boolean showFps = LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false);
+                         LauncherPreferences.DEFAULT_PREF.edit().putBoolean("show_presented_fps", !showFps).apply();
+                         updateFpsCounter();
+                         gameActionArrayAdapter.remove(gameActionArrayAdapter.getItem(5));
+                         gameActionArrayAdapter.insert(getString(!showFps ? R.string.floating_hide_fps : R.string.floating_show_fps), 5);
+                         break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -334,7 +339,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (Throwable th) {
             Tools.showError(this, th);
         }
-        mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
+        mDrawerPullButton.setVisibility(View.VISIBLE);
         mControlLayout.toggleControlVisible();
     }
 
@@ -403,6 +408,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onPause() {
         mFpsHandler.removeCallbacks(mFpsUpdate);
+        GameFrameCounter.setEnabled(false);
         mPreviousFpsTime = 0;
         ContextExecutor.clearActivity();
         mGyroControl.disable();
@@ -515,25 +521,12 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         mFpsHandler.removeCallbacks(mFpsUpdate);
         mPreviousFpsTime = 0;
         boolean enabled = LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false);
+        GameFrameCounter.setEnabled(enabled);
         mFpsCounter.setVisibility(enabled ? View.VISIBLE : View.GONE);
         if (enabled) {
             mFpsCounter.setText(R.string.fps_waiting);
             mFpsHandler.post(mFpsUpdate);
         }
-    }
-
-    private void showFloatingMenu() {
-        boolean showFps = LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false);
-        CharSequence[] actions = {getString(R.string.floating_quick_settings),
-                getString(showFps ? R.string.floating_hide_fps : R.string.floating_show_fps),
-                getString(R.string.floating_game_menu)};
-        new AlertDialog.Builder(this).setTitle(R.string.floating_settings).setItems(actions, (dialog, which) -> {
-            if (which == 0) openQuickSettings();
-            else if (which == 1) {
-                LauncherPreferences.DEFAULT_PREF.edit().putBoolean("show_presented_fps", !showFps).apply();
-                updateFpsCounter();
-            } else onClickedMenu();
-        }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
     private void openQuickSettings() {
@@ -644,7 +637,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             mControlLayout.setModifiable(false);
             System.gc();
             mControlLayout.loadLayout(instance.getLaunchControls());
-            mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
+            mDrawerPullButton.setVisibility(View.VISIBLE);
         } catch (Exception e) {
             Tools.showError(this,e);
         }

@@ -62,13 +62,6 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
         sustainedPerfSwitch.setChecked(LauncherPreferences.PREF_SUSTAINED_PERFORMANCE);
 
         requirePreference("alternate_surface", SwitchPreferenceCompat.class).setChecked(LauncherPreferences.PREF_USE_ALTERNATE_SURFACE);
-        SwitchPreferenceCompat forceVsync = requirePreference("force_vsync", SwitchPreferenceCompat.class);
-        forceVsync.setChecked(LauncherPreferences.PREF_FORCE_VSYNC);
-        // This legacy preference is not connected to the current rendering backend.
-        // Keep the saved value intact, but do not imply that toggling it changes frame pacing.
-        forceVsync.setEnabled(false);
-        forceVsync.setSummary(R.string.force_vsync_unavailable);
-
         // Show ANGLE switch only if AnglePlugin is available
         if(hasAngle == null) {
             GLESProvider provider = GLESProvider.getGlesProvider(getContext(), true);
@@ -117,8 +110,6 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
     }
 
     private void computeVisibility(){
-        requirePreference("force_vsync", SwitchPreferenceCompat.class)
-                .setVisible(LauncherPreferences.PREF_USE_ALTERNATE_SURFACE);
         updateDriversPref();
     }
 

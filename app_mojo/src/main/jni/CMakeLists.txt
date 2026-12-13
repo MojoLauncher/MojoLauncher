@@ -17,6 +17,29 @@ set(BUILD_SHARED_LIBS   ON  CACHE BOOL "" FORCE)
 
 add_subdirectory(glfw)
 
+# Instrument GLFW EGL swaps without modifying the pinned upstream submodule.
+# Fail the build if upstream changes this call rather than silently reporting refresh rate as FPS.
+set(_orbit_glfw_egl "${CMAKE_CURRENT_SOURCE_DIR}/glfw/src/egl_context.c")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_orbit_glfw_egl}")
+file(READ "${_orbit_glfw_egl}" _orbit_egl_source)
+set(_orbit_swap_call "    eglSwapBuffers(_glfw.egl.display, window->context.egl.surface);")
+string(FIND "${_orbit_egl_source}" "${_orbit_swap_call}" _orbit_swap_position)
+if(_orbit_swap_position EQUAL -1)
+    message(FATAL_ERROR "GLFW EGL swap call changed; update FPS instrumentation")
+endif()
+string(REPLACE "${_orbit_swap_call}"
+    "    if (eglSwapBuffers(_glfw.egl.display, window->context.egl.surface)) orbit_frame_submitted();"
+    _orbit_egl_source "${_orbit_egl_source}")
+set(_orbit_generated_egl "${CMAKE_CURRENT_BINARY_DIR}/orbit_egl_context.c")
+file(WRITE "${_orbit_generated_egl}" "void orbit_frame_submitted(void);\n${_orbit_egl_source}")
+get_target_property(_orbit_glfw_sources glfw SOURCES)
+list(REMOVE_ITEM _orbit_glfw_sources "egl_context.c")
+set_property(TARGET glfw PROPERTY SOURCES "${_orbit_glfw_sources}")
+target_sources(glfw PRIVATE "${_orbit_generated_egl}")
+add_library(orbitfps SHARED orbitfps/orbitfps.c)
+set_target_properties(orbitfps PROPERTIES C_STANDARD 11)
+target_link_libraries(glfw PRIVATE orbitfps)
+
 target_compile_options(glfw PRIVATE -Wno-nullability-completeness)
 
 # ------   SDL   ------

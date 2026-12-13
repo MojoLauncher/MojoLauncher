@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.PreferenceGroup;
 import androidx.recyclerview.widget.RecyclerView;
 import git.artdeell.mojo.prefs.BackButtonPreference;
 
@@ -54,8 +55,17 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
         for (int i = 0; i < preferenceScreen.getPreferenceCount(); i++) {
             Preference preference = preferenceScreen.getPreference(i);
             if (preference instanceof BackButtonPreference) preference.setVisible(false);
+            if (preference instanceof PreferenceGroup && containsOnlyNavigation((PreferenceGroup) preference)) preference.setVisible(false);
         }
         return new OrbitPreferenceAdapter(preferenceScreen);
+    }
+
+    private boolean containsOnlyNavigation(PreferenceGroup group) {
+        if (group.getPreferenceCount() == 0) return false;
+        for (int i = 0; i < group.getPreferenceCount(); i++) {
+            if (group.getPreference(i).getFragment() == null) return false;
+        }
+        return true;
     }
 
     @Override
