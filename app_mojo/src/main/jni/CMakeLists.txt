@@ -64,7 +64,10 @@ endif()
 list(REMOVE_ITEM _orbit_sdl_sources "${_orbit_sdl_android_gl}")
 set_property(TARGET SDL3-shared PROPERTY SOURCES "${_orbit_sdl_sources}")
 target_sources(SDL3-shared PRIVATE orbitfps/sdl_androidgl_counted.c)
-target_link_libraries(SDL3-shared PRIVATE mojoexec orbitfps)
+# SDL exports its own CMake targets; link to the built library file rather
+# than exporting the app-private orbitfps target with SDL.
+add_dependencies(SDL3-shared orbitfps)
+target_link_libraries(SDL3-shared PRIVATE mojoexec "$<TARGET_FILE:orbitfps>")
 
 # ----------------------
 
