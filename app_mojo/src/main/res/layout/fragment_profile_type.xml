@@ -10,6 +10,8 @@
         android:layout_height="0dp"
 
         android:paddingHorizontal="@dimen/fragment_padding_medium"
+        android:background="@drawable/launcher_workspace_card"
+        android:layout_margin="8dp"
         android:orientation="vertical">
 
 

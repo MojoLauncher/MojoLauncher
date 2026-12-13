@@ -8,7 +8,7 @@
     <string name="launcher_modpacks">Modpacks</string>
     <string name="launcher_settings">Settings</string>
     <string name="mods_title">Downloads from Modrinth</string>
-    <string name="mods_compatibility">For mods, choose a compatible game version and loader; install dependencies separately. Resource and shader packs are ZIP files.</string>
+    <string name="mods_compatibility">Versions are filtered for the selected profile. Dependencies and shader-engine compatibility still need checking.</string>
     <string name="mods_search_hint">Search downloads</string>
     <string name="mods_search">Search</string>
     <string name="mods_loading">Loading…</string>
@@ -112,4 +112,13 @@
     <string name="memory_headroom_warning">Available memory: %1$d MB. The selected Java heap is %2$d MB, leaving less than 25%% of currently available memory for Android, native libraries and graphics. Consider lowering it or closing other apps. Continue anyway?</string>
     <string name="memory_guidance_title">Memory guidance</string>
     <string name="memory_guidance_summary">Heap defaults consider total device RAM. Your saved selection is preserved. Leave memory for Android, the GPU and native code; allocating too much can cause crashes or stutter. Adjust for your modpack.</string>
+    <string name="profile_compatibility_summary">Selected profile: %1$s · Minecraft %2$s · %3$s</string>
+    <string name="profile_compatibility_unknown">Cannot determine the selected profile’s game version or mod loader. Install/select its version first; no automatic match was made.</string>
+    <string name="profile_vanilla_mods">This profile has no detected mod loader. Install Fabric, Quilt, Forge or NeoForge before adding mods.</string>
+    <string name="profile_no_match">No versions match this profile’s game version and detected loader.</string>
+    <string name="profile_changed">The selected profile changed. Please select the download again.</string>
+    <string name="version_recommended">Recommended · %1$s</string>
+    <string name="version_card_detail">Minecraft %1$s · %2$s · %3$s</string>
+    <string name="shader_engine_warning">Shader engine compatibility cannot be verified automatically. Check whether this pack supports the shader engine installed in this profile.</string>
+    <string name="profile_install_destination">Profile: %1$s · Minecraft %2$s · %3$s</string>
 </resources>

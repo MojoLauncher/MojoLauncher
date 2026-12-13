@@ -11,6 +11,8 @@
     <TextView
         android:id="@+id/title_textview"
         style="@style/TextAppearance.AppCompat.Title"
+        android:background="@drawable/launcher_workspace_card" android:padding="12dp"
+        android:fontFamily="sans-serif-medium" android:textColor="#F4F5F7"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAlignment="center"
@@ -37,6 +39,8 @@
     <ExpandableListView
         android:scrollbarThumbVertical="@color/minebutton_color"
         android:id="@+id/mod_dl_expandable_version_list"
+        android:background="@drawable/launcher_workspace_card" android:padding="8dp"
+        android:layout_marginTop="8dp" android:layout_marginBottom="8dp"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -63,6 +67,7 @@
             android:textStyle="bold" />
 
         <Button
+            style="@style/OrbitModernNav"
             android:id="@+id/forge_installer_retry_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

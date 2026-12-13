@@ -99,7 +99,7 @@ class LauncherWorkspaceTest(unittest.TestCase):
 
     def test_dependency_disclosure_before_install(self):
         source = (ROOT / 'app_mojo/src/main/java/git/artdeell/mojo/fragments/ModsDownloadFragment.java').read_text()
-        for token in ('versionData.get(which)', 'loadDependenciesAndConfirm', 'dependencySummary',
+        for token in ('matched.get(which)', 'loadDependenciesAndConfirm', 'dependencySummary',
                       'dependency_type', 'mods_dependencies_manual', 'mods_dependencies_unavailable'):
             self.assertIn(token, source)
 

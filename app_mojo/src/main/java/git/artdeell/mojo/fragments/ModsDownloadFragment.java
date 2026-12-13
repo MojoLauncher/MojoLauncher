@@ -40,6 +40,10 @@ import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.modding.browser.ProjectResultsAdapter;
+import git.artdeell.mojo.modding.browser.ProfileCompatibility;
+import git.artdeell.mojo.modding.browser.CompatibilityPolicy;
+import android.view.LayoutInflater;
+import android.view.ViewGroup;
 
 /** Searches Modrinth and installs a selected download into the active profile. */
 public class ModsDownloadFragment extends Fragment {
@@ -72,6 +76,11 @@ public class ModsDownloadFragment extends Fragment {
             return true;
         });
         EditText versionInput = view.findViewById(R.id.download_game_version);
+        ProfileCompatibility selected = ProfileCompatibility.resolve(Instances.loadSelectedInstance());
+        if (selected != null && selected.gameVersion != null) versionInput.setText(selected.gameVersion);
+        ((TextView) view.findViewById(R.id.download_profile_summary)).setText(selected != null && selected.gameVersion != null
+                ? getString(R.string.profile_compatibility_summary, selected.profileVersion, selected.gameVersion, selected.loader)
+                : getString(R.string.profile_compatibility_unknown));
         versionInput.setOnEditorActionListener((v, action, event) -> {
             if (action != EditorInfo.IME_ACTION_SEARCH && action != EditorInfo.IME_ACTION_DONE) return false;
             search(view, query.getText().toString());
@@ -197,42 +206,63 @@ public class ModsDownloadFragment extends Fragment {
         });
     }
 
+    private static List<String> strings(JsonArray array) {
+        List<String> result = new ArrayList<>();
+        if (array != null) for (JsonElement item : array) if (item.isJsonPrimitive() && item.getAsJsonPrimitive().isString()) result.add(item.getAsString());
+        return result;
+    }
+
+    private static String jsonString(JsonObject object, String key, String fallback) {
+        JsonElement item = object.get(key);
+        return item != null && item.isJsonPrimitive() && item.getAsJsonPrimitive().isString() ? item.getAsString() : fallback;
+    }
+
     private void versions(View view, String projectId, int type) {
-        final String versionFilter = activeVersion;
+        final ProfileCompatibility profile = ProfileCompatibility.resolve(Instances.loadSelectedInstance());
+        if (profile == null || profile.gameVersion == null || (type == 0 && profile.loader.equals("unknown"))) {
+            status(view, getString(R.string.profile_compatibility_unknown)); return;
+        }
+        if (type == 0 && profile.loader.equals("vanilla")) { status(view, getString(R.string.profile_vanilla_mods)); return; }
         final int request = ++requestId;
         status(view, getString(R.string.mods_loading));
         MojoApplication.sExecutorService.execute(() -> {
             try {
-                String address = "https://api.modrinth.com/v2/project/" + URLEncoder.encode(projectId, "UTF-8") + "/version";
-                if (!versionFilter.isEmpty()) {
-                    JsonArray gameVersions = new JsonArray();
-                    gameVersions.add(versionFilter);
-                    address += "?game_versions=" + URLEncoder.encode(gameVersions.toString(), "UTF-8");
-                }
+                JsonArray gameVersions = new JsonArray(); gameVersions.add(profile.gameVersion);
+                String address = "https://api.modrinth.com/v2/project/" + URLEncoder.encode(projectId, "UTF-8")
+                        + "/version?game_versions=" + URLEncoder.encode(gameVersions.toString(), "UTF-8");
                 JsonArray versions = json(address).getAsJsonArray();
-                List<String> labels = new ArrayList<>();
-                List<JsonObject> files = new ArrayList<>();
-                List<JsonObject> versionData = new ArrayList<>();
+                List<JsonObject> matched = new ArrayList<>();
                 for (JsonElement element : versions) {
+                    if (!element.isJsonObject()) continue;
                     JsonObject version = element.getAsJsonObject();
-                    JsonArray candidates = version.getAsJsonArray("files");
-                    if (candidates == null || candidates.size() == 0) continue;
-                    JsonObject file = candidates.get(0).getAsJsonObject();
-                    for (JsonElement candidate : candidates) {
-                        JsonObject obj = candidate.getAsJsonObject();
-                        if (obj.has("primary") && obj.get("primary").getAsBoolean()) { file = obj; break; }
-                    }
-                    if (!file.has("hashes") || !file.getAsJsonObject("hashes").has("sha512")) continue;
-                    labels.add(version.get("name").getAsString() + "\nMinecraft " + version.getAsJsonArray("game_versions") + " · " + version.getAsJsonArray("loaders"));
-                    files.add(file);
-                    versionData.add(version);
+                    if (!CompatibilityPolicy.matches(type, profile.gameVersion, profile.loader,
+                            strings(version.getAsJsonArray("game_versions")), strings(version.getAsJsonArray("loaders")))) continue;
+                    if (primaryFile(version, type) != null) matched.add(version);
                 }
+                matched.sort((a, b) -> {
+                    boolean aRelease = "release".equals(jsonString(a, "version_type", ""));
+                    boolean bRelease = "release".equals(jsonString(b, "version_type", ""));
+                    if (aRelease != bRelease) return aRelease ? -1 : 1;
+                    return jsonString(b, "date_published", "").compareTo(jsonString(a, "date_published", ""));
+                });
                 Tools.runOnUiThread(() -> {
                     if (getView() != view || request != requestId) return;
+                    if (!profile.sameProfile(ProfileCompatibility.resolve(Instances.loadSelectedInstance()))) { status(view, getString(R.string.profile_changed)); return; }
                     ((TextView) view.findViewById(R.id.mods_status)).setText("");
-                    if (labels.isEmpty()) { status(view, getString(R.string.mods_no_versions)); return; }
+                    if (matched.isEmpty()) { status(view, getString(R.string.profile_no_match)); return; }
+                    ArrayAdapter<JsonObject> adapter = new ArrayAdapter<JsonObject>(requireContext(), R.layout.item_compatible_version, matched) {
+                        @Override public View getView(int position, View convertView, ViewGroup parent) {
+                            View row = convertView == null ? LayoutInflater.from(getContext()).inflate(R.layout.item_compatible_version, parent, false) : convertView;
+                            JsonObject item = matched.get(position);
+                            String name = jsonString(item, "name", "Version");
+                            ((TextView) row.findViewById(R.id.version_card_title)).setText(position == 0 ? getString(R.string.version_recommended, name) : name);
+                            ((TextView) row.findViewById(R.id.version_card_detail)).setText(getString(R.string.version_card_detail,
+                                    profile.gameVersion, android.text.TextUtils.join(", ", strings(item.getAsJsonArray("loaders"))), jsonString(item, "version_type", "")));
+                            return row;
+                        }
+                    };
                     new AlertDialog.Builder(requireContext()).setTitle(R.string.mods_choose_version)
-                            .setItems(labels.toArray(new String[0]), (dialog, which) -> loadDependenciesAndConfirm(view, files.get(which), versionData.get(which), type))
+                            .setAdapter(adapter, (dialog, which) -> loadDependenciesAndConfirm(view, primaryFile(matched.get(which), type), matched.get(which), type, profile))
                             .setNegativeButton(android.R.string.cancel, null).show();
                 });
             } catch (Exception e) {
@@ -244,8 +274,27 @@ public class ModsDownloadFragment extends Fragment {
         });
     }
 
-    private void loadDependenciesAndConfirm(View view, JsonObject file, JsonObject version, int type) {
-        if (type != 0) { confirmInstall(view, file, type, ""); return; }
+    private static JsonObject primaryFile(JsonObject version, int type) {
+        JsonArray candidates = version.getAsJsonArray("files");
+        if (candidates == null) return null;
+        JsonObject fallback = null;
+        int validCount = 0;
+        for (JsonElement candidate : candidates) {
+            if (!candidate.isJsonObject()) continue;
+            JsonObject file = candidate.getAsJsonObject();
+            String name = jsonString(file, "filename", "").toLowerCase(Locale.ROOT);
+            if (!name.endsWith(type == 0 ? ".jar" : ".zip") || !file.has("url") || !file.has("hashes") || !file.get("hashes").isJsonObject()
+                    || !file.getAsJsonObject("hashes").has("sha512")) continue;
+            validCount++;
+            if (fallback == null) fallback = file;
+            if (file.has("primary") && file.get("primary").isJsonPrimitive() && file.get("primary").getAsBoolean()) return file;
+        }
+        return validCount == 1 ? fallback : null;
+    }
+
+    private void loadDependenciesAndConfirm(View view, JsonObject file, JsonObject version, int type, ProfileCompatibility profile) {
+        if (!profile.sameProfile(ProfileCompatibility.resolve(Instances.loadSelectedInstance()))) { status(view, getString(R.string.profile_changed)); return; }
+        if (type != 0) { confirmInstall(view, file, type, "", profile); return; }
         final int request = ++requestId;
         status(view, getString(R.string.mods_loading_dependencies));
         MojoApplication.sExecutorService.execute(() -> {
@@ -256,7 +305,7 @@ public class ModsDownloadFragment extends Fragment {
             Tools.runOnUiThread(() -> {
                 if (getView() != view || request != requestId) return;
                 ((TextView) view.findViewById(R.id.mods_status)).setText("");
-                confirmInstall(view, file, type, result);
+                confirmInstall(view, file, type, result, profile);
             });
         });
     }
@@ -304,16 +353,20 @@ public class ModsDownloadFragment extends Fragment {
         return result.toString();
     }
 
-    private void confirmInstall(View view, JsonObject file, int type, String dependencyInfo) {
+    private void confirmInstall(View view, JsonObject file, int type, String dependencyInfo, ProfileCompatibility profile) {
         Instance instance = Instances.loadSelectedInstance();
-        if (instance == null) { status(view, getString(R.string.no_instance)); return; }
+        if (!profile.sameProfile(ProfileCompatibility.resolve(instance))) { status(view, getString(R.string.profile_changed)); return; }
         String filename = file.get("filename").getAsString();
         File destination = new File(instance.getGameDirectory(), FOLDERS[type]);
         new AlertDialog.Builder(requireContext()).setTitle(R.string.mods_confirm_title)
-                .setMessage(getString(R.string.mods_confirm, filename, FOLDERS[type]) + (dependencyInfo.isEmpty() ? "" : "\n\n" + dependencyInfo))
+                .setMessage(getString(R.string.profile_install_destination, profile.profileVersion, profile.gameVersion, profile.loader) + "\n\n"
+                        + getString(R.string.mods_confirm, filename, FOLDERS[type]) + (type == 2 ? "\n\n" + getString(R.string.shader_engine_warning) : "")
+                        + (dependencyInfo.isEmpty() ? "" : "\n\n" + dependencyInfo))
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.mods_install, (dialog, which) -> install(view, destination, filename,
-                        file.get("url").getAsString(), file.getAsJsonObject("hashes").get("sha512").getAsString(), type))
+                .setPositiveButton(R.string.mods_install, (dialog, which) -> {
+                    if (!profile.sameProfile(ProfileCompatibility.resolve(Instances.loadSelectedInstance()))) { status(view, getString(R.string.profile_changed)); return; }
+                    install(view, destination, filename, file.get("url").getAsString(), file.getAsJsonObject("hashes").get("sha512").getAsString(), type);
+                })
                 .show();
     }
 

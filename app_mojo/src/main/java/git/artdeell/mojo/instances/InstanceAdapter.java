@@ -93,10 +93,8 @@ public class InstanceAdapter extends BaseAdapter {
         else extendedTextView.setText(String.format("%s - %s", profileName, versionName));
 
         // Set selected background if needed
-        if(idx == mSelectionIndex && displaySelection) {
-            extendedTextView.setBackgroundColor(ColorUtils.setAlphaComponent(Color.WHITE, 60));
-        }else {
-            extendedTextView.setBackgroundColor(Color.TRANSPARENT);
+        if (displaySelection) {
+            extendedTextView.setBackgroundResource(idx == mSelectionIndex ? R.drawable.orbit_modern_stat : R.drawable.orbit_preference_row);
         }
     }
 
@@ -104,7 +102,7 @@ public class InstanceAdapter extends BaseAdapter {
         ExtendedTextView extendedTextView = (ExtendedTextView) v;
         extendedTextView.setCompoundDrawablesRelative(extra.icon, null, extendedTextView.getCompoundsDrawables()[2], null);
         extendedTextView.setText(extra.name);
-        extendedTextView.setBackgroundColor(Color.TRANSPARENT);
+        extendedTextView.setBackgroundResource(R.drawable.orbit_preference_row);
     }
 
     public void setView(View v, int index, boolean displaySelection) {

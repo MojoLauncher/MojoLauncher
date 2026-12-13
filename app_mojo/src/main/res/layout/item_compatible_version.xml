@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="12dp" android:layout_margin="4dp"
+    android:background="@drawable/orbit_preference_row">
+    <TextView android:id="@+id/version_card_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#F4F5F7" android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+    <TextView android:id="@+id/version_card_detail" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#B8BEC8" android:textSize="12sp" android:paddingTop="4dp" />
+</LinearLayout>
