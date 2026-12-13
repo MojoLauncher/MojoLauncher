@@ -15,6 +15,9 @@
 
 #include <mojoexec.h>
 
+// Defined in mojoexec so both the EGL and plugin libraries use its namespace.
+extern void *mojoexec_load_renderer_dependency(const char *path);
+
 // Plugin GL may be separate from EGL. Keep handles loaded for the life of the game process.
 static void* plugin_gl_handle = NULL;
 
@@ -22,7 +25,7 @@ static void* open_plugin_library(JNIEnv *env, jstring path) {
     if (!path) return NULL;
     const char* name = (*env)->GetStringUTFChars(env, path, NULL);
     if (!name) return NULL;
-    void* handle = dlopen(name, RTLD_NOW | RTLD_GLOBAL);
+    void* handle = mojoexec_load_renderer_dependency(name);
     if (!handle) LOGE("Plugin dlopen failed: %s", dlerror());
     (*env)->ReleaseStringUTFChars(env, path, name);
     return handle;

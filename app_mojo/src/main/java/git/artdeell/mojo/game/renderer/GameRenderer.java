@@ -76,6 +76,7 @@ public class GameRenderer {
             case LTW_RENDERER: return new GLESRenderSpec.LTWRenderSpec();
             case ZINK_RENDERER: return new MesaRenderSpec.ZinkRenderSpec();
             case FREEDRENO_RENDERER: return new MesaRenderSpec.FreedrenoRenderSpec();
+            case "freedreno_external": return new MesaRenderSpec.ExternalFreedrenoRenderSpec();
             case MESA_RENDERER: return new MesaRenderSpec();
             case MESA_RENDERER_EXT: return new MesaRenderSpec.ExtMesaRenderSpec();
             case LEGACYZINK_RENDERER: return new MesaRenderSpec.LegacyZinkRenderSpec();

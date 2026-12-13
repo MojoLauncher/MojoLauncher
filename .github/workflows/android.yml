@@ -24,10 +24,10 @@ jobs:
           submodules: true
       - name: Get LTW
         uses: dawidd6/action-download-artifact@v6
-        continue-on-error: true
         with:
           repo: MojoLauncher/LTW
           workflow: android.yml
+          branch: master
           workflow_conclusion: success
           name: output-aar
           path: app_mojo/libs
@@ -74,6 +74,8 @@ jobs:
           build_tools="$ANDROID_HOME/build-tools/36.0.0"
           for apk in app_mojo/build/outputs/apk/{full/debug/app_mojo-full-debug,noruntime/debug/app_mojo-noruntime-debug}.apk; do
             unzip -tq "$apk"
+            unzip -l "$apk" | grep -q 'lib/arm64-v8a/libltw.so' || { echo 'Missing arm64 OpenLTW renderer' >&2; exit 1; }
+            unzip -l "$apk" | grep -q 'lib/arm64-v8a/libgl4es_114.so' || { echo 'Missing arm64 GL4ES renderer' >&2; exit 1; }
             "$build_tools/apksigner" verify --verbose --print-certs "$apk"
             sha256sum "$apk"
           done

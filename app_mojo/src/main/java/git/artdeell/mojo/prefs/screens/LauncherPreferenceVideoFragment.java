@@ -40,6 +40,10 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
     @Override
     public void onCreatePreferences(Bundle b, String str) {
         addPreferencesFromResource(R.xml.pref_video);
+        requirePreference("get_mobileglues").setOnPreferenceClickListener(pref -> {
+            git.artdeell.mojo.Tools.openURL(requireActivity(), "https://github.com/MobileGL-Dev/MobileGlues-release/releases/latest");
+            return true;
+        });
         int resolution = (int) (LauncherPreferences.PREF_SCALE_FACTOR * 100);
 
         CustomSeekBarPreference resolutionSeekbar = requirePreference("resolutionRatio",

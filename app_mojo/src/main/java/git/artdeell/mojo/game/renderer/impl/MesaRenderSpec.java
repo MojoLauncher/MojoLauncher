@@ -133,6 +133,20 @@ public class MesaRenderSpec implements RenderSpec {
             return MojoExec.prepareEgl(provider.resolveAbsolutePath(library()), true, false, 0);
         }
     }
+    /** Use the same externally installed Mojo Mesa library for Adreno KGSL. */
+    public static class ExternalFreedrenoRenderSpec extends ExtMesaRenderSpec {
+        @Override public String name() { return "Freedreno (external Mesa)"; }
+        @Override public String tag() { return Renderers.FREEDRENO_EXTERNAL_RENDERER; }
+        @Override public int displayName() { return R.string.external_freedreno; }
+        @Override public boolean compatibleDevice(Context context) {
+            return GpuUtils.getGlInfo().isAdreno() && super.compatibleDevice(context);
+        }
+        @Override public void setupEnvironment(Context context, Map<String, String> envMap) {
+            super.setupEnvironment(context, envMap);
+            new FreedrenoRenderSpec().setupEnvironment(context, envMap);
+        }
+    }
+
     public static class LegacyZinkRenderSpec extends ExtMesaRenderSpec {
         protected String plugin() {
             return LibraryPlugin.ID_ZINK_PLUGIN;

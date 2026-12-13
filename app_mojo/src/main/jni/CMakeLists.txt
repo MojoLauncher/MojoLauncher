@@ -4,6 +4,7 @@ cmake_minimum_required(VERSION 3.22.1)
 # ------ MojoExec ------
 
 add_subdirectory(mojoexec)
+target_sources(mojoexec PRIVATE renderer/plugin_namespace.c)
 
 # ------   GLFW   ------
 

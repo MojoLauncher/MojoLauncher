@@ -34,11 +34,23 @@ public final class FclRendererPlugin implements RenderSpec {
         return name != null && name.matches("[A-Za-z0-9_+.-]+\\.so(?:\\.[0-9]+)*") && !name.contains("..");
     }
 
+    private static String metadataString(Context context, ApplicationInfo info, String key) {
+        Object value = info.metaData.get(key);
+        if (value instanceof String) return (String) value;
+        if (value instanceof Integer) {
+            try { return context.getPackageManager().getResourcesForApplication(info).getString((Integer) value); }
+            catch (Exception e) { Log.w("FclRenderer", "Cannot resolve " + key + " in " + info.packageName, e); }
+        }
+        return null;
+    }
+
     private static FclRendererPlugin parse(Context ctx, ApplicationInfo info) {
         Bundle meta = info.metaData;
         if (meta == null || (!meta.getBoolean("fclPlugin", false) && !meta.getBoolean("zalithRendererPlugin", false))) return null;
-        String renderer = meta.getString("renderer"), description = meta.getString("des"), envString = meta.getString("pojavEnv");
-        if (renderer == null || description == null || envString == null || info.nativeLibraryDir == null) return null;
+        String renderer = metadataString(ctx, info, "renderer"), description = metadataString(ctx, info, "des"), envString = metadataString(ctx, info, "pojavEnv");
+        if (renderer == null || info.nativeLibraryDir == null) return null;
+        if (description == null || description.isEmpty()) description = info.packageName;
+        if (envString == null) envString = "";
         String[] parts = renderer.split(":", -1);
         if (parts.length != 3 || !libraryName(parts[1])) return null;
         String egl = parts[2];
@@ -107,12 +119,20 @@ public final class FclRendererPlugin implements RenderSpec {
             for (String dep : dependencies) {
                 if (!PluginNative.loadDependency(new File(libraryDir, dep).getAbsolutePath())) return false;
             }
-            if (!PluginNative.setGlLibrary(library())) return false;
+            // Many plugins, including official MobileGlues, export GL and EGL
+            // from the same library. Loading that library first in another
+            // namespace creates two incompatible copies of its GL state.
             File pluginEgl = new File(libraryDir, egl);
             String eglPath = pluginEgl.isFile() ? pluginEgl.getAbsolutePath() : egl;
+            PluginNative.clearGlLibrary();
             boolean loaded = MojoExec.prepareEgl(eglPath, pluginEgl.isFile(), !pluginEgl.isFile(), pluginEgl.isFile() ? 0 : 3);
-            if (!loaded) PluginNative.clearGlLibrary();
-            return loaded;
+            if (!loaded) { Log.e("FclRenderer", "Cannot load EGL " + eglPath); return false; }
+            if (!gl.equals(egl) && !PluginNative.setGlLibrary(library())) {
+                Log.e("FclRenderer", "Cannot load separate GL library " + library());
+                return false;
+            }
+            Log.i("FclRenderer", "Loaded " + packageName + " EGL=" + eglPath + " GL=" + library());
+            return true;
         } catch (RuntimeException | LinkageError e) {
             Log.e("FclRenderer", "Failed to load plugin " + packageName, e);
             return false;

@@ -125,4 +125,7 @@
     <string name="floating_size_summary">Size of the in-game settings handle; applied when returning to the game.</string>
     <string name="launcher_opacity_title">Launcher panel opacity</string>
     <string name="launcher_opacity_summary">Adjust home screen panel backgrounds without fading text. Return home to see the change.</string>
+    <string name="external_freedreno">Freedreno (external Mesa plugin)</string>
+    <string name="mobileglues_download">Get MobileGlues plugin</string>
+    <string name="mobileglues_download_summary">Opens the official release page. Install the APK, then choose it as the renderer. Native plugins run with launcher permissions; use trusted sources only.</string>
 </resources>

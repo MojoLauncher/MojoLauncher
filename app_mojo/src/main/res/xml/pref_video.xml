@@ -17,6 +17,7 @@
             android:defaultValue="80" app2:min="15" android:max="100" app2:seekBarIncrement="5" app2:showSeekBarValue="true" />
         <SwitchPreferenceCompat android:key="show_presented_fps" android:defaultValue="false" android:title="@string/fps_counter_title" android:summary="@string/fps_counter_summary" />
 
+        <Preference android:key="get_mobileglues" android:title="@string/mobileglues_download" android:summary="@string/mobileglues_download_summary" />
         <Preference android:title="@string/fcl_plugin_renderer" android:summary="@string/fcl_plugin_notice" android:selectable="false" />
 
         <androidx.preference.SwitchPreferenceCompat
