@@ -85,6 +85,25 @@ public class MoJsonDownloader extends Downloader {
         });
     }
 
+    private void prepareForStartup(@Nullable Context context, @Nullable JVersionList.Version version,
+                                   @NonNull String realVersion,
+                                   @NonNull MoJsonExtras.DoneListener listener)
+            throws RuntimeSelectionException, PresentableException, InterruptedException, MirrorTamperedException {
+        if(context == null) {
+            downloadGame(null, version, realVersion);
+            listener.onDownloadDone(null);
+            return;
+        }
+
+        downloadGame(context.getAssets(), version, realVersion);
+        Instance instance = Instances.loadSelectedInstance();
+        if(instance != null) {
+            listener.onDownloadDone(MoJsonLaunchBuilder.prepareLaunchIntent(context, Accounts.getCurrent(), instance, realVersion, mClassPath));
+        } else {
+            listener.onDownloadDone(null);
+        }
+    }
+
     /**
      * Start the game version download process on the global executor service.
      * @param context used for automatically installing the Java runtime and preparing the startup intent. Set to null if only downloading is required.
@@ -93,17 +112,11 @@ public class MoJsonDownloader extends Downloader {
      * @param listener The download status listener
      */
     public void start(@Nullable Context context, @Nullable JVersionList.Version version,
-                      @NonNull String realVersion, // this was there for a reason
+                      @NonNull String realVersion,
                       @NonNull MoJsonExtras.DoneListener listener) {
         sExecutorService.execute(() -> {
             try {
-                downloadGame(context != null ? context.getAssets() : null, version, realVersion);
-                Instance instance = context != null ? Instances.loadSelectedInstance() : null;
-                if(instance != null) {
-                    listener.onDownloadDone(MoJsonLaunchBuilder.prepareLaunchIntent(context, Accounts.getCurrent(), instance, realVersion, mClassPath));
-                } else {
-                    listener.onDownloadDone(null);
-                }
+               prepareForStartup(context, version, realVersion, listener);
             } catch(JsonParseException e) {
                 listener.onDownloadFailed(e); // Handled separately from the general case because it subclasses RuntimeException. Ugh.
             } catch(RuntimeException e) {
@@ -366,7 +379,6 @@ public class MoJsonDownloader extends Downloader {
      * and adding to the library path.
      * @param baseRepository the source Maven repository to download from.
      * @param dependentLibrary the DependentLibrary to get the path from
-     * @throws IOException in case if download scheduling fails.
      */
     private void scheduleAarDownload(String baseRepository, DependentLibrary dependentLibrary) throws PresentableException {
         String path = dependentLibrary.name.toPath(null, ".aar");
