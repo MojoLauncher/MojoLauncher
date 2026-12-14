@@ -50,6 +50,13 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+
+      - name: Setup CCache
+        uses: jianmingyong/ccache-action@v1
+        with:
+          ccache-key-prefix: ccache_cache_1
+          max-size: 150M
+
       - name: Create out directory
         run: mkdir out
       - name: Build Publishing .aab
@@ -59,6 +66,9 @@ jobs:
           mv app_mojo/build/outputs/bundle/fullGplay/app_mojo-full-gplay.aab out/app-gplay.aab
 
       - name: Build Debug .apk
+        env:
+          CCACHE_NOHASHDIR: "true"
+          CCACHE_BASEDIR: ${{ github.workspace }}
         run: |
           # Build the launcher
           gradle :app_mojo:assembleFullDebug
