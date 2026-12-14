@@ -40,6 +40,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.lifecycle.Lifecycle;
 
 import com.kdt.LoggerView;
 
@@ -361,19 +362,28 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         }
     }
 
+    private boolean processFilters(Intent intent) throws Exception {
+        if (!new MemoryAllocationIntentProcessor().handleLaunchIntent(this, intent)) return false;
+        if (!new McOptionIntentProcessor().handleLaunchIntent(this, intent)) return false;
+        if (!new EnvIntentProcessor().handleLaunchIntent(this, intent)) return false;
+        if (!new JvmIntentProcessor().handleLaunchIntent(this, intent)) return false;
+        return true;
+    }
+
     private void start(Intent intent) {
         try {
             JREUtils.redirectAndPrintJRELog();
-            if (!new MemoryAllocationIntentProcessor().handleLaunchIntent(this, intent)) return;
-            if (!new McOptionIntentProcessor().handleLaunchIntent(this, intent)) return;
-            if (!new EnvIntentProcessor().handleLaunchIntent(this, intent)) return;
-            if (!new JvmIntentProcessor().handleLaunchIntent(this, intent)) return;
+            boolean shouldLeave = processFilters(intent);
             Tools.runOnUiThread(()-> mServiceBinder.isActive = false);
-            Tools.restartLauncherActivity(this);
-            Tools.fullyExit();
+            if(shouldLeave) {
+                Tools.restartLauncherActivity(this);
+                Tools.fullyExit();
+            }
         } catch (Exception e) {
             Log.i("GameActivity", "Processor fail", e);
-            Tools.showError(this, e, true);
+            Tools.runOnUiThread(()-> mServiceBinder.isActive = false);
+            boolean canShowDialog = getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED);
+            if(canShowDialog) Tools.showError(this, e, true);
         }
     }
 
