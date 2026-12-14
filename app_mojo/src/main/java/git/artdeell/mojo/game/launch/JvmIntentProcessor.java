@@ -7,9 +7,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import git.artdeell.mojo.R;
 import git.artdeell.mojo.game.GameActivity;
 import git.artdeell.mojo.multirt.MultiRTUtils;
 import git.artdeell.mojo.multirt.Runtime;
+import git.artdeell.mojo.utils.PresentableException;
 import git.artdeell.mojo.utils.jre.JavaRunner;
 import git.artdeell.mojo.utils.jre.VMLoadException;
 import git.artdeell.mojo.utils.lifecycle.LifecycleAwareAlertDialog;
@@ -35,18 +37,18 @@ public class JvmIntentProcessor implements IntentProcessor {
     }
 
     @Override
-    public boolean handleLaunchIntent(GameActivity gameActivity, Intent intent) throws InterruptedException {
+    public boolean handleLaunchIntent(GameActivity gameActivity, Intent intent) throws InterruptedException, PresentableException {
         String rtName = intent.getStringExtra(EXTRA_RUNTIME_ID);
         List<String> vmArgs = extraArrayAsList(intent, EXTRA_VM_ARGS);
         List<String> launchClassPath = extraArrayAsList(intent, EXTRA_LAUNCH_CLASS_PATH);
         List<String> appArgs = extraArrayAsList(intent, EXTRA_APPLICATION_ARGS);
         String mainClass = intent.getStringExtra(EXTRA_MAIN_CLASS);
         if(rtName == null || vmArgs == null || launchClassPath == null || mainClass == null || appArgs == null)
-            return false;
+            return true;
 
         Runtime runtime = MultiRTUtils.read(rtName);
         if(runtime.isCorrupt())
-            return false;
+            throw new PresentableException(R.string.err_runtime_corrupt);
 
         gameActivity.cleanUpIntent(intent);
 

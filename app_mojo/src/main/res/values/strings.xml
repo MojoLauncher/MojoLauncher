@@ -573,4 +573,5 @@
     <string name="err_extract_dir">Failed to prepare LWJGL library directory</string>
     <string name="err_renderer_unknown">%s is not a valid renderer</string>
     <string name="err_renderer_incompat">%s is not compatible with your device</string>
+    <string name="err_runtime_corrupt">Selected runtime is corrupt</string>
 </resources>
