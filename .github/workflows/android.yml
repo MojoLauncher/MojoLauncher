@@ -6,6 +6,13 @@ on:
   pull_request:
     types: [labeled]
 
+env:
+    CCACHE_NOHASHDIR: "true"
+
+permissions:
+  contents: write
+  actions: write
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -55,7 +62,7 @@ jobs:
         uses: jianmingyong/ccache-action@v1
         with:
           ccache-key-prefix: ccache_cache_1
-          max-size: 150M
+          max-size: 1G
 
       - name: Create out directory
         run: mkdir out
@@ -66,9 +73,6 @@ jobs:
           mv app_mojo/build/outputs/bundle/fullGplay/app_mojo-full-gplay.aab out/app-gplay.aab
 
       - name: Build Debug .apk
-        env:
-          CCACHE_NOHASHDIR: "true"
-          CCACHE_BASEDIR: ${{ github.workspace }}
         run: |
           # Build the launcher
           gradle :app_mojo:assembleFullDebug
