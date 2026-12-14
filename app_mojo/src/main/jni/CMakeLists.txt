@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.22.1)
 # ------ MojoExec ------
 
 add_subdirectory(mojoexec)
-target_sources(mojoexec PRIVATE renderer/plugin_namespace.c)
+target_sources(mojoexec PRIVATE renderer/plugin_namespace.c renderer/plugin_gl.c)
 
 # ------   GLFW   ------
 
@@ -31,8 +31,17 @@ endif()
 string(REPLACE "${_orbit_swap_call}"
     "    if (eglSwapBuffers(_glfw.egl.display, window->context.egl.surface)) orbit_frame_submitted();"
     _orbit_egl_source "${_orbit_egl_source}")
+# Separate GL/EGL plugins need their own GL entry points, not the system GLES ones.
+set(_orbit_proc_call "    const GLFWglproc proc = (GLFWglproc) eglGetProcAddress(procname);")
+string(FIND "${_orbit_egl_source}" "${_orbit_proc_call}" _orbit_proc_index)
+if(_orbit_proc_index EQUAL -1)
+    message(FATAL_ERROR "GLFW EGL procedure lookup changed; update renderer adapter")
+endif()
+string(REPLACE "${_orbit_proc_call}"
+    "    const GLFWglproc pluginProc = (GLFWglproc) mojoexec_renderer_gl_proc(procname);\n    if (pluginProc) return pluginProc;\n${_orbit_proc_call}"
+    _orbit_egl_source "${_orbit_egl_source}")
 set(_orbit_generated_egl "${CMAKE_CURRENT_BINARY_DIR}/orbit_egl_context.c")
-file(WRITE "${_orbit_generated_egl}" "void orbit_frame_submitted(void);\n${_orbit_egl_source}")
+file(WRITE "${_orbit_generated_egl}" "void orbit_frame_submitted(void);\nvoid *mojoexec_renderer_gl_proc(const char *);\n${_orbit_egl_source}")
 get_target_property(_orbit_glfw_sources glfw SOURCES)
 list(REMOVE_ITEM _orbit_glfw_sources "egl_context.c")
 set_property(TARGET glfw PROPERTY SOURCES "${_orbit_glfw_sources}")
@@ -62,9 +71,14 @@ list(FIND _orbit_sdl_sources "${_orbit_sdl_android_gl}" _orbit_sdl_source_index)
 if(_orbit_sdl_source_index EQUAL -1)
     message(FATAL_ERROR "SDL Android GLES source changed; update FPS instrumentation")
 endif()
-list(REMOVE_ITEM _orbit_sdl_sources "${_orbit_sdl_android_gl}")
+set(_orbit_sdl_egl "${CMAKE_CURRENT_SOURCE_DIR}/sdl/src/video/SDL_egl.c")
+list(FIND _orbit_sdl_sources "${_orbit_sdl_egl}" _orbit_sdl_egl_index)
+if(_orbit_sdl_egl_index EQUAL -1)
+    message(FATAL_ERROR "SDL EGL source changed; update renderer adapter")
+endif()
+list(REMOVE_ITEM _orbit_sdl_sources "${_orbit_sdl_android_gl}" "${_orbit_sdl_egl}")
 set_property(TARGET SDL3-shared PROPERTY SOURCES "${_orbit_sdl_sources}")
-target_sources(SDL3-shared PRIVATE orbitfps/sdl_androidgl_counted.c)
+target_sources(SDL3-shared PRIVATE orbitfps/sdl_androidgl_counted.c renderer/sdl_egl_adapter.c)
 # SDL exports its own CMake targets; link to the built library file rather
 # than exporting the app-private orbitfps target with SDL.
 add_dependencies(SDL3-shared orbitfps)

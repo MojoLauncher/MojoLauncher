@@ -95,7 +95,7 @@
     <string name="launcher_video_error">Unable to load this wallpaper. Check file access and try a format supported by your device.</string>
     <string name="fcl_plugin_missing">Selected renderer plugin is missing or invalid. Choose another renderer in the profile settings.</string>
     <string name="fcl_plugin_renderer">Experimental renderer plugin</string>
-    <string name="fcl_plugin_notice">Installed FCL or Zalith renderer APKs appear in the renderer list when their metadata and libraries are supported. Plugins run native code with launcher permissions: install only plugins you trust. Compatibility is experimental; not every plugin or device is supported.</string>
+    <string name="fcl_plugin_notice">Installed FCL and Zalith renderer APKs with supported legacy or V2 metadata appear in the renderer list. V2 uses plugin defaults. Native code runs with launcher permissions; install only plugins you trust. GPU and renderer compatibility is not guaranteed.</string>
     <string name="force_vsync_unavailable">Not applied by the current renderer backend. Use the game’s VSync and frame limit settings instead.</string>
     <string name="performance_help_title">Performance tips</string>
     <string name="performance_help_summary">For a repeatable test, use the same world and settings. Try a lower resolution scale, reduce render and simulation distances, and test with and without VSync. Sustained performance may help consistency on supported devices but can reduce peak speed. Avoid overheating and excessive RAM allocation.</string>
