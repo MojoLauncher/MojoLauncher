@@ -24,7 +24,6 @@ public class McOptionIntentProcessor implements IntentProcessor {
         MCOptionUtils.set("overrideWidth", String.valueOf(CallbackBridge.windowWidth));
         MCOptionUtils.set("overrideHeight", String.valueOf(CallbackBridge.windowHeight));
         MCOptionUtils.save();
-        MCOptionUtils.getMcScale();
 
         return true;
     }
