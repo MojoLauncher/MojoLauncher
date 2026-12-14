@@ -87,6 +87,10 @@ public class MainMenuFragment extends Fragment {
 
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
+        // MineButton sets its own background at construction; override in both layouts.
+        mPlayButton.setBackgroundTintList(null);
+        mPlayButton.setBackgroundResource(R.drawable.orbit_play_button);
+        mPlayButton.setTextColor(android.graphics.Color.rgb(15, 18, 23));
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
         View versionsButton = view.findViewById(R.id.versions_button);

@@ -18,7 +18,7 @@ import java.io.File;
 
 public class ContextAwareDoneListener implements MoJsonExtras.DoneListener, ContextExecutorTask {
     private final String mErrorString;
-    private final String mNormalizedVersionid;
+    private String mNormalizedVersionid;
     private File[] classpath;
 
     public ContextAwareDoneListener(Context baseContext, String versionId) {
@@ -32,6 +32,12 @@ public class ContextAwareDoneListener implements MoJsonExtras.DoneListener, Cont
         mainIntent.putExtra(INTENT_LAUNCH_CLASSPATH, classpath);
         mainIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return mainIntent;
+    }
+
+    @Override
+    public void onDownloadDone(String resolvedVersion, File[] classpath) {
+        mNormalizedVersionid = resolvedVersion;
+        onDownloadDone(classpath);
     }
 
     @Override

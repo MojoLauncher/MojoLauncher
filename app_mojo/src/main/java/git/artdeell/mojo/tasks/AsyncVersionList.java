@@ -17,10 +17,17 @@ public class AsyncVersionList {
 
     private static JVersionList parseList(String input) throws DownloadUtils.ParseException{
         try {
-            return Tools.GLOBAL_GSON.fromJson(input, JVersionList.class);
+            JVersionList list = Tools.GLOBAL_GSON.fromJson(input, JVersionList.class);
+            if (list == null || list.versions == null) throw new IllegalArgumentException("Manifest has no versions");
+            return list;
         }catch (Exception e) {
             throw new DownloadUtils.ParseException(e);
         }
+    }
+
+    /** Synchronous fresh lookup for the download worker when a version is absent locally. */
+    public static JVersionList loadFresh() throws IOException, DownloadUtils.ParseException {
+        return parseList(DownloadUtils.downloadString(LauncherPreferences.PREF_VERSION_REPOS));
     }
 
     private void getVersionListAsync(VersionDoneListener versionDoneListener, int retries) {
@@ -35,7 +42,7 @@ public class AsyncVersionList {
             if(retries < MAX_RETRIES) {
                 getVersionListAsync(versionDoneListener, retries + 1);
             } else {
-                versionDoneListener.onVersionDone(null);
+                if (versionDoneListener != null) versionDoneListener.onVersionDone(null);
                 Tools.showErrorRemote(e);
             }
         }

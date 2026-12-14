@@ -128,4 +128,5 @@
     <string name="external_freedreno">Freedreno (external Mesa plugin)</string>
     <string name="mobileglues_download">Get MobileGlues plugin</string>
     <string name="mobileglues_download_summary">Opens the official release page. Install the APK, then choose it as the renderer. Native plugins run with launcher permissions; use trusted sources only.</string>
+    <string name="mjdl_json_missing_version">Minecraft metadata for “%1$s” is missing. Orbit tried to refresh the official version list. Check your connection and try again. If this is a modded or custom version, check its installation in the launcher. Back up your worlds before changing it; do not uninstall the app.</string>
 </resources>

@@ -26,6 +26,11 @@ import git.artdeell.mojo.tasks.mojson.mirrors.DownloadMirror;
 import git.artdeell.mojo.tasks.mojson.mirrors.MirrorTamperedException;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.tasks.NativesExtractor;
+import git.artdeell.mojo.tasks.AsyncVersionList;
+import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.extra.ExtraConstants;
+import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.utils.HashUtils;
 import git.artdeell.mojo.utils.DownloadUtils;
 import git.artdeell.mojo.utils.FileUtils;
 import git.artdeell.mojo.utils.JSONUtils;
@@ -66,6 +71,7 @@ public class MoJsonDownloader extends Downloader {
     private LinkedHashSet<DependentLibrary> mAllLibraries;
     private LinkedHashSet<File> mClassPath;
     private SubstitutionMap mSubstitutionMap;
+    private boolean mManifestFetchAttempted;
     private File mSourceJarFile; // The source client JAR picked during the inheritance process
     private File mTargetJarFile; // The destination client JAR to which the source will be copied to.
 
@@ -93,8 +99,9 @@ public class MoJsonDownloader extends Downloader {
                       @NonNull MoJsonExtras.DoneListener listener) {
         sExecutorService.execute(() -> {
             try {
-                downloadGame(assetManager, version, realVersion);
-                listener.onDownloadDone(mClassPath.toArray(new File[0]));
+                String resolvedVersion = resolveLatestVersion(realVersion);
+                downloadGame(assetManager, version, resolvedVersion);
+                listener.onDownloadDone(resolvedVersion, mClassPath.toArray(new File[0]));
             } catch(JsonParseException e) {
                 listener.onDownloadFailed(e); // Handled separately from the general case because it subclasses RuntimeException. Ugh.
             } catch(RuntimeException e) {
@@ -105,6 +112,33 @@ public class MoJsonDownloader extends Downloader {
             }
             ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_GAME);
         });
+    }
+
+    private static boolean isLatestAlias(String id) {
+        return Instance.VERSION_LATEST_RELEASE.equals(id) || Instance.VERSION_LATEST_SNAPSHOT.equals(id);
+    }
+
+    /** Called only on the downloader worker, never on the UI thread. */
+    private void refreshManifestIfNeeded() {
+        if (mManifestFetchAttempted) return;
+        mManifestFetchAttempted = true;
+        try {
+            JVersionList list = AsyncVersionList.loadFresh();
+            ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, list);
+        } catch (IOException | DownloadUtils.ParseException e) {
+            Log.w("NewMCDownloader", "Unable to refresh the official version manifest", e);
+        }
+    }
+
+    private String resolveLatestVersion(String id) throws PresentableException {
+        if (!isLatestAlias(id)) return id;
+        String resolved = MoJsonExtras.normalizeVersionId(id);
+        if (resolved == null || isLatestAlias(resolved)) {
+            refreshManifestIfNeeded();
+            resolved = MoJsonExtras.normalizeVersionId(id);
+        }
+        if (resolved == null || isLatestAlias(resolved)) metadataAccessException(id);
+        return resolved;
     }
 
     /**
@@ -256,7 +290,15 @@ public class MoJsonDownloader extends Downloader {
             DownloadUtils.ensureSha1(targetFile, LauncherPreferences.PREF_VERIFY_MANIFEST ? verInfo.sha1 : null, () -> {
                 ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_GAME, 0,
                         R.string.newdl_downloading_metadata, targetFile.getName());
-                DownloadMirror.downloadFileMirrored(DownloadMirror.DOWNLOAD_CLASS_METADATA, verInfo.url, targetFile);
+                // Never truncate an existing manifest when a network request fails.
+                File temp = File.createTempFile("version-metadata-", ".tmp", targetFile.getParentFile());
+                try {
+                    DownloadMirror.downloadFileMirrored(DownloadMirror.DOWNLOAD_CLASS_METADATA, verInfo.url, temp);
+                    if (LauncherPreferences.PREF_VERIFY_MANIFEST && verInfo.sha1 != null && !HashUtils.compareSHA1(temp, verInfo.sha1))
+                        throw new VerificationException("Version metadata SHA-1 mismatch");
+                    try { android.system.Os.rename(temp.getAbsolutePath(), targetFile.getAbsolutePath()); }
+                    catch (android.system.ErrnoException e) { throw new IOException("Cannot save version metadata", e); }
+                } finally { if (temp.exists()) temp.delete(); }
             });
         }catch (VerificationException e) {
             if(DownloadMirror.isMirrored()) throw new MirrorTamperedException();
@@ -295,10 +337,18 @@ public class MoJsonDownloader extends Downloader {
     private void downloadAndProcessMetadata(AssetManager assetManager, JVersionList.Version verInfo, String versionName)
             throws PresentableException, MirrorTamperedException, RuntimeSelectionException, IOException {
         File versionJsonFile;
+        versionJsonFile = createGameJsonPath(versionName);
+        if (verInfo == null && (!versionJsonFile.isFile() || !versionJsonFile.canRead())) {
+            // The startup manifest may still be loading, or an installed modded
+            // version may inherit from a vanilla version not yet downloaded.
+            verInfo = MoJsonExtras.getListedVersion(versionName);
+            if (verInfo == null) {
+                refreshManifestIfNeeded();
+                verInfo = MoJsonExtras.getListedVersion(versionName);
+            }
+        }
         if(verInfo != null) versionJsonFile = downloadGameJson(verInfo);
-        else versionJsonFile = createGameJsonPath(versionName);
-
-        if(!versionJsonFile.canRead()) metadataAccessException();
+        if(!versionJsonFile.isFile() || !versionJsonFile.canRead()) metadataAccessException(versionName);
         verInfo = checkedParseJson(versionJsonFile, JVersionList.Version.class);
 
         try {
@@ -545,8 +595,9 @@ public class MoJsonDownloader extends Downloader {
         throw new PresentableException(R.string.mjdl_json_error_title, R.string.mjdl_json_error_subtitle_2, info);
     }
 
-    private void metadataAccessException() throws PresentableException {
-        throw new PresentableException(R.string.mjdl_json_error_title, R.string.mjdl_json_error_subtitle_1);
+    private void metadataAccessException(String version) throws PresentableException {
+        Log.w("NewMCDownloader", "Missing version metadata: " + version);
+        throw new PresentableException(R.string.mjdl_json_error_title, R.string.mjdl_json_missing_version, version);
     }
 
     private static MavenName toVanillaName(MavenName name){
