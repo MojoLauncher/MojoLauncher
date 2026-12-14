@@ -290,10 +290,6 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         // may be broken/unknown.
         refreshSize(true);
 
-        //Load Minecraft options:
-        /*
-        getMcScale();*/
-
         new Thread(() -> {
             try {
                 // Wait until the listener is attached
