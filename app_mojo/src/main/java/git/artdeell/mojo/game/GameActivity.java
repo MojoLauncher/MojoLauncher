@@ -107,16 +107,21 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         @Override public void run() {
             if (mFpsCounter == null || launcherGLView == null || !LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false)) return;
             long now = SystemClock.elapsedRealtime();
-            int frames = GameFrameCounter.takeFrames();
-            boolean supported = PLATFORM instanceof GLFWBackend || PLATFORM instanceof git.artdeell.mojo.game.platform.backend.SDLBackend;
-            if (frames > 0) mLastSubmittedFrameTime = now;
-            if (!supported || (mLastSubmittedFrameTime != 0 && now - mLastSubmittedFrameTime > 5000)) {
+            int submitted = GameFrameCounter.takeFrames();
+            int texture = GameFrameCounter.takeTextureFrames();
+            // Texture updates are a display-rate-limited fallback for paths
+            // bypassing the EGL hooks, not a measurement of submitted frames.
+            int frames = submitted > 0 ? submitted : texture;
+            if (frames > 0) {
+                mLastSubmittedFrameTime = now;
+                if (mPreviousFpsTime != 0 && now > mPreviousFpsTime) {
+                    int fps = (int) Math.round(frames * 1000d / (now - mPreviousFpsTime));
+                    setFpsText(getString(submitted > 0 ? R.string.fps_presented_format : R.string.fps_texture_format, fps));
+                }
+            } else if (mLastSubmittedFrameTime != 0 && now - mLastSubmittedFrameTime > 5000) {
                 setFpsText(getString(R.string.fps_backend_unavailable));
-            } else if (mPreviousFpsTime != 0 && now > mPreviousFpsTime && (frames > 0 || mLastSubmittedFrameTime != 0)) {
-                int fps = (int) Math.round(frames * 1000d / (now - mPreviousFpsTime));
-                setFpsText(getString(R.string.fps_presented_format, fps));
             }
-            if (supported && mLastSubmittedFrameTime == 0) mLastSubmittedFrameTime = now;
+            if (mLastSubmittedFrameTime == 0) mLastSubmittedFrameTime = now;
             mPreviousFpsTime = now;
             mFpsHandler.postDelayed(this, 1000);
         }
@@ -415,6 +420,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     protected void onPause() {
         mFpsHandler.removeCallbacks(mFpsUpdate);
         GameFrameCounter.setEnabled(false);
+        GameFrameCounter.setTextureEnabled(false);
         mPreviousFpsTime = 0;
         ContextExecutor.clearActivity();
         mGyroControl.disable();
@@ -533,6 +539,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         mLastSubmittedFrameTime = 0;
         boolean enabled = LauncherPreferences.DEFAULT_PREF.getBoolean("show_presented_fps", false);
         GameFrameCounter.setEnabled(enabled);
+        GameFrameCounter.setTextureEnabled(enabled);
         mFpsCounter.setVisibility(enabled ? View.VISIBLE : View.GONE);
         if (enabled) {
             mFpsCounter.setText(R.string.fps_waiting);

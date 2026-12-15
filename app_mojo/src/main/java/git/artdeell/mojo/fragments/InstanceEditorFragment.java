@@ -164,7 +164,8 @@ public class InstanceEditorFragment extends Fragment implements CropperUtils.Cro
         mDefaultRuntime.setSelection(jvmIndex);
 
         // Renderer spinner
-        int rendererIndex = mRenderNames.indexOf(instance.getLaunchRenderer());
+        int rendererIndex = instance.renderer == null || instance.renderer.isEmpty()
+                ? -1 : mRenderNames.indexOf(instance.renderer);
         if(rendererIndex == -1) {
             rendererIndex = mDefaultRenderer.getAdapter().getCount() - 1;
         }

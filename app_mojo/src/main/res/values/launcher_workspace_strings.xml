@@ -106,7 +106,8 @@
     <string name="floating_hide_fps">Hide FPS counter</string>
     <string name="fps_presented_format">FPS: %1$d</string>
     <string name="fps_waiting">FPS: —</string>
-    <string name="fps_backend_unavailable">FPS unavailable for this backend</string>
+    <string name="fps_backend_unavailable">FPS unavailable: no frames detected</string>
+    <string name="fps_texture_format">FPS: %1$d (surface)</string>
     <string name="fps_counter_title">Show FPS counter</string>
     <string name="fps_counter_summary">Drag the counter to move it. Counts successful GLFW and SDL EGL frame submissions; Vulkan and other paths may be unavailable.</string>
     <string name="memory_headroom_warning">Available memory: %1$d MB. The selected Java heap is %2$d MB, leaving less than 25%% of currently available memory for Android, native libraries and graphics. Consider lowering it or closing other apps. Continue anyway?</string>

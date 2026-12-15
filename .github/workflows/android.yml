@@ -112,7 +112,28 @@ jobs:
     runs-on: ubuntu-22.04
     permissions:
       contents: write
+    timeout-minutes: 360
     steps:
+      # The old nightly remains available; hold the first 1.0.0 upload until 22:00 NPT.
+      - name: Wait until 10 pm Nepal time
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          title=$(gh release view nightly-orbit --json name --jq .name)
+          if [[ "$title" != "Orbit Launcher 1.0.0 Nightly" ]]; then
+            local_day=$(TZ=Asia/Kathmandu date +%F)
+            release_at=$(date -u -d "$local_day 16:15:00 UTC" +%s)
+            now=$(date -u +%s)
+            if (( now < release_at )); then
+              delay=$((release_at - now))
+              # GitHub-hosted jobs cannot run indefinitely; fail rather than publish early.
+              if (( delay > 20000 )); then echo 'Release time is beyond the job timeout' >&2; exit 1; fi
+              echo "Holding the 1.0.0 nightly until 10:00 pm Nepal time."
+              sleep "$delay"
+            fi
+          fi
       - name: Download full APK
         uses: actions/download-artifact@v4
         with:
@@ -129,14 +150,14 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          cp full/app_mojo-full-debug.apk orbit-nightly-full.apk
-          cp noruntime/app_mojo-noruntime-debug.apk orbit-nightly-noruntime.apk
+          cp full/app_mojo-full-debug.apk Orbit-Launcher-1.0.0-nightly-full.apk
+          cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-1.0.0-nightly-noruntime.apk
           printf 'Test build from commit %s on branch %s.\n\nDebug-signed and not a stable release. Back up your game data before testing. The nightly tag remains at the first build; this commit identifies the APKs.\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" > nightly-notes.txt
           if gh release view nightly-orbit >/dev/null 2>&1; then
             test "$(gh release view nightly-orbit --json isPrerelease --jq .isPrerelease)" = true
-            gh release upload nightly-orbit orbit-nightly-full.apk orbit-nightly-noruntime.apk --clobber
-            gh release edit nightly-orbit --prerelease --title "Orbit Launcher Nightly" --notes-file nightly-notes.txt
+            gh release upload nightly-orbit Orbit-Launcher-1.0.0-nightly-full.apk Orbit-Launcher-1.0.0-nightly-noruntime.apk --clobber
+            gh release edit nightly-orbit --prerelease --title "Orbit Launcher 1.0.0 Nightly" --notes-file nightly-notes.txt
           else
-            gh release create nightly-orbit orbit-nightly-full.apk orbit-nightly-noruntime.apk \
-              --target "$GITHUB_SHA" --prerelease --title "Orbit Launcher Nightly" --notes-file nightly-notes.txt
+            gh release create nightly-orbit Orbit-Launcher-1.0.0-nightly-full.apk Orbit-Launcher-1.0.0-nightly-noruntime.apk \
+              --target "$GITHUB_SHA" --prerelease --title "Orbit Launcher 1.0.0 Nightly" --notes-file nightly-notes.txt
           fi

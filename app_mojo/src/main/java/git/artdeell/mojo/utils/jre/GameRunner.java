@@ -141,8 +141,8 @@ public class GameRunner {
                                                   AppCompatActivity activity,
                                                   int resId) throws InterruptedException, IOException {
         if(support) {
-            instance.renderer = renderer.tag();
-            instance.write();
+            // Compatibility fallback is for this launch only. Do not overwrite the
+            // user's profile renderer, which may later mask a global plugin choice.
             gameRenderer.setCurrentRenderer(renderer);
         }else {
             showDialog(activity, resId);
@@ -217,6 +217,7 @@ public class GameRunner {
             }
         }
 
+        renderer = gameRenderer.getCurrentRenderer();
         boolean isLtw = renderer instanceof GLESRenderSpec.LTWRenderSpec;
 
         if(isLtw && checkRenderDistance(versionInfo, gamedir)) {

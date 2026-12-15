@@ -81,6 +81,24 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
         RendererCache list = RendererCache.getCompatibleRenderers(getContext());
         rendererListPreference.setEntries(list.rendererDisplayNames);
         rendererListPreference.setEntryValues(list.rendererIds.toArray(new String[0]));
+        rendererListPreference.setOnPreferenceChangeListener((preference, value) -> {
+            // A profile-specific selection takes priority at launch. When the user
+            // explicitly selects an external plugin here, apply it to this profile
+            // too so a previously auto-saved LTW override cannot silently win.
+            String id = (String) value;
+            if (id.startsWith(git.artdeell.mojo.game.renderer.plugins.FclRendererPlugin.PREFIX)) {
+                git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+                if (instance != null) {
+                    instance.renderer = id;
+                    try { instance.write(); }
+                    catch (java.io.IOException e) {
+                        git.artdeell.mojo.Tools.showErrorRemote(e);
+                        return false;
+                    }
+                }
+            }
+            return true;
+        });
 
 
         Preference drivers = requirePreference("manageDrivers");
