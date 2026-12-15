@@ -24,6 +24,10 @@ These changes are under development and need testing on Android devices. Downloa
 
 On supported Android file managers, the launcher’s document-provider entry is named **Orbit Launcher**. Existing files stay in their current storage location; Android may still show the application ID in the physical `Android/data` path.
 
+## Stable release
+
+[Orbit Launcher 1.0.0](https://github.com/kushaladhikari982648-lgtm/Orbit-Launcher/releases/tag/orbit-v1.0.0) is published after the scheduled release time. The APKs retain the existing debug signing key and debug application ID for compatibility; they are **not production-signed**. Back up game data before installing, and do not uninstall an existing app to resolve a signing mismatch.
+
 ## Test builds
 
 Download the latest **[nightly test build](https://github.com/kushaladhikari982648-lgtm/Orbit-Launcher/releases/tag/nightly-orbit)**:

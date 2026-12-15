@@ -106,7 +106,7 @@ jobs:
           if-no-files-found: error
 
   publish-nightly:
-    name: Update nightly pre-release
+    name: Publish stable 1.0.0 and update nightly
     needs: build
     if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && startsWith(github.ref, 'refs/heads/')
     runs-on: ubuntu-22.04
@@ -114,15 +114,16 @@ jobs:
       contents: write
     timeout-minutes: 360
     steps:
-      # The old nightly remains available; hold the first 1.0.0 upload until 22:00 NPT.
+      # The existing nightly stays available while the first stable release waits.
       - name: Wait until 10 pm Nepal time
+        if: github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          title=$(gh release view nightly-orbit --json name --jq .name)
-          if [[ "$title" != "Orbit Launcher 1.0.0 Nightly" ]]; then
+          exists=$(gh release list --limit 100 --json tagName --jq '[.[] | select(.tagName == "orbit-v1.0.0")] | length')
+          if [[ "$exists" == "0" ]]; then
             local_day=$(TZ=Asia/Kathmandu date +%F)
             release_at=$(date -u -d "$local_day 16:15:00 UTC" +%s)
             now=$(date -u +%s)
@@ -130,7 +131,7 @@ jobs:
               delay=$((release_at - now))
               # GitHub-hosted jobs cannot run indefinitely; fail rather than publish early.
               if (( delay > 20000 )); then echo 'Release time is beyond the job timeout' >&2; exit 1; fi
-              echo "Holding the 1.0.0 nightly until 10:00 pm Nepal time."
+              echo "Holding the stable 1.0.0 release until 10:00 pm Nepal time."
               sleep "$delay"
             fi
           fi
@@ -144,6 +145,23 @@ jobs:
         with:
           name: app-debug-noruntime
           path: noruntime
+      - name: Publish Orbit Launcher 1.0.0 stable
+        if: github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          exists=$(gh release list --limit 100 --json tagName --jq '[.[] | select(.tagName == "orbit-v1.0.0")] | length')
+          if [[ "$exists" == "0" ]]; then
+            cp full/app_mojo-full-debug.apk Orbit-Launcher-1.0.0-full.apk
+            cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-1.0.0-noruntime.apk
+            printf 'Orbit Launcher 1.0.0 from commit %s.\n\nThese APKs use the existing debug signing key and debug application ID to preserve compatibility with earlier Orbit test builds. They are not production-signed. Back up your game data before installing; do not uninstall the existing app. Installation over an app with a different signing key may be blocked.\n\nFPS coverage and external renderer plugin compatibility vary by device and have not been verified across all Minecraft versions or physical devices.\n' "$GITHUB_SHA" > stable-notes.txt
+            gh release create orbit-v1.0.0 Orbit-Launcher-1.0.0-full.apk Orbit-Launcher-1.0.0-noruntime.apk \
+              --target "$GITHUB_SHA" --title "Orbit Launcher 1.0.0" --notes-file stable-notes.txt
+          else
+            echo "Stable 1.0.0 already exists; leaving it unchanged."
+          fi
       - name: Publish nightly pre-release
         env:
           GH_TOKEN: ${{ github.token }}
