@@ -160,6 +160,14 @@ public class JREUtils {
                 else Log.w("JAVA ARGS PARSER", "Removed improper arguments: " + parsedSubString);
             }
         }
+		        parsedArguments.removeIf(arg -> {
+            if (!arg.startsWith("-javaagent:")) return false;
+            String agentSpec = arg.substring("-javaagent:".length());
+            int eqIdx = agentSpec.indexOf('=');
+            String jarPath = eqIdx >= 0 ? agentSpec.substring(0, eqIdx) : agentSpec;
+            return !new File(jarPath).isFile();
+        });
+		
         return parsedArguments;
     }
 
