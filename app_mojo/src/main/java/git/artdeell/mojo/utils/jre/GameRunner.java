@@ -470,7 +470,7 @@ public class GameRunner {
         varArgMap.put("version_name", versionName);
         varArgMap.put("version_type", versionInfo.type);
 
-        List<String> clientArgs = new ArrayList<>();
+                List<String> clientArgs = new ArrayList<>();
         if (versionInfo.arguments != null && versionInfo.arguments.game != null) {
             // Support Minecraft 1.13+
             for (Object arg : versionInfo.arguments.game) {
@@ -479,17 +479,13 @@ public class GameRunner {
                 } //TODO: implement else clause
             }
         }
-                     if (versionInfo.minecraftArguments != null) {
-         clientArgs.addAll(splitAndFilterEmpty(versionInfo.minecraftArguments));
-     }
-     if (!clientArgs.contains("--quickPlaySingleplayer")) {
-         clientArgs.add("--quickPlaySingleplayer");
-         clientArgs.add("Yeni Dünya");
-     }
-     return JSONUtils.insertJSONValueList(clientArgs, varArgMap);
- }
-
-
+        if (versionInfo.minecraftArguments != null) {
+            clientArgs.addAll(splitAndFilterEmpty(versionInfo.minecraftArguments));
+        }
+        if (!clientArgs.contains("--quickPlaySingleplayer")) {
+            clientArgs.add("--quickPlaySingleplayer");
+            clientArgs.add("Yeni Dünya");
+        }
         return JSONUtils.insertJSONValueList(clientArgs, varArgMap);
     }
 
