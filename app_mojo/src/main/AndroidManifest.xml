@@ -49,17 +49,17 @@
             android:name="android.max_aspect"
             android:value="ratio_float" />
 
-        <activity
-            android:name=".TestStorageActivity"
-            android:exported="true"
-            android:label="@string/app_short_name"
-            android:launchMode="singleTop">
+        
+                        <activity
+            android:name=".tekdunya.TekDunyaActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+
         <activity
             android:name=".LauncherActivity"
             android:label="@string/app_short_name"
