@@ -71,7 +71,8 @@ public class TekDunyaActivity extends Activity {
 
             new Thread(() -> {
                 try {
-                    File gameDir = new File(getExternalFilesDir(null), ".minecraft");
+                    File gameDir = new File(getExternalFilesDir(null), "shared_dir");
+
                     GamePackInstaller.ensureInstalled(
                             PACK_URL,
                             PACK_SHA256,
