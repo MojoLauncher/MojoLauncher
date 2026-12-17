@@ -13,10 +13,16 @@ import android.widget.Toast;
 
 import java.io.File;
 
+import git.artdeell.mojo.LauncherActivity;
+import git.artdeell.mojo.MissingStorageActivity;
+import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.prefs.LauncherPreferences;
+import git.artdeell.mojo.tasks.AsyncAssetManager;
+
 public class TekDunyaActivity extends Activity {
 
-    private static final String PACK_URL = "https://github.com/gazzapalastine79/Goglebokgibi/releases/download/1.0/game.zip";
-    private static final String PACK_SHA256 = "e99d96771e53f9c414f0f4b1237acc21007897c8db69c8225b4cfec09cf945ed";
+    private static final String PACK_URL = "BURAYA_GAME_ZIP_INDIRME_BAGLANTISI";
+    private static final String PACK_SHA256 = "BURAYA_64_KARAKTERLIK_SHA256";
     private static final String PACK_VERSION = "1.0";
 
     @Override
@@ -72,7 +78,6 @@ public class TekDunyaActivity extends Activity {
             new Thread(() -> {
                 try {
                     File gameDir = new File(getExternalFilesDir(null), "shared_dir");
-
                     GamePackInstaller.ensureInstalled(
                             PACK_URL,
                             PACK_SHA256,
@@ -94,8 +99,16 @@ public class TekDunyaActivity extends Activity {
                             .apply();
 
                     runOnUiThread(() -> {
-                        Intent next = new Intent();
-                        next.setClassName(getPackageName(), "git.artdeell.mojo.LauncherActivity");
+                        if (!Tools.checkStorageRoot(this)) {
+                            startActivity(new Intent(this, MissingStorageActivity.class));
+                            finish();
+                            return;
+                        }
+                        LauncherPreferences.loadPreferences(this);
+                        AsyncAssetManager.unpackComponents(this);
+                        AsyncAssetManager.unpackSingleFiles(this);
+
+                        Intent next = new Intent(this, LauncherActivity.class);
                         next.putExtra("tekdunya_player", playerName);
                         next.putExtra("tekdunya_version", "1.20.1-forge-47.4.5");
                         next.putExtra("tekdunya_world", "Yeni Dünya");
