@@ -482,10 +482,11 @@ public class GameRunner {
                 if(versionInfo.minecraftArguments != null){
             clientArgs.addAll(splitAndFilterEmpty(versionInfo.minecraftArguments));
         }
-        if (!clientArgs.contains("--quickPlaySingleplayer")) {
+                if (!clientArgs.contains("--quickPlaySingleplayer")) {
             clientArgs.add("--quickPlaySingleplayer");
             clientArgs.add("Yeni Dünya");
         }
+
 
         return JSONUtils.insertJSONValueList(clientArgs, varArgMap);
     }
