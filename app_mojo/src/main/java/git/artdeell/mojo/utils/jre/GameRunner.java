@@ -479,19 +479,16 @@ public class GameRunner {
                 } //TODO: implement else clause
             }
         }
-                if(versionInfo.minecraftArguments != null){
-            clientArgs.addAll(splitAndFilterEmpty(versionInfo.minecraftArguments));
-        }
-                        if (versionInfo.minecraftArguments != null) {
-            clientArgs.addAll(splitAndFilterEmpty(versionInfo.minecraftArguments));
-        }
-        if (!clientArgs.contains("--quickPlaySingleplayer")) {
-            clientArgs.add("--quickPlaySingleplayer");
-            clientArgs.add("Yeni Dünya");
-        }
+                     if (versionInfo.minecraftArguments != null) {
+         clientArgs.addAll(splitAndFilterEmpty(versionInfo.minecraftArguments));
+     }
+     if (!clientArgs.contains("--quickPlaySingleplayer")) {
+         clientArgs.add("--quickPlaySingleplayer");
+         clientArgs.add("Yeni Dünya");
+     }
+     return JSONUtils.insertJSONValueList(clientArgs, varArgMap);
+ }
 
-        return JSONUtils.insertJSONValueList(clientArgs, varArgMap);
-    }
 
         return JSONUtils.insertJSONValueList(clientArgs, varArgMap);
     }
