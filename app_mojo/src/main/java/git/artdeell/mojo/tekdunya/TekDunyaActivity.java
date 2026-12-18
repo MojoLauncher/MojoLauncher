@@ -21,7 +21,7 @@ import git.artdeell.mojo.tasks.AsyncAssetManager;
 
 public class TekDunyaActivity extends Activity {
 
-    private static final String PACK_URL = "https://github.com";
+    private static final String PACK_URL = "https://github/gazzapalastine79/Goglebokgibi/releases/download/1.0/game.zip";
     private static final String PACK_SHA256 = "e99d96771e53f9c414f0f4b1237acc21007897c8db69c8225b4cfec09cf945ed";
     private static final String PACK_VERSION = "1.0";
 
