@@ -21,7 +21,7 @@ import git.artdeell.mojo.tasks.AsyncAssetManager;
 
 public class TekDunyaActivity extends Activity {
 
-    private static final String PACK_URL = "https://github.com/gazzapalastine79/Goglebokgibi/releases/download/1.0/game.zip";
+    private static final String PACK_URL = "https://github.com";
     private static final String PACK_SHA256 = "e99d96771e53f9c414f0f4b1237acc21007897c8db69c8225b4cfec09cf945ed";
     private static final String PACK_VERSION = "1.0";
 
@@ -42,6 +42,16 @@ public class TekDunyaActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
         ));
+
+        EditText codeInput = new EditText(this);
+        codeInput.setHint("Paylaşım kodu");
+        codeInput.setSingleLine(true);
+        LinearLayout.LayoutParams codeParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        codeParams.topMargin = pad / 2;
+        root.addView(codeInput, codeParams);
 
         ProgressBar progressBar = new ProgressBar(
                 this, null, android.R.attr.progressBarStyleHorizontal
@@ -67,8 +77,14 @@ public class TekDunyaActivity extends Activity {
 
         playButton.setOnClickListener(v -> {
             String playerName = nameInput.getText().toString().trim();
+            String shareCode = codeInput.getText().toString().trim();
+
             if (!playerName.matches("[A-Za-z0-9_]{3,16}")) {
                 Toast.makeText(this, "3-16 karakter arası geçerli bir ad gir", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (shareCode.isEmpty()) {
+                Toast.makeText(this, "Paylaşım kodunu gir", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -77,6 +93,16 @@ public class TekDunyaActivity extends Activity {
 
             new Thread(() -> {
                 try {
+                    if (!AccessGate.isCodeAllowed(shareCode)) {
+                        runOnUiThread(() -> {
+                            progressBar.setVisibility(View.GONE);
+                            playButton.setEnabled(true);
+                            playButton.setText("OYNA");
+                            Toast.makeText(this, "Geçersiz veya kapalı paylaşım kodu", Toast.LENGTH_LONG).show();
+                        });
+                        return;
+                    }
+
                     File gameDir = new File(getExternalFilesDir(null), "shared_dir");
                     GamePackInstaller.ensureInstalled(
                             PACK_URL,
