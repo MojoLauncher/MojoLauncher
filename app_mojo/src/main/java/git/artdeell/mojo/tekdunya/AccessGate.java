@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 
 public final class AccessGate {
     private static final String ACCESS_URL =
-        "https://githubusercontent.com";
+        "https://raw.githubusercontent.com/gazzapalastine79/tekdunya/v3_openjdk/erisim.json";
 
 
     public static boolean isCodeAllowed(String inputCode) throws Exception {
