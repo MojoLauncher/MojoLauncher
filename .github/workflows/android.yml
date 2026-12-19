@@ -145,7 +145,7 @@ jobs:
           set -euo pipefail
           cp full/app_mojo-full-debug.apk Orbit-Launcher-1.0.0-nightly-full.apk
           cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-1.0.0-nightly-noruntime.apk
-          printf 'Test build from commit %s on branch %s.\n\nDebug-signed and not a stable release. Proton is unavailable: the latest upstream is a non-Minecraft prototype and the previous release was withdrawn. Select another renderer. Back up your game data before testing. The nightly tag remains at the first build; this commit identifies the APKs.\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" > nightly-notes.txt
+          printf 'Test build from commit %s on branch %s.\n\nDebug-signed and not a stable release. Proton has been removed; select another renderer if your profile still uses it. Back up your game data before testing. The nightly tag remains at the first build; this commit identifies the APKs.\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" > nightly-notes.txt
           if gh release view nightly-orbit >/dev/null 2>&1; then
             test "$(gh release view nightly-orbit --json isPrerelease --jq .isPrerelease)" = true
             gh release upload nightly-orbit Orbit-Launcher-1.0.0-nightly-full.apk Orbit-Launcher-1.0.0-nightly-noruntime.apk --clobber

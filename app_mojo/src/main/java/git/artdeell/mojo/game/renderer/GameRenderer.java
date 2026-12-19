@@ -53,7 +53,7 @@ public class GameRenderer {
 
     public GameRenderer(Context context, String currentRenderer) {
         if ("orbit_proton".equals(currentRenderer))
-            throw new IllegalStateException("Proton prototype cannot run Minecraft; select another renderer.");
+            throw new IllegalStateException("Proton was removed; select another renderer.");
         if (currentRenderer != null && (currentRenderer.equals(MESA_RENDERER_EXT)
                 || currentRenderer.equals(LEGACYZINK_RENDERER) || currentRenderer.equals("freedreno_external")))
             throw new IllegalStateException("Legacy Mesa plugin selection is unavailable; choose a renderer.");

@@ -158,7 +158,6 @@
     <string name="skin_no_profile">Select a game profile before saving a local skin.</string>
     <string name="skin_profile_changed">The selected profile changed. Please choose the skin again.</string>
     <string name="skin_account_changed">The selected account changed. Please start again.</string>
-    <string name="renderer_proton_unavailable">Proton is unavailable: its latest version cannot run Minecraft yet. Select another renderer in this profile.</string>
-    <string name="renderer_proton">Proton / PowerVR (experimental)</string>
+    <string name="renderer_proton_unavailable">Proton was removed. Select another renderer in this profile.</string>
     <string name="renderer_mobileglues">MobileGlues (experimental)</string>
 </resources>

@@ -8,7 +8,3 @@ Plugin source: https://github.com/MobileGL-Dev/MobileGlues-plugin/tree/60bf5134c
 Core submodule: https://github.com/MobileGL-Dev/MobileGlues/tree/99c5dbf69077621124bcd8ba97204aa295f7c955
 Third-party license notices and source: https://github.com/MobileGL-Dev/MobileGlues/blob/99c5dbf69077621124bcd8ba97204aa295f7c955/README.md
 See MobileGlues-LGPL-2.1.txt. The library is unmodified and dynamically loaded.
-
-Proton is not included in current builds. Upstream's latest prototype is not a
-Minecraft renderer: https://github.com/kushaladhikari982648-lgtm/proton-renderer/tree/a1e1ba397d612ac82702864fcdb32ba99445326b
-The earlier v1.0 artifact and corresponding upstream archives are no longer available.
