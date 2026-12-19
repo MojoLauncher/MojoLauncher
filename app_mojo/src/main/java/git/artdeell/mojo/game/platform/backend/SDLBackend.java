@@ -1,7 +1,6 @@
 package git.artdeell.mojo.game.platform.backend;
 
 import android.app.Activity;
-import android.util.Log;
 import android.view.MotionEvent;
 import android.view.Surface;
 
@@ -9,9 +8,9 @@ import git.artdeell.mojo.game.GameView;
 import git.artdeell.mojo.game.platform.Platform;
 
 import git.mojo.sdl.SDL;
-import git.mojo.sdl.SDLActivity;
-import git.mojo.sdl.SDLControllerManager;
-import git.mojo.sdl.SDLInputConnection;
+import git.mojo.sdl.SDLSubsystem;
+import git.mojo.sdl.input.SDLControllerManager;
+import git.mojo.sdl.input.SDLInputConnection;
 
 /**
  * SDL3 Platform implementation
@@ -19,13 +18,13 @@ import git.mojo.sdl.SDLInputConnection;
 public class SDLBackend implements PlatformBackend {
 
     public SDLBackend() {
-        SDLActivity.setGrabListener(SDLBackend::handleGrabStateChange);
-        SDLActivity.setCursorCallback(cursor -> {
+        SDL.setGrabListener(SDLBackend::handleGrabStateChange);
+        SDL.setCursorChangeCallback(cursor -> {
             if (cursor != null)
                 Platform.setCursor(cursor.getBitmap(), cursor.getXhot(), cursor.getYhot());
             else Platform.setCursor(null, 0, 0);
         });
-        SDLActivity.setCursorWarpCallback((x, y) ->{
+        SDL.setCursorWarpCallback((x, y) ->{
             Platform.setCursorPosition(x, y);
             // Avoid sending a huge delta after the cursor warps
             prevX = Platform.cursorX;
@@ -38,21 +37,17 @@ public class SDLBackend implements PlatformBackend {
     }
 
     public static void initialize(Activity activity) {
-        // TODO: check what can be moved to the initialize point
-        // we need to setup enough SDL for the game to not crash to initialize it later
-        SDL.initialize();
-        SDL.setContext(activity);
-        SDL.setupJNI();
+        SDLSubsystem.setupAllSubsystems(activity);
         SDLControllerManager.initializeDeviceListener();
     }
 
     @Override
     public void surfaceCreated(Surface surface) {
-        if (SDLActivity.getNativeSurface() != null) SDLActivity.onNativeSurfaceDestroyed();
-        SDLActivity.setNativeSurface(surface);
-        SDLActivity.onNativeSurfaceCreated();
+        if (SDL.getNativeSurface() != null) SDL.onNativeSurfaceDestroyed();
+        SDL.setNativeSurface(surface);
+        SDL.onNativeSurfaceCreated();
         this.surfaceUpdated(); // Update initial size
-        SDLActivity.onNativeSurfaceChanged();
+        SDL.onNativeSurfaceChanged();
     }
 
     @Override
@@ -60,13 +55,13 @@ public class SDLBackend implements PlatformBackend {
         int w = GameView.getWindowWidth();
         int h = GameView.getWindowHeight();
         float r = GameView.getWindowRate();
-        SDLActivity.nativeSetScreenResolution(w, h, w, h, 1.0f, r);
-        SDLActivity.onNativeResize();
+        SDL.nativeSetScreenResolution(w, h, w, h, 1.0f, r);
+        SDL.onNativeResize();
     }
 
     @Override
     public void surfaceDestroyed() {
-        SDLActivity.onNativeSurfaceDestroyed();
+        SDL.onNativeSurfaceDestroyed();
     }
 
     private double prevX;
@@ -84,7 +79,7 @@ public class SDLBackend implements PlatformBackend {
             deltaX = x;
             deltaY = y;
         }
-        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, (float) deltaX, (float) deltaY, relative);
+        SDL.onNativeMouse(0, MotionEvent.ACTION_MOVE, (float) deltaX, (float) deltaY, relative);
         prevX = x;
         prevY = y;
     }
@@ -92,32 +87,32 @@ public class SDLBackend implements PlatformBackend {
 
     @Override
     public void sendMouseButtonEvent(int button, int state, int mods) {
-        SDLActivity.onNativeMouseButton(button, state);
+        SDL.onNativeMouseButton(button, state);
     }
 
     @Override
     public boolean sendKeyEvent(int key, int state, int mods, char codepoint) {
         if (state == 1) {
             if (codepoint != 0) SDLInputConnection.nativeCommitText(String.valueOf(codepoint), 0);
-            return SDLActivity.onNativeKeyDown(key);
-        } else return SDLActivity.onNativeKeyUp(key);
+            return SDL.onNativeKeyDown(key);
+        } else return SDL.onNativeKeyUp(key);
     }
 
     @Override
     public boolean sendKeyEvent(int key, int state, int mods) {
-        if (state == 1) return SDLActivity.onNativeKeyDown(key);
-        else return SDLActivity.onNativeKeyUp(key);
+        if (state == 1) return SDL.onNativeKeyDown(key);
+        else return SDL.onNativeKeyUp(key);
     }
 
     @Override
     public boolean sendKeyEvent(int key, boolean state, int mods) {
-        if (state) return SDLActivity.onNativeKeyDown(key);
-        else return SDLActivity.onNativeKeyUp(key);
+        if (state) return SDL.onNativeKeyDown(key);
+        else return SDL.onNativeKeyUp(key);
     }
 
     @Override
     public void sendScrollEvent(double x, double y) {
-        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_SCROLL, (float) x, (float) y, false);
+        SDL.onNativeMouse(0, MotionEvent.ACTION_SCROLL, (float) x, (float) y, false);
     }
 
     @Override
@@ -132,11 +127,11 @@ public class SDLBackend implements PlatformBackend {
 
     @Override
     public void setHovered(boolean hovered) {
-        SDLActivity.nativeFocusChanged(hovered);
+        SDL.nativeFocusChanged(hovered);
     }
 
     @Override
     public void setVisible(boolean visible) {
-        SDLActivity.nativeVisibilityChanged(visible);
+        SDL.nativeVisibilityChanged(visible);
     }
 }

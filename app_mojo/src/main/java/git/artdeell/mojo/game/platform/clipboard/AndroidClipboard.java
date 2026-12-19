@@ -5,7 +5,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 
 import git.artdeell.dnbootstrap.glfw.GLFWClipboard;
-import git.mojo.sdl.SDLClipboard;
+import git.mojo.sdl.input.SDLClipboard;
 
 /**
  * Android clipboard implementation for GLFW/SDL

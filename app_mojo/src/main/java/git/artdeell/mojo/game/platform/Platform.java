@@ -35,8 +35,8 @@ import java.util.List;
 import fr.spse.gamepad_remapper.RemapperManager;
 import fr.spse.gamepad_remapper.RemapperView;
 import git.artdeell.dnbootstrap.glfw.GLFW;
-import git.mojo.sdl.SDLActivity;
-import git.mojo.sdl.SDLControllerManager;
+import git.mojo.sdl.SDL;
+import git.mojo.sdl.input.SDLControllerManager;
 
 /**
  * Launcher Platform frontend used to manage different window system & input implementations. Currently supports SDL&GLFW
@@ -66,12 +66,12 @@ public class Platform {
         Platform.mInputManager = createRemapperManager(view);
         mClipboard = new AndroidClipboard(activity.getApplicationContext());
         GLFW.setInitCallback(() -> onInit(new GLFWBackend()));
-        SDLActivity.setInitCallback(() -> onInit(new SDLBackend()));
+        SDL.setInitCallback(() -> onInit(new SDLBackend()));
         AWTBridge.setEnableCallback(() -> onInit(new AWTBackend()));
-        SDLActivity.setClipboard(mClipboard);
+        SDL.setClipboardHandler(mClipboard);
         GLFW.setClipboardImpl(mClipboard);
-        // SDL can handle gamepads on its own, so route all events through it
-        // if SDL was detected of course (the check is based on detectDevices)
+        // SDL can handle gamepads on its own (Claudish!!), so route all events through it
+        // if SDL was detected of course (the check happens as soon as gamepad is used)
         // Vanilla SDL client shouldn't touch input system and thus cause emulated input to break
         SDLControllerManager.setEnabledCallback(() -> setPlatformGamepad(new SDLGamepad()));
         // GLFW also has equivalent "onDirectGamepadEnable". Hook it up
