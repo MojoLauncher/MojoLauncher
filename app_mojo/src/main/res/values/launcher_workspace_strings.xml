@@ -93,9 +93,9 @@
     <string name="launcher_video_choose">Choose video or image</string>
     <string name="launcher_video_remove">Remove wallpaper</string>
     <string name="launcher_video_error">Unable to load this wallpaper. Check file access and try a format supported by your device.</string>
-    <string name="fcl_plugin_missing">External renderer plugins are no longer supported. Choose a built-in renderer in the profile settings.</string>
+    <string name="fcl_plugin_missing">Selected renderer plugin could not be found or its native libraries are unavailable. Install a compatible plugin or choose another renderer in the profile settings.</string>
     <string name="fcl_plugin_renderer">Experimental renderer plugin</string>
-    <string name="fcl_plugin_notice">Installed FCL and Zalith renderer APKs with supported legacy or V2 metadata appear in the renderer list. V2 uses plugin defaults. Native code runs with launcher permissions; install only plugins you trust. GPU and renderer compatibility is not guaranteed.</string>
+    <string name="fcl_plugin_notice">Installed Zalith/FCL renderer APKs with supported legacy or V2 metadata appear in this list. V2 uses default settings; not all plugin options are configurable. Install only trusted APKs: native plugin code runs with launcher permissions. Device, ABI and game compatibility are not guaranteed.</string>
     <string name="force_vsync_unavailable">Not applied by the current renderer backend. Use the game’s VSync and frame limit settings instead.</string>
     <string name="performance_help_title">Performance tips</string>
     <string name="performance_help_summary">For a repeatable test, use the same world and settings. Try a lower resolution scale, reduce render and simulation distances, and test with and without VSync. Sustained performance may help consistency on supported devices but can reduce peak speed. Avoid overheating and excessive RAM allocation.</string>

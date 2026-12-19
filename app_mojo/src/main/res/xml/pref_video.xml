@@ -18,6 +18,8 @@
         <SwitchPreferenceCompat android:key="show_presented_fps" android:defaultValue="false" android:title="@string/fps_counter_title" android:summary="@string/fps_counter_summary" />
 
 
+        <Preference android:title="@string/fcl_plugin_renderer" android:summary="@string/fcl_plugin_notice" android:selectable="false" />
+
         <androidx.preference.SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="ignoreNotch"

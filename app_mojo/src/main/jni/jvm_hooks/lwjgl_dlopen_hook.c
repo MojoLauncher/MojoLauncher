@@ -45,6 +45,25 @@ static void* open_plugin_library(JNIEnv *env, jstring path) {
     return handle;
 }
 
+// External APK libraries and their dependencies must share the renderer EGL namespace.
+static void* open_renderer_namespace(JNIEnv* env, jstring path) {
+    if (!path) return NULL;
+    const char* name = (*env)->GetStringUTFChars(env, path, NULL);
+    if (!name) return NULL;
+    void* result = mojoexec_load_renderer_dependency(name);
+    (*env)->ReleaseStringUTFChars(env, path, name);
+    return result;
+}
+JNIEXPORT jboolean JNICALL Java_git_artdeell_mojo_game_renderer_RendererNative_loadDependencyInNamespace(JNIEnv* env, jclass cls, jstring path) {
+    (void)cls;
+    return open_renderer_namespace(env, path) != NULL;
+}
+JNIEXPORT jboolean JNICALL Java_git_artdeell_mojo_game_renderer_RendererNative_setGlLibraryInNamespace(JNIEnv* env, jclass cls, jstring path) {
+    (void)cls;
+    plugin_gl_handle = open_renderer_namespace(env, path);
+    mojoexec_set_renderer_gl(plugin_gl_handle);
+    return plugin_gl_handle != NULL;
+}
 JNIEXPORT jboolean JNICALL Java_git_artdeell_mojo_game_renderer_RendererNative_setGlLibrary(JNIEnv* env, jclass cls, jstring path) {
     (void)cls;
     plugin_gl_handle = open_plugin_library(env, path);

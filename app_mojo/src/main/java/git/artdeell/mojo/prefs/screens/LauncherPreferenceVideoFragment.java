@@ -79,10 +79,10 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
         rendererListPreference.setEntryValues(list.rendererIds.toArray(new String[0]));
         rendererListPreference.setOnPreferenceChangeListener((preference, value) -> {
             // A profile-specific selection takes priority at launch. When the user
-            // explicitly selects a bundled renderer here, apply it to this profile
+            // explicitly selects a bundled renderer or renderer plugin here, apply it to this profile
             // too so a previously auto-saved LTW override cannot silently win.
             String id = (String) value;
-            if (id.equals("orbit_proton") || id.equals("orbit_mobileglues")) {
+            if (id.equals("orbit_proton") || id.equals("orbit_mobileglues") || id.startsWith(git.artdeell.mojo.game.renderer.plugins.FclRendererPlugin.PREFIX)) {
                 git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
                 if (instance != null) {
                     instance.renderer = id;
