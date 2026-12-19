@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name='MojoLauncher'
+rootProject.name='TachibanaTaiyo'
 include ':app_mojo'
 
 include ':forge_installer'
