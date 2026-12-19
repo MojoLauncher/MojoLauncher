@@ -5,6 +5,7 @@ import android.util.Log;
 import java.io.File;
 import java.util.Map;
 import git.artdeell.mojo.R;
+import git.artdeell.mojo.Logger;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.game.renderer.RenderSpec;
 import git.artdeell.mojo.game.renderer.RendererNative;
@@ -23,13 +24,32 @@ public abstract class BundledRenderSpec implements RenderSpec {
         env.put("LIBGL_ES", "3");
     }
     @Override public boolean setupRenderer() {
+        String path = library();
+        Logger.appendToLog("Renderer: " + name() + "; library=" + path + "; exists=" + new File(path).isFile());
         try {
             RendererNative.clearGlLibrary();
-            if (hasOwnEgl()) return MojoExec.prepareEgl(library(), true, true, 3);
-            if (!MojoExec.prepareEgl("libEGL.so", false, true, 3)) return false;
-            return RendererNative.setGlLibrary(library());
+            if (!new File(path).isFile()) {
+                Log.e("BundledRenderer", "Missing renderer file " + path);
+                return false;
+            }
+            if (hasOwnEgl()) {
+                // These libraries ship inside our APK; no external APK namespace is needed.
+                if (MojoExec.prepareEgl(path, false, true, 3)) return true;
+                Logger.appendToLog("Renderer: normal EGL load failed; trying compatibility namespace.");
+                return MojoExec.prepareEgl(path, true, true, 3);
+            }
+            if (!MojoExec.prepareEgl("libEGL.so", false, true, 3)) {
+                Logger.appendToLog("Renderer: could not load system EGL for " + name());
+                return false;
+            }
+            if (!RendererNative.setGlLibrary(path)) {
+                Logger.appendToLog("Renderer: failed to load GL library " + path + "; linker error: " + RendererNative.lastLoadError());
+                return false;
+            }
+            return true;
         } catch (RuntimeException | LinkageError e) {
             Log.e("BundledRenderer", "Could not load " + name(), e);
+            Logger.appendToLog("Renderer: " + name() + " failed: " + e);
             return false;
         }
     }

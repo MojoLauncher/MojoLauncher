@@ -9,6 +9,7 @@
 #include <dlfcn.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 #define TAG __FILE_NAME__
 #include <log.h>
@@ -21,13 +22,25 @@ extern void mojoexec_set_renderer_gl(void *handle);
 
 // Plugin GL may be separate from EGL. Keep handles loaded for the life of the game process.
 static void* plugin_gl_handle = NULL;
+static _Thread_local char renderer_load_error[1024];
 
 static void* open_plugin_library(JNIEnv *env, jstring path) {
     if (!path) return NULL;
     const char* name = (*env)->GetStringUTFChars(env, path, NULL);
     if (!name) return NULL;
-    void* handle = mojoexec_load_renderer_dependency(name);
-    if (!handle) LOGE("Plugin dlopen failed: %s", dlerror());
+    // Bundled libraries are in the app's own native directory, so first load
+    // them in the Android app namespace (same namespace as the system EGL).
+    // Creating the optional bypass namespace fails on some phones/Android versions.
+    renderer_load_error[0] = '\0';
+    dlerror();
+    void* handle = dlopen(name, RTLD_NOW | RTLD_LOCAL);
+    if (!handle) {
+        const char* reason = dlerror();
+        snprintf(renderer_load_error, sizeof(renderer_load_error), "%s", reason ? reason : "unknown error");
+        LOGE("Bundled renderer app-namespace dlopen failed: %s", renderer_load_error);
+        handle = mojoexec_load_renderer_dependency(name);
+        if (!handle) LOGE("Bundled renderer bypass-namespace dlopen failed: %s", dlerror());
+    }
     (*env)->ReleaseStringUTFChars(env, path, name);
     return handle;
 }
@@ -37,6 +50,10 @@ JNIEXPORT jboolean JNICALL Java_git_artdeell_mojo_game_renderer_RendererNative_s
     plugin_gl_handle = open_plugin_library(env, path);
     mojoexec_set_renderer_gl(plugin_gl_handle);
     return plugin_gl_handle != NULL;
+}
+JNIEXPORT jstring JNICALL Java_git_artdeell_mojo_game_renderer_RendererNative_lastLoadError(JNIEnv* env, jclass cls) {
+    (void)cls;
+    return (*env)->NewStringUTF(env, renderer_load_error);
 }
 JNIEXPORT void JNICALL Java_git_artdeell_mojo_game_renderer_RendererNative_clearGlLibrary(JNIEnv* env, jclass cls) {
     (void)env; (void)cls;

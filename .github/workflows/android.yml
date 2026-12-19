@@ -49,6 +49,16 @@ jobs:
           java-version: '17'
       - name: Fetch pinned built-in renderer libraries
         run: python3 scripts/fetch-builtin-renderers.py
+      - name: Inspect bundled renderer dependencies
+        run: |
+          set -euo pipefail
+          for lib in app_mojo/build/orbit-renderers/jniLibs/arm64-v8a/lib{mobileglues,powervr}.so; do
+            dependencies=$(readelf -d "$lib" | grep NEEDED | tr '\n' ' ' || true)
+            echo "::notice title=Native renderer dependencies::$(basename "$lib"): $dependencies"
+            if readelf -d "$lib" | grep -q 'libc++_shared.so'; then
+              test -f app_mojo/build/orbit-renderers/jniLibs/arm64-v8a/libc++_shared.so || { echo 'Missing bundled C++ runtime' >&2; exit 1; }
+            fi
+          done
       - name: Run workspace and refresh policy tests
         run: python3 -m unittest discover -s tests -v
       - uses: gradle/actions/setup-gradle@v4
