@@ -37,6 +37,7 @@ public class SDLBackend implements PlatformBackend {
     }
 
     public static void initialize(Activity activity) {
+        SDLSubsystem.initialize();
         SDLSubsystem.setupAllSubsystems(activity);
         SDLControllerManager.initializeDeviceListener();
     }
