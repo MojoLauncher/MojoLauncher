@@ -61,4 +61,3 @@ if __name__ == '__main__':
         # Surface the precise failure in GitHub checks even when raw logs are inaccessible.
         print('::error::' + str(exc).replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D'))
         raise
-
