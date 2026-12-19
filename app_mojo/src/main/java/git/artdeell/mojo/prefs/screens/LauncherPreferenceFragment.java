@@ -101,14 +101,22 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
 
     private void showSkinChoices() {
         git.artdeell.mojo.authenticator.accounts.Account account = git.artdeell.mojo.authenticator.accounts.Accounts.getCurrent();
-        if (account == null || account.authType != git.artdeell.mojo.authenticator.AuthType.MICROSOFT || account.isLocal()) {
+        if (account == null) {
             new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setMessage(R.string.skin_signin_required)
                     .setPositiveButton(android.R.string.ok, null).show();
             return;
         }
+        String[] options = account.authType == git.artdeell.mojo.authenticator.AuthType.ELY_BY
+                ? new String[]{getString(R.string.skin_search), getString(R.string.skin_file), getString(R.string.skin_ely_site)}
+                : new String[]{getString(R.string.skin_search), getString(R.string.skin_file)};
         new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setTitle(R.string.skin_choices)
-                .setItems(new String[]{getString(R.string.skin_search), getString(R.string.skin_file)}, (dialog, item) -> {
-                    if (item == 0) {
+                .setItems(options, (dialog, item) -> {
+                    if (item == 2) {
+                        new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setMessage(R.string.skin_ely_info)
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .setPositiveButton(android.R.string.ok, (d, w) -> git.artdeell.mojo.Tools.openURL(requireActivity(), "https://ely.by/skins/add"))
+                                .show();
+                    } else if (item == 0) {
                         android.widget.EditText input = new android.widget.EditText(requireContext());
                         input.setSingleLine(true);
                         input.setHint(R.string.skin_player_name);
@@ -130,7 +138,7 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
 
     private void loadSkin(SkinLoader loader) {
         git.artdeell.mojo.authenticator.accounts.Account account = git.artdeell.mojo.authenticator.accounts.Accounts.getCurrent();
-        if (account == null || account.authType != git.artdeell.mojo.authenticator.AuthType.MICROSOFT || account.isLocal()) {
+        if (account == null) {
             if (isAdded()) android.widget.Toast.makeText(requireContext(), R.string.skin_signin_required, android.widget.Toast.LENGTH_LONG).show();
             return;
         }
@@ -149,21 +157,39 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
         image.setImageBitmap(bitmap);
         image.setAdjustViewBounds(true);
         image.setMaxHeight((int) (240 * getResources().getDisplayMetrics().density));
+        boolean microsoft = account.authType == git.artdeell.mojo.authenticator.AuthType.MICROSOFT && !account.isLocal();
+        git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+        if (!microsoft && instance == null) {
+            android.widget.Toast.makeText(requireContext(), R.string.skin_no_profile, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        java.io.File directory = instance == null ? null : instance.getGameDirectory();
+        String message = microsoft ? getString(R.string.skin_confirm, account.username)
+                : getString(R.string.skin_local_confirm, account.username, instance.name);
         new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setTitle(R.string.skin_title)
-                .setMessage(getString(R.string.skin_confirm, account.username)).setView(image)
+                .setMessage(message).setView(image)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.skin_apply, (d, w) -> {
+                .setPositiveButton(microsoft ? R.string.skin_apply : R.string.skin_local_apply, (d, w) -> {
                     git.artdeell.mojo.authenticator.accounts.Account current = git.artdeell.mojo.authenticator.accounts.Accounts.getCurrent();
-                    if (current == null || current.authType != account.authType || !account.profileId.equals(current.profileId)) {
+                    if (current == null || current.authType != account.authType || !java.util.Objects.equals(account.profileId, current.profileId)
+                            || !java.util.Objects.equals(account.username, current.username)) {
                         android.widget.Toast.makeText(requireContext(), R.string.skin_account_changed, android.widget.Toast.LENGTH_LONG).show();
                         return;
+                    }
+                    if (!microsoft) {
+                        git.artdeell.mojo.instances.Instance selected = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+                        if (selected == null || !directory.equals(selected.getGameDirectory())) {
+                            android.widget.Toast.makeText(requireContext(), R.string.skin_profile_changed, android.widget.Toast.LENGTH_LONG).show();
+                            return;
+                        }
                     }
                     android.widget.Toast.makeText(requireContext(), R.string.skin_uploading, android.widget.Toast.LENGTH_SHORT).show();
                     git.artdeell.mojo.MojoApplication.sExecutorService.execute(() -> {
                         try {
-                            git.artdeell.mojo.skin.SkinService.upload(current.accessToken, skin);
+                            if (microsoft) git.artdeell.mojo.skin.SkinService.upload(current.accessToken, skin);
+                            else git.artdeell.mojo.skin.SkinService.saveLocal(directory, current.username, skin);
                             git.artdeell.mojo.Tools.runOnUiThread(() -> {
-                                if (isAdded()) android.widget.Toast.makeText(requireContext(), R.string.skin_success, android.widget.Toast.LENGTH_LONG).show();
+                                if (isAdded()) android.widget.Toast.makeText(requireContext(), microsoft ? R.string.skin_success : R.string.skin_local_success, android.widget.Toast.LENGTH_LONG).show();
                             });
                         } catch (Exception e) { skinError(e); }
                     });

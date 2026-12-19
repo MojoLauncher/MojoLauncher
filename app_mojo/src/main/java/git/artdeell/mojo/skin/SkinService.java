@@ -94,6 +94,24 @@ public final class SkinService {
             throw new IOException("This player has no custom skin.");
         } catch (RuntimeException e) { throw new IOException("Invalid player profile response.", e); }
     }
+    /** Write only the selected player's CustomSkinLoader local file, never game saves. */
+    public static void saveLocal(java.io.File gameDirectory, String username, Skin skin) throws IOException {
+        if (username == null || !username.matches("[A-Za-z0-9_]{1,16}"))
+            throw new IOException("The offline account name must be 1–16 letters, numbers or underscores.");
+        java.io.File folder = new java.io.File(gameDirectory, "CustomSkinLoader/LocalSkin/skins");
+        if (!folder.isDirectory() && !folder.mkdirs() && !folder.isDirectory())
+            throw new IOException("Cannot create the local skin folder.");
+        java.io.File target = new java.io.File(folder, username + ".png");
+        java.io.File temp = java.io.File.createTempFile("orbit-skin-", ".tmp", folder);
+        try {
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(temp)) {
+                out.write(skin.png);
+                out.getFD().sync();
+            }
+            try { android.system.Os.rename(temp.getAbsolutePath(), target.getAbsolutePath()); }
+            catch (android.system.ErrnoException e) { throw new IOException("Cannot save the local skin.", e); }
+        } finally { if (temp.exists()) temp.delete(); }
+    }
     public static void upload(String accessToken, Skin skin) throws IOException {
         if (accessToken == null || accessToken.isEmpty() || accessToken.equals("0")) throw new IOException("Sign in with a Microsoft Minecraft account first.");
         String boundary = "OrbitSkin" + java.util.UUID.randomUUID().toString().replace("-", "");
