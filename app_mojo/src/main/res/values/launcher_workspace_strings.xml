@@ -135,4 +135,20 @@
     <string name="auto_performance_no_profile">Select a profile before applying performance settings.</string>
     <string name="auto_performance_preview">Profile: %1$s\nMaximum Java heap: %2$d MB\nResolution: %3$d%%\nRenderer: %4$s\nJVM arguments: runtime defaults (no experimental flags)\n\nThis replaces this profile’s renderer and JVM arguments and the global heap, resolution, JVM arguments and low-end mode. It does not modify worlds or mods. Performance and renderer compatibility vary by device; this is a starting point, not a guarantee.</string>
     <string name="auto_performance_done">Performance settings applied. Restart the game for changes to take effect.</string>
+    <string name="skin_title">Minecraft skin</string>
+    <string name="skin_summary">Upload a PNG or copy a player’s skin to your Microsoft Minecraft account.</string>
+    <string name="skin_signin_required">Sign in to a Microsoft Minecraft account to change the skin visible on ordinary multiplayer servers. Local and Ely.by accounts are not supported by this skin uploader.</string>
+    <string name="skin_choices">Choose a skin source</string>
+    <string name="skin_search">Search player name</string>
+    <string name="skin_file">Choose PNG from device</string>
+    <string name="skin_player_name">Minecraft player name</string>
+    <string name="skin_model">Choose skin arm model</string>
+    <string name="skin_classic">Classic (wide arms)</string>
+    <string name="skin_slim">Slim arms</string>
+    <string name="skin_confirm">Apply this skin to Microsoft account %1$s? This changes the account skin for Minecraft services and other servers. You can change it again later.</string>
+    <string name="skin_apply">Upload skin</string>
+    <string name="skin_working">Loading skin…</string>
+    <string name="skin_uploading">Uploading skin…</string>
+    <string name="skin_success">Skin uploaded. Restart Minecraft; servers and cached skins may take time to update.</string>
+    <string name="skin_account_changed">The selected account changed. Please start again.</string>
 </resources>

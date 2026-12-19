@@ -28,6 +28,15 @@ import git.artdeell.mojo.prefs.LauncherPreferences;
  */
 public class LauncherPreferenceFragment extends PreferenceFragmentCompat implements SharedPreferences.OnSharedPreferenceChangeListener {
     protected Runnable mVisibilityUpdater = () -> {};
+    private boolean mSkinSlim;
+    private final androidx.activity.result.ActivityResultLauncher<Object> mSkinFile =
+            registerForActivityResult(new git.artdeell.mojo.contracts.OpenDocumentWithExtension("png"), uri -> {
+                if (uri == null || getContext() == null) return;
+                android.content.Context context = requireContext().getApplicationContext();
+                loadSkin(() -> git.artdeell.mojo.skin.SkinService.fromFile(context, uri, mSkinSlim));
+            });
+    private interface SkinLoader { git.artdeell.mojo.skin.SkinService.Skin load() throws java.io.IOException; }
+
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -71,11 +80,101 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
     @Override
     public void onCreatePreferences(Bundle b, String str) {
         mVisibilityUpdater = this::updateVisibility;
+        if (b != null) mSkinSlim = b.getBoolean("skin_slim", false);
         addPreferencesFromResource(R.xml.pref_main);
         setupNotificationRequestPreference();
+        requirePreference("account_skin").setOnPreferenceClickListener(preference -> {
+            showSkinChoices();
+            return true;
+        });
         requirePreference("auto_performance").setOnPreferenceClickListener(preference -> {
             showPerformanceRecommendation();
             return true;
+        });
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putBoolean("skin_slim", mSkinSlim);
+        super.onSaveInstanceState(outState);
+    }
+
+    private void showSkinChoices() {
+        git.artdeell.mojo.authenticator.accounts.Account account = git.artdeell.mojo.authenticator.accounts.Accounts.getCurrent();
+        if (account == null || account.authType != git.artdeell.mojo.authenticator.AuthType.MICROSOFT || account.isLocal()) {
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setMessage(R.string.skin_signin_required)
+                    .setPositiveButton(android.R.string.ok, null).show();
+            return;
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setTitle(R.string.skin_choices)
+                .setItems(new String[]{getString(R.string.skin_search), getString(R.string.skin_file)}, (dialog, item) -> {
+                    if (item == 0) {
+                        android.widget.EditText input = new android.widget.EditText(requireContext());
+                        input.setSingleLine(true);
+                        input.setHint(R.string.skin_player_name);
+                        new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setTitle(R.string.skin_search).setView(input)
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                                    String name = input.getText().toString().trim();
+                                    loadSkin(() -> git.artdeell.mojo.skin.SkinService.fromPlayer(name));
+                                }).show();
+                    } else {
+                        new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setTitle(R.string.skin_model)
+                                .setItems(new String[]{getString(R.string.skin_classic), getString(R.string.skin_slim)}, (d, selected) -> {
+                                    mSkinSlim = selected == 1;
+                                    mSkinFile.launch(null);
+                                }).setNegativeButton(android.R.string.cancel, null).show();
+                    }
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void loadSkin(SkinLoader loader) {
+        git.artdeell.mojo.authenticator.accounts.Account account = git.artdeell.mojo.authenticator.accounts.Accounts.getCurrent();
+        if (account == null || account.authType != git.artdeell.mojo.authenticator.AuthType.MICROSOFT || account.isLocal()) {
+            if (isAdded()) android.widget.Toast.makeText(requireContext(), R.string.skin_signin_required, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        android.widget.Toast.makeText(requireContext(), R.string.skin_working, android.widget.Toast.LENGTH_SHORT).show();
+        git.artdeell.mojo.MojoApplication.sExecutorService.execute(() -> {
+            try {
+                git.artdeell.mojo.skin.SkinService.Skin skin = loader.load();
+                git.artdeell.mojo.Tools.runOnUiThread(() -> { if (isAdded()) confirmSkin(account, skin); });
+            } catch (Exception e) { skinError(e); }
+        });
+    }
+
+    private void confirmSkin(git.artdeell.mojo.authenticator.accounts.Account account, git.artdeell.mojo.skin.SkinService.Skin skin) {
+        android.widget.ImageView image = new android.widget.ImageView(requireContext());
+        android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeByteArray(skin.png, 0, skin.png.length);
+        image.setImageBitmap(bitmap);
+        image.setAdjustViewBounds(true);
+        image.setMaxHeight((int) (240 * getResources().getDisplayMetrics().density));
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setTitle(R.string.skin_title)
+                .setMessage(getString(R.string.skin_confirm, account.username)).setView(image)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.skin_apply, (d, w) -> {
+                    git.artdeell.mojo.authenticator.accounts.Account current = git.artdeell.mojo.authenticator.accounts.Accounts.getCurrent();
+                    if (current == null || current.authType != account.authType || !account.profileId.equals(current.profileId)) {
+                        android.widget.Toast.makeText(requireContext(), R.string.skin_account_changed, android.widget.Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    android.widget.Toast.makeText(requireContext(), R.string.skin_uploading, android.widget.Toast.LENGTH_SHORT).show();
+                    git.artdeell.mojo.MojoApplication.sExecutorService.execute(() -> {
+                        try {
+                            git.artdeell.mojo.skin.SkinService.upload(current.accessToken, skin);
+                            git.artdeell.mojo.Tools.runOnUiThread(() -> {
+                                if (isAdded()) android.widget.Toast.makeText(requireContext(), R.string.skin_success, android.widget.Toast.LENGTH_LONG).show();
+                            });
+                        } catch (Exception e) { skinError(e); }
+                    });
+                }).show();
+    }
+
+    private void skinError(Exception error) {
+        String message = error instanceof java.io.IOException ? error.getMessage() : "Could not process the skin.";
+        git.artdeell.mojo.Tools.runOnUiThread(() -> {
+            if (isAdded()) new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setTitle(R.string.skin_title)
+                    .setMessage(message).setPositiveButton(android.R.string.ok, null).show();
         });
     }
 
