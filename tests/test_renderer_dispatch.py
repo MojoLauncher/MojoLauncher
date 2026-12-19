@@ -38,8 +38,8 @@ class RendererDispatchTest(unittest.TestCase):
     def test_sdl_and_glfw_lookup_routes_are_wired(self):
         cmake = (ROOT/'app_mojo/src/main/jni/CMakeLists.txt').read_text()
         wrapper = (ROOT/'app_mojo/src/main/jni/renderer/sdl_egl_adapter.c').read_text()
-        plugin = (ROOT/'app_mojo/src/main/java/git/artdeell/mojo/game/renderer/plugins/FclRendererPlugin.java').read_text()
+        bundled = (ROOT/'app_mojo/src/main/java/git/artdeell/mojo/game/renderer/impl/BundledRenderSpec.java').read_text()
         self.assertIn('mojoexec_renderer_gl_proc(procname)', cmake)
         self.assertIn('mojoexec_renderer_gl_proc(name)', wrapper)
-        for key in ('fclPlugin_V2', 'rendererGLPath', 'rendererEGLPath', 'dlopenLibPaths', 'SelectableEnv'):
-            self.assertIn(key, plugin)
+        self.assertIn('RendererNative.setGlLibrary(library())', bundled)
+        self.assertIn('MojoExec.prepareEgl("libEGL.so", false, true, 3)', bundled)

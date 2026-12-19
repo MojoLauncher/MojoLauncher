@@ -7,7 +7,6 @@ import android.content.Context;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.game.renderer.RenderSpec;
 import git.artdeell.mojo.game.renderer.def.Renderers;
-import git.artdeell.mojo.utils.plugins.LibraryPlugin;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.utils.GpuUtils;
 
@@ -98,83 +97,6 @@ public class MesaRenderSpec implements RenderSpec {
                 envMap.put("MESA_GLSL_VERSION_OVERRIDE", "330");
             }
             super.setupEnvironment(context, envMap);
-        }
-    }
-    public static class ExtMesaRenderSpec extends MesaRenderSpec {
-        private LibraryPlugin provider;
-        protected String plugin() {
-            return LibraryPlugin.ID_MESA_PLUGIN;
-        }
-        public String name() {
-            return "Mesa (external)";
-        }
-        public String librarySearchPath() {
-            return provider.getLibraryPath();
-        }
-        public String tag() {
-            return Renderers.MESA_RENDERER_EXT;
-        }
-        public int displayName() {
-            return R.string.mcl_setting_renderer_mesa_desktop_ext;
-        }
-        private boolean discover(Context context) {
-            if(provider == null) provider = LibraryPlugin.discoverPlugin(context, plugin());
-            return provider != null;
-        }
-        public boolean compatibleDevice(Context context) {
-            return discover(context) && provider.checkLibraries(library());
-        }
-        public void setupEnvironment(Context context, Map<String, String> envMap) {
-            discover(context);
-            super.setupEnvironment(context, envMap);
-        }
-        public boolean setupRenderer() {
-            if(provider == null) return false;
-            return MojoExec.prepareEgl(provider.resolveAbsolutePath(library()), true, false, 0);
-        }
-    }
-    /** Use the same externally installed Mojo Mesa library for Adreno KGSL. */
-    public static class ExternalFreedrenoRenderSpec extends ExtMesaRenderSpec {
-        @Override public String name() { return "Freedreno (external Mesa)"; }
-        @Override public String tag() { return Renderers.FREEDRENO_EXTERNAL_RENDERER; }
-        @Override public int displayName() { return R.string.external_freedreno; }
-        @Override public boolean compatibleDevice(Context context) {
-            return GpuUtils.getGlInfo().isAdreno() && super.compatibleDevice(context);
-        }
-        @Override public void setupEnvironment(Context context, Map<String, String> envMap) {
-            super.setupEnvironment(context, envMap);
-            new FreedrenoRenderSpec().setupEnvironment(context, envMap);
-        }
-    }
-
-    public static class LegacyZinkRenderSpec extends ExtMesaRenderSpec {
-        protected String plugin() {
-            return LibraryPlugin.ID_ZINK_PLUGIN;
-        }
-        public String name() {
-            return "ZINK (Legacy)";
-        }
-        public String tag() {
-            return Renderers.LEGACYZINK_RENDERER;
-        }
-        public int displayName() {
-            return R.string.mcl_setting_renderer_vulkan_lzink;
-        }
-        public void setupEnvironment(Context context, Map<String, String> envMap) {
-            super.setupEnvironment(context, envMap);
-            envMap.put("MESA_GL_VERSION_OVERRIDE", "4.3");
-            envMap.put("MESA_GLSL_VERSION_OVERRIDE", "460");
-            envMap.put("MESA_LOADER_DRIVER_OVERRIDE", "zink");
-        }
-        public boolean setupRenderer() {
-            MojoExec.preloadVulkan();
-            return super.setupRenderer();
-        }
-        public boolean compatibleDevice(Context context) {
-            return GpuUtils.checkVulkanSupport(context.getPackageManager()) && super.compatibleDevice(context);
-        }
-        public String library() {
-            return "libEGL_legacy.so";
         }
     }
 }

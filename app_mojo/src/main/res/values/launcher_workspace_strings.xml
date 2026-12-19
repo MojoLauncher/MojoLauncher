@@ -93,7 +93,7 @@
     <string name="launcher_video_choose">Choose video or image</string>
     <string name="launcher_video_remove">Remove wallpaper</string>
     <string name="launcher_video_error">Unable to load this wallpaper. Check file access and try a format supported by your device.</string>
-    <string name="fcl_plugin_missing">Selected renderer plugin is missing or invalid. Choose another renderer in the profile settings.</string>
+    <string name="fcl_plugin_missing">External renderer plugins are no longer supported. Choose a built-in renderer in the profile settings.</string>
     <string name="fcl_plugin_renderer">Experimental renderer plugin</string>
     <string name="fcl_plugin_notice">Installed FCL and Zalith renderer APKs with supported legacy or V2 metadata appear in the renderer list. V2 uses plugin defaults. Native code runs with launcher permissions; install only plugins you trust. GPU and renderer compatibility is not guaranteed.</string>
     <string name="force_vsync_unavailable">Not applied by the current renderer backend. Use the game’s VSync and frame limit settings instead.</string>
@@ -158,4 +158,6 @@
     <string name="skin_no_profile">Select a game profile before saving a local skin.</string>
     <string name="skin_profile_changed">The selected profile changed. Please choose the skin again.</string>
     <string name="skin_account_changed">The selected account changed. Please start again.</string>
+    <string name="renderer_proton">Proton / PowerVR (experimental)</string>
+    <string name="renderer_mobileglues">MobileGlues (experimental)</string>
 </resources>

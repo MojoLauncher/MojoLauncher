@@ -10,7 +10,6 @@ import static git.artdeell.mojo.game.renderer.def.Renderers.ZINK_RENDERER;
 
 import android.content.Context;
 import android.content.res.Resources;
-import git.artdeell.mojo.game.renderer.plugins.FclRendererPlugin;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +40,7 @@ public class RendererCache {
         Resources resources = context.getResources();
         // This is the list that controls em all!
         String[] renderers = {
-                GL4ES_RENDERER, LTW_RENDERER, ZINK_RENDERER, FREEDRENO_RENDERER, "freedreno_external", MESA_RENDERER, MESA_RENDERER_EXT, LEGACYZINK_RENDERER
+                GL4ES_RENDERER, LTW_RENDERER, "orbit_proton", "orbit_mobileglues", ZINK_RENDERER, FREEDRENO_RENDERER, MESA_RENDERER
         };
         ArrayList<String> rendererIds = new ArrayList<>(renderers.length);
         ArrayList<String> rendererNames = new ArrayList<>(rendererIds);
@@ -51,10 +50,6 @@ public class RendererCache {
             if (!r.compatibleDevice(context)) continue;
             rendererIds.add(renderer);
             rendererNames.add(resources.getString(r.displayName()));
-        }
-        for (FclRendererPlugin plugin : FclRendererPlugin.discover(context)) {
-            rendererIds.add(plugin.tag());
-            rendererNames.add(plugin.label());
         }
         rendererIds.trimToSize();
         rendererNames.trimToSize();

@@ -32,17 +32,13 @@ static void* open_plugin_library(JNIEnv *env, jstring path) {
     return handle;
 }
 
-JNIEXPORT jboolean JNICALL Java_git_artdeell_mojo_game_renderer_plugins_PluginNative_loadDependency(JNIEnv* env, jclass cls, jstring path) {
-    (void)cls;
-    return open_plugin_library(env, path) != NULL;
-}
-JNIEXPORT jboolean JNICALL Java_git_artdeell_mojo_game_renderer_plugins_PluginNative_setGlLibrary(JNIEnv* env, jclass cls, jstring path) {
+JNIEXPORT jboolean JNICALL Java_git_artdeell_mojo_game_renderer_RendererNative_setGlLibrary(JNIEnv* env, jclass cls, jstring path) {
     (void)cls;
     plugin_gl_handle = open_plugin_library(env, path);
     mojoexec_set_renderer_gl(plugin_gl_handle);
     return plugin_gl_handle != NULL;
 }
-JNIEXPORT void JNICALL Java_git_artdeell_mojo_game_renderer_plugins_PluginNative_clearGlLibrary(JNIEnv* env, jclass cls) {
+JNIEXPORT void JNICALL Java_git_artdeell_mojo_game_renderer_RendererNative_clearGlLibrary(JNIEnv* env, jclass cls) {
     (void)env; (void)cls;
     plugin_gl_handle = NULL;
     mojoexec_set_renderer_gl(NULL);

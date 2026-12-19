@@ -17,8 +17,6 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
-    <!-- Renderer plugin APKs use arbitrary package names and are discovered by metadata. -->
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -143,9 +141,6 @@
     </application>
     <queries>
         <package android:name="git.mojo.ffmpeg"/>
-        <package android:name="git.mojo.angle"/>
-        <package android:name="git.mojo.zink"/>
-        <package android:name="git.mojo.mesa"/>
         <package android:name="git.artdeell.mojo"/>
         <package android:name="git.artdeell.mojo.debug"/>
         <package android:name="git.artdeell.mojo.pub"/>

@@ -40,10 +40,6 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
     @Override
     public void onCreatePreferences(Bundle b, String str) {
         addPreferencesFromResource(R.xml.pref_video);
-        requirePreference("get_mobileglues").setOnPreferenceClickListener(pref -> {
-            git.artdeell.mojo.Tools.openURL(requireActivity(), "https://github.com/MobileGL-Dev/MobileGlues-release/releases/latest");
-            return true;
-        });
         int resolution = (int) (LauncherPreferences.PREF_SCALE_FACTOR * 100);
 
         CustomSeekBarPreference resolutionSeekbar = requirePreference("resolutionRatio",
@@ -69,7 +65,7 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
         // Show ANGLE switch only if AnglePlugin is available
         if(hasAngle == null) {
             GLESProvider provider = GLESProvider.getGlesProvider(getContext(), true);
-            hasAngle = provider instanceof GLESProvider.ExternalAngleProvider || provider instanceof GLESProvider.SystemAngleProvider;
+            hasAngle = provider instanceof GLESProvider.SystemAngleProvider;
         }
 
         SwitchPreferenceCompat angleSwitch = requirePreference("use_angle", SwitchPreferenceCompat.class);
@@ -83,10 +79,10 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
         rendererListPreference.setEntryValues(list.rendererIds.toArray(new String[0]));
         rendererListPreference.setOnPreferenceChangeListener((preference, value) -> {
             // A profile-specific selection takes priority at launch. When the user
-            // explicitly selects an external plugin here, apply it to this profile
+            // explicitly selects a bundled renderer here, apply it to this profile
             // too so a previously auto-saved LTW override cannot silently win.
             String id = (String) value;
-            if (id.startsWith(git.artdeell.mojo.game.renderer.plugins.FclRendererPlugin.PREFIX)) {
+            if (id.equals("orbit_proton") || id.equals("orbit_mobileglues")) {
                 git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
                 if (instance != null) {
                     instance.renderer = id;

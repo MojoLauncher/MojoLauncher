@@ -47,6 +47,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Fetch pinned built-in renderer libraries
+        run: python3 scripts/fetch-builtin-renderers.py
       - name: Run workspace and refresh policy tests
         run: python3 -m unittest discover -s tests -v
       - uses: gradle/actions/setup-gradle@v4
@@ -74,6 +76,9 @@ jobs:
           build_tools="$ANDROID_HOME/build-tools/36.0.0"
           for apk in app_mojo/build/outputs/apk/{full/debug/app_mojo-full-debug,noruntime/debug/app_mojo-noruntime-debug}.apk; do
             unzip -tq "$apk"
+            unzip -l "$apk" | grep -q 'lib/arm64-v8a/libpowervr.so' || { echo 'Missing arm64 Proton renderer' >&2; exit 1; }
+            unzip -l "$apk" | grep -q 'lib/armeabi-v7a/libpowervr.so' || { echo 'Missing ARMv7 Proton renderer' >&2; exit 1; }
+            unzip -l "$apk" | grep -q 'lib/arm64-v8a/libmobileglues.so' || { echo 'Missing arm64 MobileGlues renderer' >&2; exit 1; }
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libltw.so' || { echo 'Missing arm64 OpenLTW renderer' >&2; exit 1; }
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libgl4es_114.so' || { echo 'Missing arm64 GL4ES renderer' >&2; exit 1; }
             "$build_tools/apksigner" verify --verbose --print-certs "$apk"

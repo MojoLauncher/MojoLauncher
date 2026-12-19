@@ -163,6 +163,8 @@ android {
         }
     }
 
+    sourceSets.main.jniLibs.srcDir("$buildDir/orbit-renderers/jniLibs")
+
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true

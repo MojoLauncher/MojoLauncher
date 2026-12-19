@@ -11,7 +11,6 @@ import android.content.Context;
 
 import git.artdeell.mojo.Architecture;
 import git.artdeell.mojo.game.renderer.impl.GLESRenderSpec;
-import git.artdeell.mojo.utils.plugins.LibraryPlugin;
 
 import java.io.File;
 import java.util.Map;
@@ -30,12 +29,6 @@ public interface GLESProvider {
     static GLESProvider getGlesProvider(Context context, boolean preferAngle) {
         if (!preferAngle) return new NativeGLESProvider();
         GLESProvider provider;
-        // External ANGLE takes priority over system ANGLE so we can override it easily
-        LibraryPlugin anglePlugin = LibraryPlugin.discoverPlugin(context, LibraryPlugin.ID_ANGLE_PLUGIN);
-        provider = new GLESProvider.ExternalAngleProvider(anglePlugin);
-        if (provider.supported()) {
-            return provider;
-        }
         provider = new GLESProvider.SystemAngleProvider();
         if (provider.supported()) {
             return provider;
@@ -161,36 +154,4 @@ public interface GLESProvider {
         }
     }
 
-    /**
-     * External ANGLE provider. Loads ANGLE libraries through {@link LibraryPlugin} (AnglePlugin) hence requires it to be installed on the device.
-     * Useful for using newer ANGLE, patching ANGLE to overcome OpenGL ES restrictions or when nsbypass misbehaves on this device
-     */
-    class ExternalAngleProvider implements GLESProvider {
-        private final LibraryPlugin plugin;
-        public ExternalAngleProvider(LibraryPlugin plugin) {
-            this.plugin = plugin;
-        }
-        public String type() {
-            return "External ANGLE";
-        }
-        public String eglPath() {
-            return plugin.resolve(ANGLE_EGL).getAbsolutePath();
-        }
-        public String glesPath() {
-            return gles().getAbsolutePath();
-        }
-        public File egl() {
-            return plugin.resolve(ANGLE_EGL);
-        }
-        public File gles() {
-            return plugin.resolve(ANGLE_GLES);
-        }
-        public boolean supported() {
-            return plugin != null && plugin.checkLibraries(ANGLE_EGL, ANGLE_GLES);
-        }
-        public boolean requiresNamespace() {
-            return false;
-        }
-    }
-    // One might add other OpenGLES providers (such as Mesa and/or bundled ANGLE), but this is not something we want right now
 }

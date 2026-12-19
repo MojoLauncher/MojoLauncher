@@ -11,9 +11,9 @@ class RendererSelectionRegression(unittest.TestCase):
         self.assertNotIn('instance.renderer =', part)
         self.assertIn('renderer = gameRenderer.getCurrentRenderer();', runner)
 
-    def test_global_plugin_choice_updates_selected_profile(self):
+    def test_global_builtin_choice_updates_selected_profile(self):
         video = (ROOT/'prefs/screens/LauncherPreferenceVideoFragment.java').read_text()
-        self.assertIn('id.startsWith(git.artdeell.mojo.game.renderer.plugins.FclRendererPlugin.PREFIX)', video)
+        self.assertIn('id.equals("orbit_proton") || id.equals("orbit_mobileglues")', video)
         self.assertIn('instance.renderer = id;', video)
         self.assertIn('instance.write();', video)
         editor = (ROOT/'fragments/InstanceEditorFragment.java').read_text()
