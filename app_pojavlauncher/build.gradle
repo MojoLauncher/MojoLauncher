@@ -180,10 +180,10 @@ android {
             initWith release
             signingConfig signingConfigs.customDebug // WIP, changeme
             applicationIdSuffix '.pub'
-            resValue "string", "app_name", "PojavLauncher (Nightly)"
-            resValue "string", "app_short_name", "PojavLauncher (Nightly)"
-            resValue 'string', 'application_package', 'net.kdt.pojavlaunch.pub'
-            resValue 'string', 'storageProviderAuthorities', 'net.kdt.pojavlaunch.pub.scoped.gamefolder'
+            resValue "string", "app_name", "AzeriLauncher (Nightly)"
+            resValue "string", "app_short_name", "AzeriLauncher (Nightly)"
+            resValue 'string', 'application_package', 'net.kdt.azerilaunch.pub'
+            resValue 'string', 'storageProviderAuthorities', 'net.kdt.azerilaunch.pub.scoped.gamefolder'
             matchingFallbacks += List.of("release")
         }
     }
