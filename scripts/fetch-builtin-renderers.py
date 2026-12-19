@@ -2,6 +2,8 @@
 """Fetch pinned upstream binaries into ignored Gradle build output (not source control)."""
 import hashlib
 import io
+import time
+import urllib.error
 from pathlib import Path
 import urllib.request
 import zipfile
@@ -16,11 +18,23 @@ ASSETS = [
 ]
 ALLOWED = {'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'}
 
+def download(url, lib):
+    for attempt in range(3):
+        try:
+            request = urllib.request.Request(url, headers={'User-Agent': 'Orbit-Launcher-build'})
+            with urllib.request.urlopen(request, timeout=90) as response:
+                return response.read(30 * 1024 * 1024 + 1)
+        except (OSError, urllib.error.URLError) as exc:
+            if isinstance(exc, urllib.error.HTTPError) and exc.code == 404:
+                raise RuntimeError(f'{lib}: pinned upstream release is missing (HTTP 404). Restore the original release and corresponding source; refusing to publish an incomplete build.') from exc
+            if attempt == 2:
+                raise RuntimeError(f'{lib}: could not download pinned release after 3 attempts: {exc}') from exc
+            time.sleep(2 ** attempt)
+
+
 def main():
     for url, expected, lib, required in ASSETS:
-        request = urllib.request.Request(url, headers={'User-Agent': 'Orbit-Launcher-build'})
-        with urllib.request.urlopen(request, timeout=90) as response:
-            data = response.read(30 * 1024 * 1024 + 1)
+        data = download(url, lib)
         if len(data) > 30 * 1024 * 1024 or hashlib.sha256(data).hexdigest() != expected:
             raise RuntimeError('Renderer artifact failed SHA-256 verification: ' + lib)
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -41,4 +55,10 @@ def main():
             print(f'{lib}: {", ".join(sorted(found))}')
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception as exc:
+        # Surface the precise failure in GitHub checks even when raw logs are inaccessible.
+        print('::error::' + str(exc).replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D'))
+        raise
+
