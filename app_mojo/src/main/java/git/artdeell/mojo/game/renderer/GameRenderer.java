@@ -52,6 +52,8 @@ public class GameRenderer {
     private Map<String, String> environment = new HashMap<>();
 
     public GameRenderer(Context context, String currentRenderer) {
+        if ("orbit_proton".equals(currentRenderer))
+            throw new IllegalStateException("Proton prototype cannot run Minecraft; select another renderer.");
         if (currentRenderer != null && (currentRenderer.equals(MESA_RENDERER_EXT)
                 || currentRenderer.equals(LEGACYZINK_RENDERER) || currentRenderer.equals("freedreno_external")))
             throw new IllegalStateException("Legacy Mesa plugin selection is unavailable; choose a renderer.");
@@ -82,7 +84,6 @@ public class GameRenderer {
             case ZINK_RENDERER: return new MesaRenderSpec.ZinkRenderSpec();
             case FREEDRENO_RENDERER: return new MesaRenderSpec.FreedrenoRenderSpec();
             case MESA_RENDERER: return new MesaRenderSpec();
-            case "orbit_proton": return new BundledRenderSpec.Proton();
             case "orbit_mobileglues": return new BundledRenderSpec.MobileGlues();
             default:
                 Log.e(TAG, "Unknown renderer " + renderer);

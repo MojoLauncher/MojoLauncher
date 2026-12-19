@@ -52,7 +52,7 @@ jobs:
       - name: Inspect bundled renderer dependencies
         run: |
           set -euo pipefail
-          for lib in app_mojo/build/orbit-renderers/jniLibs/arm64-v8a/lib{mobileglues,powervr}.so; do
+          for lib in app_mojo/build/orbit-renderers/jniLibs/arm64-v8a/libmobileglues.so; do
             dependencies=$(readelf -d "$lib" | grep NEEDED | tr '\n' ' ' || true)
             echo "::notice title=Native renderer dependencies::$(basename "$lib"): $dependencies"
             if readelf -d "$lib" | grep -q 'libc++_shared.so'; then
@@ -86,8 +86,6 @@ jobs:
           build_tools="$ANDROID_HOME/build-tools/36.0.0"
           for apk in app_mojo/build/outputs/apk/{full/debug/app_mojo-full-debug,noruntime/debug/app_mojo-noruntime-debug}.apk; do
             unzip -tq "$apk"
-            unzip -l "$apk" | grep -q 'lib/arm64-v8a/libpowervr.so' || { echo 'Missing arm64 Proton renderer' >&2; exit 1; }
-            unzip -l "$apk" | grep -q 'lib/armeabi-v7a/libpowervr.so' || { echo 'Missing ARMv7 Proton renderer' >&2; exit 1; }
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libmobileglues.so' || { echo 'Missing arm64 MobileGlues renderer' >&2; exit 1; }
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libltw.so' || { echo 'Missing arm64 OpenLTW renderer' >&2; exit 1; }
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libgl4es_114.so' || { echo 'Missing arm64 GL4ES renderer' >&2; exit 1; }
@@ -147,7 +145,7 @@ jobs:
           set -euo pipefail
           cp full/app_mojo-full-debug.apk Orbit-Launcher-1.0.0-nightly-full.apk
           cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-1.0.0-nightly-noruntime.apk
-          printf 'Test build from commit %s on branch %s.\n\nDebug-signed and not a stable release. Back up your game data before testing. The nightly tag remains at the first build; this commit identifies the APKs.\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" > nightly-notes.txt
+          printf 'Test build from commit %s on branch %s.\n\nDebug-signed and not a stable release. Proton is unavailable: the latest upstream is a non-Minecraft prototype and the previous release was withdrawn. Select another renderer. Back up your game data before testing. The nightly tag remains at the first build; this commit identifies the APKs.\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" > nightly-notes.txt
           if gh release view nightly-orbit >/dev/null 2>&1; then
             test "$(gh release view nightly-orbit --json isPrerelease --jq .isPrerelease)" = true
             gh release upload nightly-orbit Orbit-Launcher-1.0.0-nightly-full.apk Orbit-Launcher-1.0.0-nightly-noruntime.apk --clobber

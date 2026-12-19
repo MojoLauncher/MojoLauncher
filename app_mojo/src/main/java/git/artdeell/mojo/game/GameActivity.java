@@ -161,7 +161,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             mGameRenderer = new GameRenderer(this, instance.getLaunchRenderer());
         } catch (IllegalStateException e) {
             Log.e("GameActivity", "Renderer is unavailable", e);
-            Toast.makeText(this, R.string.fcl_plugin_missing, Toast.LENGTH_LONG).show();
+            int message = "orbit_proton".equals(instance.getLaunchRenderer())
+                    ? R.string.renderer_proton_unavailable : R.string.fcl_plugin_missing;
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
             finish();
             return;
         }

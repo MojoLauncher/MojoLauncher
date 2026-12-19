@@ -53,13 +53,6 @@ public abstract class BundledRenderSpec implements RenderSpec {
             return false;
         }
     }
-    public static final class Proton extends BundledRenderSpec {
-        @Override public String name() { return "Proton (PowerVR, experimental)"; }
-        @Override public String tag() { return "orbit_proton"; }
-        @Override public int displayName() { return R.string.renderer_proton; }
-        @Override protected String nativeName() { return "libpowervr.so"; }
-        @Override protected boolean hasOwnEgl() { return false; }
-    }
     public static final class MobileGlues extends BundledRenderSpec {
         @Override public String name() { return "MobileGlues (experimental)"; }
         @Override public String tag() { return "orbit_mobileglues"; }

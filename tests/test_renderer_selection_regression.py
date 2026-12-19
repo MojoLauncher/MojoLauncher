@@ -13,7 +13,7 @@ class RendererSelectionRegression(unittest.TestCase):
 
     def test_global_builtin_choice_updates_selected_profile(self):
         video = (ROOT/'prefs/screens/LauncherPreferenceVideoFragment.java').read_text()
-        self.assertIn('id.equals("orbit_proton") || id.equals("orbit_mobileglues")', video)
+        self.assertIn('id.equals("orbit_mobileglues")', video)
         self.assertIn('id.startsWith(git.artdeell.mojo.game.renderer.plugins.FclRendererPlugin.PREFIX)', video)
         self.assertIn('instance.renderer = id;', video)
         self.assertIn('instance.write();', video)

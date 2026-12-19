@@ -11,8 +11,6 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'app_mojo/build/orbit-renderers/jniLibs'
 ASSETS = [
-    ('https://github.com/kushaladhikari982648-lgtm/proton-renderer/releases/download/v1.0/powervr-multi-launcher.apk',
-     '69e3fdb8965a1a36753198a0c0c90e0e2d77929ced3966a369d1147aa00b1733', 'libpowervr.so', {'arm64-v8a', 'armeabi-v7a'}),
     ('https://github.com/MobileGL-Dev/MobileGlues-release/releases/download/V2.0.1.1/MobileGlues_2.0.1.1.apk',
      '63dce6e928b4089f3efcac972bd930efe508fa7ea9ca8ead5d6900bcbd6f76a0', 'libmobileglues.so', {'arm64-v8a'}),
 ]
@@ -33,6 +31,10 @@ def download(url, lib):
 
 
 def main():
+    # Remove only old generated Proton libraries, so incremental local builds
+    # do not accidentally package the withdrawn release.
+    for abi in ALLOWED:
+        (DEST / abi / 'libpowervr.so').unlink(missing_ok=True)
     for url, expected, lib, required in ASSETS:
         data = download(url, lib)
         if len(data) > 30 * 1024 * 1024 or hashlib.sha256(data).hexdigest() != expected:
