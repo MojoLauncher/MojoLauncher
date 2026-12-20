@@ -159,5 +159,8 @@
     <string name="skin_profile_changed">The selected profile changed. Please choose the skin again.</string>
     <string name="skin_account_changed">The selected account changed. Please start again.</string>
     <string name="renderer_proton_unavailable">Proton was removed. Select another renderer in this profile.</string>
+    <string name="rustgl_download">Get Rust gl [experimental]</string>
+    <string name="rustgl_download_summary">Open the official releases, install the APK matching the launcher’s 32-bit or 64-bit process, then return and select Rust gl. Requires GLES 3; compatibility is experimental. Only install plugins you trust.</string>
+    <string name="rustgl_no_browser">No browser is available to open the RustGL release page.</string>
     <string name="renderer_mobileglues">MobileGlues (experimental)</string>
 </resources>

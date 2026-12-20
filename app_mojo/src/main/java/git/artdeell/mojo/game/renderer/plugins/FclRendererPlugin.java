@@ -26,6 +26,14 @@ import git.artdeell.mojoexec.MojoExec;
 /** Experimental adapter for installed FCL/Zalith APK renderer plugins. */
 public final class FclRendererPlugin implements RenderSpec {
     public static final String PREFIX = "fcl-apk:";
+    private static final String RUSTGL_PACKAGE = "np.com.gurkha.rustgl.plugin";
+
+    private static String pluginTitle(String packageName, String gl, String fallback) {
+        // Match both the official package and its renderer library; keep all other
+        // installed plugins' own labels unchanged.
+        return RUSTGL_PACKAGE.equals(packageName) && "librustgl.so".equals(gl)
+                ? "Rust gl [experimental]" : fallback;
+    }
     private final String packageName, title, libraryDir, gl, egl;
     private final boolean pluginEgl, forceGles;
     private final int glesVersion;
@@ -94,7 +102,7 @@ public final class FclRendererPlugin implements RenderSpec {
         String label;
         try { label = ctx.getPackageManager().getApplicationLabel(info).toString(); }
         catch (RuntimeException e) { label = info.packageName; }
-        return new FclRendererPlugin(info.packageName, description + " (" + label + ")", directory.getAbsolutePath(), parts[1], egl, pluginEgl, RendererPluginPolicy.forceGles(rendererId, pluginEgl), glesVersion(env), env, dependencies);
+        return new FclRendererPlugin(info.packageName, pluginTitle(info.packageName, parts[1], description + " (" + label + ")"), directory.getAbsolutePath(), parts[1], egl, pluginEgl, RendererPluginPolicy.forceGles(rendererId, pluginEgl), glesVersion(env), env, dependencies);
     }
 
     private static int glesVersion(Map<String, String> env) {
@@ -166,7 +174,7 @@ public final class FclRendererPlugin implements RenderSpec {
             String title = string(config, "displayName");
             if (title == null || title.isEmpty()) title = info.packageName;
             String label = context.getPackageManager().getApplicationLabel(info).toString();
-            return new FclRendererPlugin(info.packageName, title + " (" + label + ")", dir.getAbsolutePath(), gl, egl, pluginEgl, RendererPluginPolicy.forceGles(rendererId, pluginEgl), glesVersion(env), env, deps);
+            return new FclRendererPlugin(info.packageName, pluginTitle(info.packageName, gl, title + " (" + label + ")"), dir.getAbsolutePath(), gl, egl, pluginEgl, RendererPluginPolicy.forceGles(rendererId, pluginEgl), glesVersion(env), env, deps);
         } catch (RuntimeException e) {
             Log.w("FclRenderer", "Invalid V2 descriptor from " + info.packageName, e);
             return null;

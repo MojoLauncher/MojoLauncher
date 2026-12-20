@@ -2,6 +2,10 @@ package git.artdeell.mojo.prefs.screens;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.content.Intent;
+import android.content.ActivityNotFoundException;
+import android.net.Uri;
+import android.widget.Toast;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -97,6 +101,15 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
         });
 
 
+        requirePreference("get_rustgl").setOnPreferenceClickListener(pref -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/kushaladhikari982648-lgtm/RustGL/releases/latest")));
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(requireContext(), R.string.rustgl_no_browser, Toast.LENGTH_LONG).show();
+            }
+            return true;
+        });
+
         Preference drivers = requirePreference("manageDrivers");
         drivers.setOnPreferenceClickListener(pref -> {
             openDriverDialog();
@@ -117,6 +130,11 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
         super.onResume();
         Activity activity = getActivity();
         if(activity != null) {
+            // Refresh after returning from installing or removing a renderer APK.
+            RendererCache list = RendererCache.getCompatibleRenderers(activity);
+            ListPreference renderer = requirePreference("renderer", ListPreference.class);
+            renderer.setEntries(list.rendererDisplayNames);
+            renderer.setEntryValues(list.rendererIds.toArray(new String[0]));
             requirePreference("ignoreNotch").setVisible(LauncherPreferences.hasNotch(activity));
         }
     }
