@@ -159,7 +159,7 @@ jobs:
   publish-authorized-102:
     name: Publish authorized version 1.0.2
     needs: build
-    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher' && github.event.head_commit.message == 'Release Orbit Launcher 1.0.2'
+    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher' && startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.2')
     runs-on: ubuntu-22.04
     permissions:
       contents: write

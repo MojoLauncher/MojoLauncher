@@ -9,7 +9,7 @@ class Release102Test(unittest.TestCase):
         workflow = (ROOT/'.github/workflows/android.yml').read_text()
         gradle = (ROOT/'app_mojo/build.gradle').read_text()
         self.assertIn('versionName "1.0.2"', gradle)
-        self.assertIn("github.event.head_commit.message == 'Release Orbit Launcher 1.0.2'", workflow)
+        self.assertIn("startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.2')", workflow)
         self.assertIn("github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher'", workflow)
         self.assertIn('needs: build', workflow[workflow.index('  publish-authorized-102:'):])
         self.assertIn('gh release create orbit-v1.0.2', workflow)
