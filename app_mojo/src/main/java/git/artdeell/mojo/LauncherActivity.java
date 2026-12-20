@@ -370,11 +370,11 @@ public class LauncherActivity extends BaseActivity {
     private void bindViews(){
         mBackgroundVideo = findViewById(R.id.launcher_background_video);
         mBackgroundImage = findViewById(R.id.launcher_background_image);
-        mBackgroundImage.setErrorListener(() -> {
+        if (mBackgroundImage != null) mBackgroundImage.setErrorListener(() -> {
             mBackgroundImage.setVisibility(View.GONE);
             Toast.makeText(this, R.string.launcher_video_error, Toast.LENGTH_LONG).show();
         });
-        mBackgroundVideo.setErrorListener(() -> {
+        if (mBackgroundVideo != null) mBackgroundVideo.setErrorListener(() -> {
             mBackgroundVideo.setVisibility(View.GONE);
             Toast.makeText(this, R.string.launcher_video_error, Toast.LENGTH_LONG).show();
         });
