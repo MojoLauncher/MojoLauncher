@@ -90,6 +90,7 @@ jobs:
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libltw.so' || { echo 'Missing arm64 OpenLTW renderer' >&2; exit 1; }
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libgl4es_114.so' || { echo 'Missing arm64 GL4ES renderer' >&2; exit 1; }
             "$build_tools/apksigner" verify --verbose --print-certs "$apk"
+            "$build_tools/aapt" dump badging "$apk" | grep -Eq "versionName='1\.0\.2(-noruntime)?'" || { echo 'Incorrect version name' >&2; exit 1; }
             sha256sum "$apk"
           done
       - name: Enable emulator hardware acceleration
@@ -143,14 +144,48 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          cp full/app_mojo-full-debug.apk Orbit-Launcher-1.0.0-nightly-full.apk
-          cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-1.0.0-nightly-noruntime.apk
+          cp full/app_mojo-full-debug.apk Orbit-Launcher-1.0.2-nightly-full.apk
+          cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-1.0.2-nightly-noruntime.apk
           printf 'Test build from commit %s on branch %s.\n\nDebug-signed and not a stable release. Proton has been removed; select another renderer if your profile still uses it. Back up your game data before testing. The nightly tag remains at the first build; this commit identifies the APKs.\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" > nightly-notes.txt
           if gh release view nightly-orbit >/dev/null 2>&1; then
             test "$(gh release view nightly-orbit --json isPrerelease --jq .isPrerelease)" = true
-            gh release upload nightly-orbit Orbit-Launcher-1.0.0-nightly-full.apk Orbit-Launcher-1.0.0-nightly-noruntime.apk --clobber
-            gh release edit nightly-orbit --prerelease --title "Orbit Launcher 1.0.0 Nightly" --notes-file nightly-notes.txt
+            gh release upload nightly-orbit Orbit-Launcher-1.0.2-nightly-full.apk Orbit-Launcher-1.0.2-nightly-noruntime.apk --clobber
+            gh release edit nightly-orbit --prerelease --title "Orbit Launcher 1.0.2 Nightly" --notes-file nightly-notes.txt
           else
-            gh release create nightly-orbit Orbit-Launcher-1.0.0-nightly-full.apk Orbit-Launcher-1.0.0-nightly-noruntime.apk \
-              --target "$GITHUB_SHA" --prerelease --title "Orbit Launcher 1.0.0 Nightly" --notes-file nightly-notes.txt
+            gh release create nightly-orbit Orbit-Launcher-1.0.2-nightly-full.apk Orbit-Launcher-1.0.2-nightly-noruntime.apk \
+              --target "$GITHUB_SHA" --prerelease --title "Orbit Launcher 1.0.2 Nightly" --notes-file nightly-notes.txt
           fi
+
+  publish-authorized-102:
+    name: Publish authorized version 1.0.2
+    needs: build
+    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher' && github.event.head_commit.message == 'Release Orbit Launcher 1.0.2'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-debug
+          path: full
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-debug-noruntime
+          path: noruntime
+      - name: Publish version 1.0.2 once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cp full/app_mojo-full-debug.apk Orbit-Launcher-1.0.2-full.apk
+          cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-1.0.2-noruntime.apk
+          sha256sum Orbit-Launcher-1.0.2-*.apk > SHA256SUMS-1.0.2.txt
+          cat > release-notes.txt <<'NOTES'
+          Orbit Launcher 1.0.2 includes installed Zalith/FCL-style renderer plugin support, Rust gl [experimental] plugin discovery, MobileGlues, launcher wallpaper and startup fixes, skin and performance settings updates.
+
+          Rust gl is a separate plugin APK and has not been verified on a physical device. Plugin compatibility, renderer performance and wallpaper behavior vary by device; install only plugins you trust. Proton has been removed.
+
+          The full APK includes a runtime; the no-runtime APK requires a separately installed runtime. Both use the existing debug application ID and debug signing key; they are not production-signed. Back up game data before updating. If installation reports a signature or version conflict, do not uninstall the existing app to work around it.
+          NOTES
+          gh release create orbit-v1.0.2 Orbit-Launcher-1.0.2-full.apk Orbit-Launcher-1.0.2-noruntime.apk SHA256SUMS-1.0.2.txt --target "$GITHUB_SHA" --title "Orbit Launcher 1.0.2" --notes-file release-notes.txt --latest
