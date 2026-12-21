@@ -13,6 +13,42 @@ import git.artdeell.mojo.prefs.LauncherPreferences;
 
 public class LauncherPreferenceControlFragment extends LauncherPreferenceFragment {
     private boolean mGyroAvailable = false;
+    private String pendingCursorShape;
+    private final androidx.activity.result.ActivityResultLauncher<Object> cursorPicker =
+            registerForActivityResult(new git.artdeell.mojo.contracts.OpenDocumentWithExtension("png"), uri -> {
+                if (uri == null || !isAdded() || !git.artdeell.mojo.input.cursor.CursorSettings.valid(pendingCursorShape)) return;
+                final String shape = pendingCursorShape;
+                final Context context = requireContext().getApplicationContext();
+                git.artdeell.mojo.MojoApplication.sExecutorService.execute(() -> {
+                    try {
+                        git.artdeell.mojo.input.cursor.CursorSettings.importPng(context, shape, uri);
+                        Tools.runOnUiThread(() -> { if (isAdded()) android.widget.Toast.makeText(requireContext(), R.string.cursor_import_done, android.widget.Toast.LENGTH_LONG).show(); });
+                    } catch (Exception e) {
+                        Tools.runOnUiThread(() -> { if (isAdded()) android.widget.Toast.makeText(requireContext(), R.string.cursor_import_error, android.widget.Toast.LENGTH_LONG).show(); });
+                    }
+                });
+            });
+    @Override public void onSaveInstanceState(@androidx.annotation.NonNull Bundle out) {
+        out.putString("pending_cursor_shape", pendingCursorShape);
+        super.onSaveInstanceState(out);
+    }
+    private void configureCursor(String shape, CharSequence title) {
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setTitle(title)
+                .setItems(new String[]{getString(R.string.cursor_choose_image), getString(R.string.cursor_set_hotspot), getString(R.string.cursor_reset)}, (dialog, choice) -> {
+                    if (choice == 0) { pendingCursorShape = shape; cursorPicker.launch(null); }
+                    else if (choice == 1) editHotspot(shape);
+                    else git.artdeell.mojo.input.cursor.CursorSettings.reset(requireContext(), shape);
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private void editHotspot(String shape) {
+        android.graphics.Bitmap image = git.artdeell.mojo.input.cursor.CursorSettings.load(requireContext(), shape);
+        if (image == null) { android.widget.Toast.makeText(requireContext(), R.string.cursor_choose_first, android.widget.Toast.LENGTH_LONG).show(); return; }
+        git.artdeell.mojo.input.cursor.HotspotView preview = new git.artdeell.mojo.input.cursor.HotspotView(requireContext(), image,
+                git.artdeell.mojo.input.cursor.CursorSettings.hotspot(shape, "x"), git.artdeell.mojo.input.cursor.CursorSettings.hotspot(shape, "y"));
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setTitle(R.string.cursor_hotspot_help).setView(preview)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> git.artdeell.mojo.input.cursor.CursorSettings.setHotspot(shape, preview.getHotX(), preview.getHotY()))
+                .setNegativeButton(android.R.string.cancel, null).setOnDismissListener(dialog -> image.recycle()).show();
+    }
     @Override
     public void onCreatePreferences(Bundle b, String str) {
         // Get values
@@ -27,6 +63,11 @@ public class LauncherPreferenceControlFragment extends LauncherPreferenceFragmen
 
         //Triggers a write for some reason which resets the value
         addPreferencesFromResource(R.xml.pref_control);
+        if (b != null) pendingCursorShape = b.getString("pending_cursor_shape");
+        for (String shape : git.artdeell.mojo.input.cursor.CursorSettings.SHAPES) {
+            androidx.preference.Preference preference = requirePreference("cursor_" + shape);
+            preference.setOnPreferenceClickListener(p -> { configureCursor(shape, p.getTitle()); return true; });
+        }
 
         CustomSeekBarPreference seek2 = requirePreference("timeLongPressTrigger",
                 CustomSeekBarPreference.class);

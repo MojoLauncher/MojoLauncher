@@ -2,6 +2,9 @@ package git.artdeell.mojo.game;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Bitmap;
+import git.artdeell.mojo.input.cursor.CursorSettings;
+import git.artdeell.mojo.prefs.LauncherPreferences;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -23,6 +26,9 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
     private final Paint customCursorPaint = new Paint();
     private final Drawable cursorDrawable;
     private boolean noDraw = false;
+    private boolean systemMouse = false;
+    private Bitmap customImage;
+    private String customShape;
     private float mouseScale = 1f;
 
     public GameCursorView(Context context, AttributeSet attrs, int defStyleAttr) {
@@ -42,18 +48,23 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
         cursorDrawable = ContextCompat.getDrawable(context, R.drawable.ic_mouse_pointer);
         assert cursorDrawable != null;
         cursorDrawable.setBounds(0, 0, 36, 54);
+        customShape = LauncherPreferences.DEFAULT_PREF.getString("cursor_manual_shape", "default");
+        customImage = CursorSettings.load(context, customShape);
     }
 
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
-        if (noDraw) return;
+        if (noDraw || systemMouse) return;
         // Scale coordinates back to the full unresized screen size
         int dx = (int) (Platform.cursorX * ((GameView)getParent()).cursorRatioX);
         int dy = (int) (Platform.cursorY * ((GameView)getParent()).cursorRatioY);
         canvas.translate(dx, dy);
         PlatformCursor cursor = Platform.getCursor();
         canvas.scale(mouseScale, mouseScale);
-        if (cursor == null) {
+        if (customImage != null) {
+            canvas.drawBitmap(customImage, -CursorSettings.hotspot(customShape, "x") * customImage.getWidth(),
+                    -CursorSettings.hotspot(customShape, "y") * customImage.getHeight(), customCursorPaint);
+        } else if (cursor == null) {
             cursorDrawable.draw(canvas);
         } else {
             canvas.drawBitmap(cursor.bitmap, -cursor.hotX, -cursor.hotY, customCursorPaint);
@@ -75,6 +86,8 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
         noDraw = isGrabbing;
         invalidate();
     }
+
+    public void setSystemMouseMode(boolean enabled) { systemMouse = enabled; invalidate(); }
 
     public void setCursorScale(float scale) {
         this.mouseScale = scale;

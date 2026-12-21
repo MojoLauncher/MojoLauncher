@@ -65,3 +65,7 @@ Drag the existing game-menu button to reposition it. Its menu provides quick set
 ### Investigating low or unstable FPS
 
 The FPS overlay counts submitted EGL frames (GLFW and SDL) and cannot improve FPS or measure physical presentation. If it says unavailable, the selected renderer may use another path. Compare the same profile and world with the counter off and on. Try a lower **Video → Resolution scaler**, reduce Minecraft render distance and disable shaders while testing. High-refresh requests and sustained performance are device-dependent and are not guaranteed boosts. Keep the renderer, mods, RAM, and game FPS limit the same when comparing versions. If the issue persists, include the device/GPU, Minecraft version, renderer, resolution percentage, surface setting, allocated RAM, mods and launcher log.
+
+### Mouse controls
+
+Controls settings include optional physical-mouse mode and PNG cursor images with editable hotspots for Default, Hand, Text, Crosshair and Up/Down. Choose the active image manually in **Virtual pointer shape**; the current GLFW backend does not yet report standard shape changes, so automatic switching is not supported. The game must be restarted to apply cursor images. Physical-mouse mode uses the Android pointer in menus when a non-virtual mouse is connected and returns to relative capture when the game grabs the mouse; device behavior has not been verified on hardware.

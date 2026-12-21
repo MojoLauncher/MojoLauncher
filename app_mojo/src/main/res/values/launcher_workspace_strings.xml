@@ -161,4 +161,23 @@
     <string name="renderer_proton_unavailable">Proton was removed. Select another renderer in this profile.</string>
     <string name="renderer_rustgl">Rust gl [experimental]</string>
     <string name="renderer_mobileglues">MobileGlues (experimental)</string>
+    <string name="physical_mouse_title">Physical mouse</string>
+    <string name="physical_mouse_summary">Use the Android pointer in menus when a physical mouse is connected. In-game mouse capture is still used for camera control. Restart the game after changing.</string>
+    <string name="cursor_manual_title">Virtual pointer shape</string>
+    <string name="cursor_manual_summary">Choose the active pointer manually. Automatic shape changes are not supported by the current game backend.</string>
+    <string name="cursor_default_title">Virtual mouse pointer (Default)</string>
+    <string name="cursor_hand_title">Virtual mouse pointer (Hand)</string>
+    <string name="cursor_text_title">Virtual mouse pointer (Text cursor)</string>
+    <string name="cursor_crosshair_title">Virtual mouse pointer (Crosshair)</string>
+    <string name="cursor_vertical_title">Virtual mouse pointer (Up/Down)</string>
+    <string name="cursor_configure_summary">Choose a PNG, set its hotspot, or reset. Choose this shape above to use it.</string>
+    <string name="cursor_choose_image">Choose PNG image</string>
+    <string name="cursor_set_hotspot">Set hotspot</string>
+    <string name="cursor_reset">Reset image</string>
+    <string name="cursor_hotspot_help">Tap the image to set the click point.</string>
+    <string name="cursor_choose_first">Choose a PNG for this pointer first.</string>
+    <string name="cursor_import_error">Could not load cursor. Choose a PNG up to 256 × 256 pixels.</string>
+    <string name="cursor_import_done">Cursor image saved. Restart the game to apply it.</string>
+    <string-array name="orbit_cursor_names"><item>Default</item><item>Hand</item><item>Text cursor</item><item>Crosshair</item><item>Up/Down</item></string-array>
+    <string-array name="orbit_cursor_values"><item>default</item><item>hand</item><item>text</item><item>crosshair</item><item>vertical</item></string-array>
 </resources>

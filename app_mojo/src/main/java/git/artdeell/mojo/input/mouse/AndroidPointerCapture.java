@@ -26,6 +26,19 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
 
     private int mInputDeviceIdentifier;
     private boolean mDeviceSupportsRelativeAxis;
+    private boolean mSystemMouseMode;
+
+    public void setSystemMouseMode(boolean enabled) {
+        mSystemMouseMode = enabled;
+        updateCapture();
+    }
+    public void updateCapture() {
+        if (mSystemMouseMode && !Platform.isGrabbing()) {
+            if (mHostView.hasPointerCapture()) mHostView.releasePointerCapture();
+        } else if (mHostView.hasWindowFocus() && mHostView.hasFocus()) {
+            mHostView.requestPointerCapture();
+        }
+    }
 
     public AndroidPointerCapture(View touchpad, View hostView) {
         this.mTouchpadView = touchpad;
@@ -40,6 +53,7 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
     }
 
     public void handleAutomaticCapture() {
+        if(mSystemMouseMode && !Platform.isGrabbing()) return;
         if(mHostView.hasPointerCapture()) return;
         if(!mHostView.hasWindowFocus()) return;
         if(!mHostView.hasFocus()) {
@@ -153,10 +167,11 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
     public void onWindowFocusChanged(boolean hasWindowFocus) {
         if(!hasWindowFocus) return;
         if(!mHostView.hasFocus()) mHostView.requestFocus();
-        else mHostView.requestPointerCapture();
+        else updateCapture();
     }
 
     public void detach() {
+        if (mHostView.hasPointerCapture()) mHostView.releasePointerCapture();
         mHostView.setOnCapturedPointerListener(null);
         mHostView.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
         mHostView.setOnFocusChangeListener(null);
@@ -165,7 +180,7 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
     @Override
     public void onFocusChange(View v, boolean hasFocus) {
         if(v != mHostView) return;
-        if(hasFocus && mHostView.hasWindowFocus()) mHostView.requestPointerCapture();
+        if(hasFocus && mHostView.hasWindowFocus()) updateCapture();
         if(!hasFocus) mHostView.releasePointerCapture();
     }
 }

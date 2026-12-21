@@ -83,6 +83,17 @@
     <PreferenceCategory
         android:title="@string/preference_category_virtual_mouse">
 
+        <SwitchPreferenceCompat android:key="physical_mouse" android:defaultValue="false"
+            android:title="@string/physical_mouse_title" android:summary="@string/physical_mouse_summary" />
+        <ListPreference android:key="cursor_manual_shape" android:defaultValue="default"
+            android:title="@string/cursor_manual_title" android:summary="@string/cursor_manual_summary"
+            android:entries="@array/orbit_cursor_names" android:entryValues="@array/orbit_cursor_values" />
+        <Preference android:key="cursor_default" android:title="@string/cursor_default_title" android:summary="@string/cursor_configure_summary" />
+        <Preference android:key="cursor_hand" android:title="@string/cursor_hand_title" android:summary="@string/cursor_configure_summary" />
+        <Preference android:key="cursor_text" android:title="@string/cursor_text_title" android:summary="@string/cursor_configure_summary" />
+        <Preference android:key="cursor_crosshair" android:title="@string/cursor_crosshair_title" android:summary="@string/cursor_configure_summary" />
+        <Preference android:key="cursor_vertical" android:title="@string/cursor_vertical_title" android:summary="@string/cursor_configure_summary" />
+
         <git.artdeell.mojo.prefs.CustomSeekBarPreference
             android:key="mousescale"
             android:summary="@string/mcl_setting_subtitle_mousescale"
