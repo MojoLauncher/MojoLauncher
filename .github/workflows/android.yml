@@ -192,3 +192,42 @@ jobs:
           The full APK includes a runtime; the no-runtime APK requires a separately installed runtime. Both use the existing debug application ID and debug signing key; they are not production-signed. Back up game data before updating. If installation reports a signature or version conflict, do not uninstall the existing app to work around it.
           NOTES
           gh release create orbit-v1.0.2 Orbit-Launcher-1.0.2-full.apk Orbit-Launcher-1.0.2-noruntime.apk SHA256SUMS-1.0.2.txt --target "$GITHUB_SHA" --title "Orbit Launcher 1.0.2" --notes-file release-notes.txt --latest
+
+  replace-authorized-102-rustgl:
+    name: Replace authorized 1.0.2 APKs with built-in RustGL
+    needs: build
+    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher' && startsWith(github.event.head_commit.message, 'Re-release Orbit 1.0.2 with built-in RustGL')
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-debug
+          path: full
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-debug-noruntime
+          path: noruntime
+      - name: Replace explicitly authorized 1.0.2 release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view orbit-v1.0.2 --json isPrerelease --jq .isPrerelease)" = false
+          test "$(gh release view orbit-v1.0.2 --json isDraft --jq .isDraft)" = false
+          cp full/app_mojo-full-debug.apk Orbit-Launcher-1.0.2-full.apk
+          cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-1.0.2-noruntime.apk
+          sha256sum Orbit-Launcher-1.0.2-*.apk > SHA256SUMS-1.0.2.txt
+          cat > release-notes.txt <<NOTES
+          Orbit Launcher 1.0.2 re-release with **Rust gl [experimental] built in**. No separate RustGL APK is required; select Rust gl in Video settings or a profile on a device with GLES 3.
+
+          APK build source commit: $GITHUB_SHA. The original 1.0.2 tag is retained at its original commit; these replacement APKs are built from the commit above, not the original tag's source archive.
+
+          RustGL is experimental and has not been tested in gameplay on a physical device; GPU and Minecraft compatibility are not guaranteed. Its upstream notice says the renderer is used with its author's permission and does not grant a general public license; see the notices included in the app. Installed Zalith/FCL-style renderer plugins are also supported, but compatibility is not guaranteed. Proton has been removed.
+
+          The full APK includes a runtime; the no-runtime APK requires a separately installed runtime. Both use the existing debug application ID and debug signing key, not production signing. Back up game data before updating. If installation reports a signature or version conflict, do not uninstall the existing app to work around it.
+          NOTES
+          gh release upload orbit-v1.0.2 Orbit-Launcher-1.0.2-full.apk Orbit-Launcher-1.0.2-noruntime.apk SHA256SUMS-1.0.2.txt --clobber
+          gh release edit orbit-v1.0.2 --title 'Orbit Launcher 1.0.2' --notes-file release-notes.txt --latest
