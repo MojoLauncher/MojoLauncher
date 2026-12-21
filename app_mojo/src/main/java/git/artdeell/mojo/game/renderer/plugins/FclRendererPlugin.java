@@ -32,7 +32,7 @@ public final class FclRendererPlugin implements RenderSpec {
         // Match both the official package and its renderer library; keep all other
         // installed plugins' own labels unchanged.
         return RUSTGL_PACKAGE.equals(packageName) && "librustgl.so".equals(gl)
-                ? "Rust gl [experimental]" : fallback;
+                ? "Rust gl [experimental] (installed plugin)" : fallback;
     }
     private final String packageName, title, libraryDir, gl, egl;
     private final boolean pluginEgl, forceGles;

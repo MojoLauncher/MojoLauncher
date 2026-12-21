@@ -53,6 +53,18 @@ public abstract class BundledRenderSpec implements RenderSpec {
             return false;
         }
     }
+    public static final class RustGl extends BundledRenderSpec {
+        @Override public String name() { return "Rust gl [experimental]"; }
+        @Override public String tag() { return "orbit_rustgl"; }
+        @Override public int displayName() { return R.string.renderer_rustgl; }
+        @Override protected String nativeName() { return "librustgl.so"; }
+        @Override protected boolean hasOwnEgl() { return true; }
+        @Override public void setupEnvironment(Context context, Map<String, String> env) {
+            super.setupEnvironment(context, env);
+            env.put("RENDERER_BACKEND", "gles");
+            env.put("RENDERER_SPOOF_GL", "1");
+        }
+    }
     public static final class MobileGlues extends BundledRenderSpec {
         @Override public String name() { return "MobileGlues (experimental)"; }
         @Override public String tag() { return "orbit_mobileglues"; }

@@ -52,7 +52,7 @@ jobs:
       - name: Inspect bundled renderer dependencies
         run: |
           set -euo pipefail
-          for lib in app_mojo/build/orbit-renderers/jniLibs/arm64-v8a/libmobileglues.so; do
+          for lib in app_mojo/build/orbit-renderers/jniLibs/arm64-v8a/lib{mobileglues,rustgl}.so; do
             dependencies=$(readelf -d "$lib" | grep NEEDED | tr '\n' ' ' || true)
             echo "::notice title=Native renderer dependencies::$(basename "$lib"): $dependencies"
             if readelf -d "$lib" | grep -q 'libc++_shared.so'; then
@@ -86,6 +86,9 @@ jobs:
           build_tools="$ANDROID_HOME/build-tools/36.0.0"
           for apk in app_mojo/build/outputs/apk/{full/debug/app_mojo-full-debug,noruntime/debug/app_mojo-noruntime-debug}.apk; do
             unzip -tq "$apk"
+            for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+              unzip -l "$apk" | grep -q "lib/$abi/librustgl.so" || { echo "Missing RustGL for $abi" >&2; exit 1; }
+            done
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libmobileglues.so' || { echo 'Missing arm64 MobileGlues renderer' >&2; exit 1; }
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libltw.so' || { echo 'Missing arm64 OpenLTW renderer' >&2; exit 1; }
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libgl4es_114.so' || { echo 'Missing arm64 GL4ES renderer' >&2; exit 1; }

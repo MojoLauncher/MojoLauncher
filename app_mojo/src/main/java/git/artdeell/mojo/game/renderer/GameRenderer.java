@@ -84,6 +84,7 @@ public class GameRenderer {
             case ZINK_RENDERER: return new MesaRenderSpec.ZinkRenderSpec();
             case FREEDRENO_RENDERER: return new MesaRenderSpec.FreedrenoRenderSpec();
             case MESA_RENDERER: return new MesaRenderSpec();
+            case "orbit_rustgl": return new BundledRenderSpec.RustGl();
             case "orbit_mobileglues": return new BundledRenderSpec.MobileGlues();
             default:
                 Log.e(TAG, "Unknown renderer " + renderer);

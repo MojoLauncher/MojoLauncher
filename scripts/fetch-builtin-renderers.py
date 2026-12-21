@@ -11,6 +11,10 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'app_mojo/build/orbit-renderers/jniLibs'
 ASSETS = [
+    ('https://github.com/kushaladhikari982648-lgtm/RustGL/releases/download/v0.3.0-gurkha.17/rustgl-32bit-0.3.0-gurkha.17.apk',
+     'eae4f4f3dac313b3fc61c760afdad6b330a6b2f0f8cfc0ccfa7776a33bf2f89d', 'librustgl.so', {'armeabi-v7a', 'x86'}),
+    ('https://github.com/kushaladhikari982648-lgtm/RustGL/releases/download/v0.3.0-gurkha.17/rustgl-64bit-0.3.0-gurkha.17.apk',
+     'eadb82e23b7728bf3ce2dfb16f0045298dda5c0eb09925362216345a9d480f83', 'librustgl.so', {'arm64-v8a', 'x86_64'}),
     ('https://github.com/MobileGL-Dev/MobileGlues-release/releases/download/V2.0.1.1/MobileGlues_2.0.1.1.apk',
      '63dce6e928b4089f3efcac972bd930efe508fa7ea9ca8ead5d6900bcbd6f76a0', 'libmobileglues.so', {'arm64-v8a'}),
 ]

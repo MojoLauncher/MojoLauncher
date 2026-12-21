@@ -2,10 +2,6 @@ package git.artdeell.mojo.prefs.screens;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
-import android.content.Intent;
-import android.content.ActivityNotFoundException;
-import android.net.Uri;
-import android.widget.Toast;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -86,7 +82,7 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
             // explicitly selects a bundled renderer or renderer plugin here, apply it to this profile
             // too so a previously auto-saved LTW override cannot silently win.
             String id = (String) value;
-            if (id.equals("orbit_mobileglues") || id.startsWith(git.artdeell.mojo.game.renderer.plugins.FclRendererPlugin.PREFIX)) {
+            if (id.equals("orbit_mobileglues") || id.equals("orbit_rustgl") || id.startsWith(git.artdeell.mojo.game.renderer.plugins.FclRendererPlugin.PREFIX)) {
                 git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
                 if (instance != null) {
                     instance.renderer = id;
@@ -100,15 +96,6 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
             return true;
         });
 
-
-        requirePreference("get_rustgl").setOnPreferenceClickListener(pref -> {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/kushaladhikari982648-lgtm/RustGL/releases/latest")));
-            } catch (ActivityNotFoundException e) {
-                Toast.makeText(requireContext(), R.string.rustgl_no_browser, Toast.LENGTH_LONG).show();
-            }
-            return true;
-        });
 
         Preference drivers = requirePreference("manageDrivers");
         drivers.setOnPreferenceClickListener(pref -> {

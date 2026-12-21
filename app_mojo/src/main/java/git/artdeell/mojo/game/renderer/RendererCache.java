@@ -41,7 +41,7 @@ public class RendererCache {
         Resources resources = context.getResources();
         // This is the list that controls em all!
         String[] renderers = {
-                GL4ES_RENDERER, LTW_RENDERER, "orbit_mobileglues", ZINK_RENDERER, FREEDRENO_RENDERER, MESA_RENDERER
+                GL4ES_RENDERER, LTW_RENDERER, "orbit_mobileglues", "orbit_rustgl", ZINK_RENDERER, FREEDRENO_RENDERER, MESA_RENDERER
         };
         ArrayList<String> rendererIds = new ArrayList<>(renderers.length);
         ArrayList<String> rendererNames = new ArrayList<>(rendererIds);
