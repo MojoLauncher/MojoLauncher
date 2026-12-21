@@ -19,4 +19,4 @@ class Release102Test(unittest.TestCase):
         self.assertIn('gh release upload orbit-v1.0.2', replacement)
         self.assertIn('--clobber', replacement)
         self.assertIn('APK build source commit: $GITHUB_SHA', replacement)
-        self.assertIn("versionName='1\\.0\\.2(-noruntime)?'", workflow)
+        self.assertIn('Unexpected version: $actual', workflow)

@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: orbit-${{ github.event_name == 'push' && 'nightly' || github.run_id }}
+  group: orbit-${{ github.event_name == 'push' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -93,7 +93,10 @@ jobs:
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libltw.so' || { echo 'Missing arm64 OpenLTW renderer' >&2; exit 1; }
             unzip -l "$apk" | grep -q 'lib/arm64-v8a/libgl4es_114.so' || { echo 'Missing arm64 GL4ES renderer' >&2; exit 1; }
             "$build_tools/apksigner" verify --verbose --print-certs "$apk"
-            "$build_tools/aapt" dump badging "$apk" | grep -Eq "versionName='1\.0\.2(-noruntime)?'" || { echo 'Incorrect version name' >&2; exit 1; }
+            version=$(sed -nE 's/^[[:space:]]*versionName "([0-9]+\.[0-9]+\.[0-9]+)"/\1/p' app_mojo/build.gradle | head -n 1)
+            test -n "$version" || { echo 'Missing app version' >&2; exit 1; }
+            actual=$("$build_tools/aapt" dump badging "$apk" | sed -n "1s/.*versionName='\([^']*\)'.*/\1/p")
+            case "$actual" in "$version"|"$version-noruntime") ;; *) echo "Unexpected version: $actual" >&2; exit 1 ;; esac
             sha256sum "$apk"
           done
       - name: Enable emulator hardware acceleration
@@ -125,12 +128,20 @@ jobs:
   publish-nightly:
     name: Update nightly pre-release
     needs: build
-    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && startsWith(github.ref, 'refs/heads/')
+    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher'
     runs-on: ubuntu-22.04
     permissions:
       contents: write
     timeout-minutes: 360
     steps:
+      - name: Check out full history for stable ancestry
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify latest stable release is included
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/verify-nightly-base.sh
       - name: Download full APK
         uses: actions/download-artifact@v4
         with:
@@ -147,17 +158,30 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          cp full/app_mojo-full-debug.apk Orbit-Launcher-1.0.2-nightly-full.apk
-          cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-1.0.2-nightly-noruntime.apk
-          printf 'Test build from commit %s on branch %s.\n\nDebug-signed and not a stable release. Proton has been removed; select another renderer if your profile still uses it. Back up your game data before testing. The nightly tag remains at the first build; this commit identifies the APKs.\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" > nightly-notes.txt
+          # Recheck immediately before upload in case the stable release or tip changed.
+          guard_env=$(mktemp)
+          GITHUB_ENV="$guard_env" bash scripts/verify-nightly-base.sh
+          STABLE_TAG=$(sed -n 's/^STABLE_TAG=//p' "$guard_env")
+          STABLE_SOURCE=$(sed -n 's/^STABLE_SOURCE=//p' "$guard_env")
+          rm "$guard_env"
+          cp full/app_mojo-full-debug.apk Orbit-Launcher-nightly-full.apk
+          cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-nightly-noruntime.apk
+          printf 'Test build from commit %s on branch %s.\n\nIncludes latest stable release %s (source %s) plus subsequent changes. These APKs are debug-signed test builds, not production-signed. Back up game data before testing. The nightly tag remains at the first build; this commit identifies the APKs.\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$STABLE_TAG" "$STABLE_SOURCE" > nightly-notes.txt
           if gh release view nightly-orbit >/dev/null 2>&1; then
             test "$(gh release view nightly-orbit --json isPrerelease --jq .isPrerelease)" = true
-            gh release upload nightly-orbit Orbit-Launcher-1.0.2-nightly-full.apk Orbit-Launcher-1.0.2-nightly-noruntime.apk --clobber
-            gh release edit nightly-orbit --prerelease --title "Orbit Launcher 1.0.2 Nightly" --notes-file nightly-notes.txt
+            gh release upload nightly-orbit Orbit-Launcher-nightly-full.apk Orbit-Launcher-nightly-noruntime.apk --clobber
+            gh release edit nightly-orbit --prerelease --title "Orbit Launcher Nightly" --notes-file nightly-notes.txt
           else
-            gh release create nightly-orbit Orbit-Launcher-1.0.2-nightly-full.apk Orbit-Launcher-1.0.2-nightly-noruntime.apk \
-              --target "$GITHUB_SHA" --prerelease --title "Orbit Launcher 1.0.2 Nightly" --notes-file nightly-notes.txt
+            gh release create nightly-orbit Orbit-Launcher-nightly-full.apk Orbit-Launcher-nightly-noruntime.apk \
+              --target "$GITHUB_SHA" --prerelease --title "Orbit Launcher Nightly" --notes-file nightly-notes.txt
           fi
+          # Delete only previously generated versioned nightly APKs after the new
+          # files have uploaded successfully; never touch stable release assets.
+          while IFS= read -r old; do
+            if [[ "$old" =~ ^Orbit-Launcher-[0-9]+\.[0-9]+\.[0-9]+-nightly-(full|noruntime)\.apk$ ]]; then
+              gh release delete-asset nightly-orbit "$old" --yes
+            fi
+          done < <(gh release view nightly-orbit --json assets --jq '.assets[].name')
 
   publish-authorized-102:
     name: Publish authorized version 1.0.2
