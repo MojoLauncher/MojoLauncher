@@ -32,10 +32,13 @@ def find(name, *, scroll=False):
             if len(bounds) == 4 and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
                 return item
         if scroll:
-            size = re.search(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))
-            if size:
-                w, h = map(int, size.groups())
-                adb('shell', 'input', 'swipe', str(w//2), str(h*8//10), str(w//2), str(h*3//10), '300')
+            # wm size is in the display's natural orientation; hierarchy bounds
+            # are in the current (landscape) coordinates actually used by input.
+            screen = next((n for n in root.iter() if n.get('bounds')), None)
+            coords = [int(x) for x in re.findall(r'\d+', screen.get('bounds', ''))] if screen is not None else []
+            if len(coords) == 4:
+                w, h = coords[2], coords[3]
+                adb('shell', 'input', 'swipe', str(w*3//4), str(h*8//10), str(w*3//4), str(h*3//10), '300')
         time.sleep(1)
     raise RuntimeError(f'Account UI element not found: {name}')
 
