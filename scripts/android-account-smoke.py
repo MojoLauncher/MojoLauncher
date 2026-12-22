@@ -39,14 +39,30 @@ def find(name, *, scroll=False):
         time.sleep(1)
     raise RuntimeError(f'Account UI element not found: {name}')
 
-root = tree()
-if node(root, 'button_microsoft_authentication') is None:
-    tap(find('account_item'))
-find('button_microsoft_authentication')
-find('button_elyby_authentication')
-tap(find('button_local_authentication', scroll=True))
-find('login_edit_email')
-find('login_button', scroll=True)
-tap(find('login_back', scroll=True))
-find('button_microsoft_authentication')
-print('Account selection, offline form, and return navigation passed; online login not exercised.')
+def main():
+    root = tree()
+    if node(root, 'button_microsoft_authentication') is None:
+        tap(find('account_item'))
+    find('button_microsoft_authentication')
+    find('button_elyby_authentication')
+    tap(find('button_local_authentication', scroll=True))
+    find('login_edit_email')
+    find('login_button', scroll=True)
+    tap(find('login_back', scroll=True))
+    find('button_microsoft_authentication')
+    print('Account selection, offline form, and return navigation passed; online login not exercised.')
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as exc:
+        detail = str(exc)
+        try:
+            current = tree()
+            elements = [(n.get('resource-id'), n.get('text'), n.get('bounds')) for n in current.iter()
+                        if n.get('resource-id') or n.get('text')]
+            detail += ' | visible UI: ' + repr(elements[:60])
+        except Exception as dump_error:
+            detail += ' | UI dump failed: ' + str(dump_error)
+        print('::error title=Account navigation::' + detail.replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D'), flush=True)
+        raise
