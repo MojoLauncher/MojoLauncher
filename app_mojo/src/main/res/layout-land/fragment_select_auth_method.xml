@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/background_app" android:fillViewport="true" android:clipToPadding="false" android:padding="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="4" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginEnd="10dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/orbit_auth_hero" android:padding="20dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/orbit_account_kicker" android:textColor="#ACBFDC" android:textSize="10sp" android:fontFamily="sans-serif-medium" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:text="@string/orbit_account_title" android:textColor="#F5F7FC" android:textSize="24sp" android:fontFamily="sans-serif-medium" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="@string/orbit_account_intro" android:textColor="#C0C9D8" android:textSize="13sp" />
+        </LinearLayout>        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="6" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/launcher_workspace_card" android:padding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="@string/orbit_account_choose" android:textColor="#F4F5F7" android:textSize="20sp" android:fontFamily="sans-serif-medium" />
+                <Button android:id="@+id/account_back" android:layout_width="wrap_content" android:layout_height="40dp"
+                    android:background="@drawable/orbit_auth_choice" android:backgroundTint="@null" android:text="@string/orbit_account_back" android:textColor="#E7EBF4" android:textAllCaps="false" android:paddingHorizontal="14dp" />
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:layout_marginBottom="8dp"
+                android:text="@string/orbit_account_hint" android:textColor="#AEB9CA" android:textSize="12sp" />
+            <Button android:id="@+id/button_microsoft_authentication" android:layout_width="match_parent" android:layout_height="48dp"
+                android:layout_marginTop="4dp" android:background="@drawable/orbit_auth_choice" android:backgroundTint="@null"
+                android:gravity="center_vertical|start" android:paddingHorizontal="16dp"
+                android:text="@string/auth_select_microsoft" android:textAllCaps="false" android:textColor="#F4F7FD" android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="16dp" android:paddingEnd="8dp" android:paddingTop="2dp" android:paddingBottom="3dp"
+                android:text="@string/orbit_account_microsoft_note" android:textColor="#B2BECF" android:textSize="11sp" />
+            <Button android:id="@+id/button_elyby_authentication" android:layout_width="match_parent" android:layout_height="48dp"
+                android:layout_marginTop="4dp" android:background="@drawable/orbit_auth_choice" android:backgroundTint="@null"
+                android:gravity="center_vertical|start" android:paddingHorizontal="16dp"
+                android:text="@string/auth_select_elyby" android:textAllCaps="false" android:textColor="#F4F7FD" android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="16dp" android:paddingEnd="8dp" android:paddingTop="2dp" android:paddingBottom="3dp"
+                android:text="@string/orbit_account_ely_note" android:textColor="#B2BECF" android:textSize="11sp" />
+            <Button android:id="@+id/button_local_authentication" android:layout_width="match_parent" android:layout_height="48dp"
+                android:layout_marginTop="4dp" android:background="@drawable/orbit_auth_choice" android:backgroundTint="@null"
+                android:gravity="center_vertical|start" android:paddingHorizontal="16dp"
+                android:text="@string/auth_select_local" android:textAllCaps="false" android:textColor="#F4F7FD" android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="16dp" android:paddingEnd="8dp" android:paddingTop="2dp" android:paddingBottom="3dp"
+                android:text="@string/orbit_account_local_note" android:textColor="#B2BECF" android:textSize="11sp" />
+        </LinearLayout>        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

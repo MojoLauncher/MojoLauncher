@@ -27,8 +27,8 @@ jobs:
         with:
           repo: MojoLauncher/LTW
           workflow: android.yml
-          branch: master
-          workflow_conclusion: success
+          # Latest successful LTW master build verified at renderer audit.
+          run_id: 47639049501
           name: output-aar
           path: app_mojo/libs
       - name: Get Mesa

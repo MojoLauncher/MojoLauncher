@@ -51,6 +51,8 @@ adb uninstall "$pkg" >/dev/null 2>&1 || true
 adb install "$full"
 adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
 launch_and_check
+phase=account-navigation
+python3 scripts/android-account-smoke.py
 adb shell am force-stop "$pkg"
 # Verify both nightly flavours can update each other without a signature/version error.
 phase=update-to-noruntime

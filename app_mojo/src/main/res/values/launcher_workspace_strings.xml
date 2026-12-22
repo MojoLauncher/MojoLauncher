@@ -180,4 +180,17 @@
     <string name="cursor_import_done">Cursor image saved. Restart the game to apply it.</string>
     <string-array name="orbit_cursor_names"><item>Default</item><item>Hand</item><item>Text cursor</item><item>Crosshair</item><item>Up/Down</item></string-array>
     <string-array name="orbit_cursor_values"><item>default</item><item>hand</item><item>text</item><item>crosshair</item><item>vertical</item></string-array>
+    <string name="orbit_account_kicker">O R B I T  /  A C C O U N T S</string>
+    <string name="orbit_account_title">Your worlds, your way.</string>
+    <string name="orbit_account_intro">Choose how you want to play. You can switch accounts from the launcher at any time.</string>
+    <string name="orbit_account_choose">Add an account</string>
+    <string name="orbit_account_hint">Choose a sign-in method to continue.</string>
+    <string name="orbit_account_microsoft_note">Sign in with your Microsoft account.</string>
+    <string name="orbit_account_ely_note">Sign in through Ely.by.</string>
+    <string name="orbit_account_local_note">Play offline with a local username.</string>
+    <string name="orbit_account_back">Back</string>
+    <string name="orbit_account_offline_title">Create a local account</string>
+    <string name="orbit_account_offline_note">Choose a username for offline play. Online servers may require an authenticated account.</string>
+    <string name="orbit_account_username_hint">3–16 letters, numbers or underscores</string>
+    <string name="orbit_account_create">Continue offline</string>
 </resources>

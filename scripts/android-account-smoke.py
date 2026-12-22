@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Exercise account navigation on the disposable Android CI emulator (no credentials)."""
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+PKG = 'git.artdeell.mjlaunch.debug'
+
+def adb(*args):
+    return subprocess.check_output(['adb', *args], text=True, timeout=40)
+
+def tree():
+    adb('shell', 'uiautomator', 'dump', '/sdcard/orbit-window.xml')
+    return ET.fromstring(adb('exec-out', 'cat', '/sdcard/orbit-window.xml'))
+
+def node(root, name):
+    return next((n for n in root.iter() if n.get('resource-id') == f'{PKG}:id/{name}'), None)
+
+def tap(n):
+    coords = [int(x) for x in re.findall(r'\d+', n.get('bounds', ''))]
+    if len(coords) != 4 or coords[2] <= coords[0] or coords[3] <= coords[1]:
+        raise RuntimeError(f'Invalid button bounds: {n.attrib}')
+    adb('shell', 'input', 'tap', str((coords[0]+coords[2])//2), str((coords[1]+coords[3])//2))
+
+def find(name, *, scroll=False):
+    for attempt in range(5):
+        root = tree()
+        item = node(root, name)
+        if item is not None:
+            bounds = [int(x) for x in re.findall(r'\d+', item.get('bounds', ''))]
+            if len(bounds) == 4 and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+                return item
+        if scroll:
+            size = re.search(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))
+            if size:
+                w, h = map(int, size.groups())
+                adb('shell', 'input', 'swipe', str(w//2), str(h*8//10), str(w//2), str(h*3//10), '300')
+        time.sleep(1)
+    raise RuntimeError(f'Account UI element not found: {name}')
+
+root = tree()
+if node(root, 'button_microsoft_authentication') is None:
+    tap(find('account_item'))
+find('button_microsoft_authentication')
+find('button_elyby_authentication')
+tap(find('button_local_authentication', scroll=True))
+find('login_edit_email')
+find('login_button', scroll=True)
+tap(find('login_back', scroll=True))
+find('button_microsoft_authentication')
+print('Account selection, offline form, and return navigation passed; online login not exercised.')
