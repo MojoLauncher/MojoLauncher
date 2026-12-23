@@ -24,7 +24,7 @@ def tap(n):
     adb('shell', 'input', 'tap', str((coords[0]+coords[2])//2), str((coords[1]+coords[3])//2))
 
 def find(name, *, scroll=False):
-    for attempt in range(5):
+    for attempt in range(10):
         root = tree()
         # Emulator home occasionally ANRs under CI load after an orientation
         # change. Dismiss only that unrelated system dialog, never our app's.
@@ -33,6 +33,12 @@ def find(name, *, scroll=False):
             if close is not None:
                 tap(close)
                 time.sleep(1)
+                continue
+        if any(n.get('text') == "Process system isn't responding" for n in root.iter()):
+            wait = next((n for n in root.iter() if n.get('resource-id') == 'android:id/aerr_wait'), None)
+            if wait is not None:
+                tap(wait)
+                time.sleep(3)
                 continue
         item = node(root, name)
         if item is not None:
