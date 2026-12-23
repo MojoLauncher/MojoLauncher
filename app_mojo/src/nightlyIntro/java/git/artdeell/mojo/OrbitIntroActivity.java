@@ -28,6 +28,7 @@ public final class OrbitIntroActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Log.i("OrbitIntro", "ORBIT_INTRO_STARTED");
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
@@ -46,7 +47,7 @@ public final class OrbitIntroActivity extends Activity {
             settings.setAllowUniversalAccessFromFileURLs(false);
             webView.setWebChromeClient(new WebChromeClient() {
                 @Override public boolean onConsoleMessage(ConsoleMessage message) {
-                    if ("ORBIT_INTRO_LOGO_READY".equals(message.message())) Log.i("OrbitIntro", message.message());
+                    Log.i("OrbitIntro", "JS: " + message.message());
                     return true;
                 }
             });
@@ -60,12 +61,14 @@ public final class OrbitIntroActivity extends Activity {
                     return true; // Never navigate away from the local animation.
                 }
                 @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                    Log.e("OrbitIntro", "WebView error: " + error.getDescription());
                     if (request.isForMainFrame()) continueToLauncher();
                 }
             });
             setContentView(webView);
             webView.loadUrl("file:///android_asset/orbit_intro/index.html");
         } catch (RuntimeException e) {
+            Log.e("OrbitIntro", "Unable to initialize intro", e);
             // Missing/broken WebView must never prevent the launcher from starting.
             continueToLauncher();
         }

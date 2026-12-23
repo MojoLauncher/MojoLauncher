@@ -8,7 +8,7 @@ noruntime=app_mojo/build/outputs/apk/noruntime/debug/app_mojo-noruntime-debug.ap
 failure_logs() {
   local status=$? detail
   set +e
-  detail="$(adb shell dumpsys activity activities | grep -E 'ResumedActivity|topResumedActivity|git.artdeell' | tail -15; adb logcat -d -s MojoCrashReport:E AndroidRuntime:E | tail -60)"
+  detail="$(adb shell dumpsys activity activities | grep -E 'ResumedActivity|topResumedActivity|git.artdeell' | tail -15; adb logcat -d -s MojoCrashReport:E AndroidRuntime:E OrbitIntro:V | tail -60)"
   echo "--- launcher crash logs ---"
   echo "$detail"
   echo '--- activity state ---'
@@ -33,7 +33,7 @@ launch_and_check() {
     phase=check-nightly-intro
     local seen_intro=false
     for i in $(seq 1 5); do
-      if adb shell dumpsys activity activities | grep -qE 'mResumedActivity.*git.artdeell.mojo.OrbitIntroActivity|topResumedActivity.*git.artdeell.mojo.OrbitIntroActivity'; then
+      if adb logcat -d -s OrbitIntro:I | grep -q ORBIT_INTRO_STARTED; then
         seen_intro=true
         break
       fi
