@@ -10,13 +10,9 @@ const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
 const rand=i=>{let n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)};
 const stars=Array.from({length:95},(_,i)=>({x:rand(i+1)*W,y:rand(i+200)*H,r:rand(i+400)>.86?2:1,a:.15+rand(i+600)*.7}));
 logo.onload=()=>{
- // Remove only the flat background connected to the image edge, preserving dark logo details.
- const off=document.createElement('canvas');off.width=logo.naturalWidth;off.height=logo.naturalHeight;
- const o=off.getContext('2d',{willReadFrequently:true});o.drawImage(logo,0,0);const img=o.getImageData(0,0,off.width,off.height),d=img.data,w=off.width,h=off.height;
- const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0;const r=d[0],g=d[1],b=d[2];
- function add(p){if(p<0||p>=w*h||seen[p])return;seen[p]=1;let k=p*4;if(Math.abs(d[k]-r)+Math.abs(d[k+1]-g)+Math.abs(d[k+2]-b)<26)queue[tail++]=p}
- for(let i=0;i<w;i++){add(i);add((h-1)*w+i)}for(let y=0;y<h;y++){add(y*w);add(y*w+w-1)}
- while(head<tail){let p=queue[head++];d[p*4+3]=0;if(p%w)add(p-1);if(p%w<w-1)add(p+1);if(p>=w)add(p-w);if(p<(h-1)*w)add(p+w)}o.putImageData(img,0,0);logoCanvas=off;button.disabled=false;console.log('ORBIT_INTRO_LOGO_READY');draw(0);begin()
+ // The bundled image has its original background removed ahead of time.
+ // Do not read image pixels: Android WebView treats file assets as cross-origin.
+ logoCanvas=logo;button.disabled=false;console.log('ORBIT_INTRO_LOGO_READY');draw(0);begin()
 };logo.onerror=()=>{console.error('ORBIT_INTRO_LOGO_FAILED');button.textContent='Logo could not load'};logo.src='orbit-icon.png';
 function background(t){ctx.fillStyle='#040b10';ctx.fillRect(0,0,W,H);let glow=ctx.createRadialGradient(640,315,25,640,315,570);glow.addColorStop(0,'#113438');glow.addColorStop(.48,'#091a22');glow.addColorStop(1,'#03080d');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);for(let s of stars){ctx.globalAlpha=s.a*(.65+.35*Math.sin(t*1.4+s.x));ctx.fillStyle='#a7f8ef';ctx.fillRect(s.x,s.y,s.r,s.r)}ctx.globalAlpha=1}
 function ellipseArc(progress,alpha){if(progress<=0)return;ctx.save();ctx.translate(640,337);ctx.rotate(-.2);ctx.scale(1,.36);ctx.beginPath();ctx.arc(0,0,250,-Math.PI*.92,-Math.PI*.92+Math.PI*2*progress);ctx.strokeStyle=`rgba(121,255,238,${alpha})`;ctx.lineWidth=3;ctx.shadowColor='#65fff1';ctx.shadowBlur=22;ctx.stroke();ctx.restore()}

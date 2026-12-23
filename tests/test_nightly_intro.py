@@ -17,7 +17,8 @@ class NightlyIntroTest(unittest.TestCase):
     def test_local_logo_animation_and_safe_handoff(self):
         base = ROOT / 'app_mojo/src/nightlyIntro'
         html = (base / 'assets/orbit_intro/index.html').read_text()
-        self.assertEqual((base / 'assets/orbit_intro/orbit-icon.png').read_bytes(), (ROOT / 'branding/orbit-icon.png').read_bytes())
+        self.assertTrue((base / 'assets/orbit_intro/orbit-icon.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
+        self.assertNotIn('getImageData(', html)
         self.assertIn("console.log('ORBIT_INTRO_LOGO_READY');draw(0);begin()", html)
         self.assertIn('requestAnimationFrame(tick)', html)
         self.assertNotIn('https://', html)
