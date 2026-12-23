@@ -19,6 +19,7 @@
 // Defined in mojoexec so both the EGL and plugin libraries use its namespace.
 extern void *mojoexec_load_renderer_dependency(const char *path);
 extern void mojoexec_set_renderer_gl(void *handle);
+extern void mojoexec_set_prepared_renderer_gl(void *handle);
 
 // Plugin GL may be separate from EGL. Keep handles loaded for the life of the game process.
 static void* plugin_gl_handle = NULL;
@@ -68,6 +69,14 @@ JNIEXPORT jboolean JNICALL Java_git_artdeell_mojo_game_renderer_RendererNative_s
     (void)cls;
     plugin_gl_handle = open_plugin_library(env, path);
     mojoexec_set_renderer_gl(plugin_gl_handle);
+    return plugin_gl_handle != NULL;
+}
+// Acquire from MojoExec rather than independently dlopening the path. This
+// preserves the exact namespace and provider used by the EGL context.
+JNIEXPORT jboolean JNICALL Java_git_artdeell_mojo_game_renderer_RendererNative_usePreparedEglForGl(JNIEnv* env, jclass cls) {
+    (void)env; (void)cls;
+    plugin_gl_handle = mojoexec_acq_egl_handle();
+    mojoexec_set_prepared_renderer_gl(plugin_gl_handle);
     return plugin_gl_handle != NULL;
 }
 JNIEXPORT jstring JNICALL Java_git_artdeell_mojo_game_renderer_RendererNative_lastLoadError(JNIEnv* env, jclass cls) {

@@ -76,9 +76,30 @@ list(FIND _orbit_sdl_sources "${_orbit_sdl_egl}" _orbit_sdl_egl_index)
 if(_orbit_sdl_egl_index EQUAL -1)
     message(FATAL_ERROR "SDL EGL source changed; update renderer adapter")
 endif()
+# The pinned SDL Android loader otherwise replaces MojoExec's selected EGL
+# handle when an explicit path or SDL_OPENGL_LIBRARY hint is set. For a single
+# explicitly selected EGL+GL renderer, retain the prepared handle for both.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_orbit_sdl_egl}")
+file(READ "${_orbit_sdl_egl}" _orbit_sdl_egl_source)
+set(_orbit_sdl_gl_override "    if (path) {\n        opengl_dll_handle = SDL_LoadObject(path);\n    }")
+set(_orbit_sdl_egl_override "    if (egl_path) {\n        egl_dll_handle = SDL_LoadObject(egl_path);\n    }")
+foreach(_needle IN ITEMS _orbit_sdl_gl_override _orbit_sdl_egl_override)
+    string(FIND "${_orbit_sdl_egl_source}" "${${_needle}}" _found)
+    if(_found EQUAL -1)
+        message(FATAL_ERROR "SDL EGL library selection changed; update Orbit's prepared-renderer adapter")
+    endif()
+endforeach()
+string(REPLACE "${_orbit_sdl_gl_override}"
+    "    if (path && !mojoexec_use_prepared_renderer_for_sdl()) {\n        opengl_dll_handle = SDL_LoadObject(path);\n    }"
+    _orbit_sdl_egl_source "${_orbit_sdl_egl_source}")
+string(REPLACE "${_orbit_sdl_egl_override}"
+    "    if (egl_path && !mojoexec_use_prepared_renderer_for_sdl()) {\n        egl_dll_handle = SDL_LoadObject(egl_path);\n    }"
+    _orbit_sdl_egl_source "${_orbit_sdl_egl_source}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/orbit_patched_sdl_egl.c" "${_orbit_sdl_egl_source}")
 list(REMOVE_ITEM _orbit_sdl_sources "${_orbit_sdl_android_gl}" "${_orbit_sdl_egl}")
 set_property(TARGET SDL3-shared PROPERTY SOURCES "${_orbit_sdl_sources}")
 target_sources(SDL3-shared PRIVATE orbitfps/sdl_androidgl_counted.c renderer/sdl_egl_adapter.c)
+target_include_directories(SDL3-shared PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/sdl/src/video" "${CMAKE_CURRENT_SOURCE_DIR}/sdl/src")
 # SDL exports its own CMake targets; link to the built library file rather
 # than exporting the app-private orbitfps target with SDL.
 add_dependencies(SDL3-shared orbitfps)
