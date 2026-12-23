@@ -28,6 +28,28 @@ launch_and_check() {
   phase=launch
   adb logcat -c
   adb shell am start -W -n "$pkg/git.artdeell.mojo.TestStorageActivity"
+  # The opted-in nightly must show the intro, then continue automatically.
+  if [[ "${ORBIT_NIGHTLY_INTRO:-false}" == true ]]; then
+    phase=check-nightly-intro
+    local seen_intro=false
+    for i in $(seq 1 5); do
+      if adb shell dumpsys activity activities | grep -qE 'mResumedActivity.*git.artdeell.mojo.OrbitIntroActivity|topResumedActivity.*git.artdeell.mojo.OrbitIntroActivity'; then
+        seen_intro=true
+        break
+      fi
+      sleep 1
+    done
+    [[ "$seen_intro" == true ]] || { echo 'Nightly intro was not displayed' >&2; return 1; }
+    local logo_ready=false
+    for i in $(seq 1 8); do
+      if adb logcat -d -s OrbitIntro:I | grep -q ORBIT_INTRO_LOGO_READY; then
+        logo_ready=true
+        break
+      fi
+      sleep 1
+    done
+    [[ "$logo_ready" == true ]] || { echo 'Nightly intro logo did not load' >&2; return 1; }
+  fi
   # Allow asynchronous startup and fragment inflation to complete.
   local i
   for i in $(seq 1 30); do

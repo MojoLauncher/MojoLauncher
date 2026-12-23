@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orbit Launcher — Intro Preview</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03080d}canvas{display:block;width:100%;height:100%;object-fit:contain}</style></head><body><canvas id="screen" width="1280" height="720" aria-label="Orbit Launcher introduction"></canvas><button id="play" hidden></button>
+<script>
+const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d'),button=document.getElementById('play');
+const W=1280,H=720,DURATION=6,logo=new Image();let logoCanvas,playing=false,animation=0,start=0,audio;
+const shineCanvas=document.createElement('canvas');shineCanvas.width=512;shineCanvas.height=512;const shineCtx=shineCanvas.getContext('2d');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
+const rand=i=>{let n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)};
+const stars=Array.from({length:95},(_,i)=>({x:rand(i+1)*W,y:rand(i+200)*H,r:rand(i+400)>.86?2:1,a:.15+rand(i+600)*.7}));
+logo.onload=()=>{
+ // Remove only the flat background connected to the image edge, preserving dark logo details.
+ const off=document.createElement('canvas');off.width=logo.naturalWidth;off.height=logo.naturalHeight;
+ const o=off.getContext('2d',{willReadFrequently:true});o.drawImage(logo,0,0);const img=o.getImageData(0,0,off.width,off.height),d=img.data,w=off.width,h=off.height;
+ const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0;const r=d[0],g=d[1],b=d[2];
+ function add(p){if(p<0||p>=w*h||seen[p])return;seen[p]=1;let k=p*4;if(Math.abs(d[k]-r)+Math.abs(d[k+1]-g)+Math.abs(d[k+2]-b)<26)queue[tail++]=p}
+ for(let i=0;i<w;i++){add(i);add((h-1)*w+i)}for(let y=0;y<h;y++){add(y*w);add(y*w+w-1)}
+ while(head<tail){let p=queue[head++];d[p*4+3]=0;if(p%w)add(p-1);if(p%w<w-1)add(p+1);if(p>=w)add(p-w);if(p<(h-1)*w)add(p+w)}o.putImageData(img,0,0);logoCanvas=off;button.disabled=false;console.log('ORBIT_INTRO_LOGO_READY');draw(0);begin()
+};logo.onerror=()=>{button.textContent='Logo could not load'};logo.src='orbit-icon.png';
+function background(t){ctx.fillStyle='#040b10';ctx.fillRect(0,0,W,H);let glow=ctx.createRadialGradient(640,315,25,640,315,570);glow.addColorStop(0,'#113438');glow.addColorStop(.48,'#091a22');glow.addColorStop(1,'#03080d');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);for(let s of stars){ctx.globalAlpha=s.a*(.65+.35*Math.sin(t*1.4+s.x));ctx.fillStyle='#a7f8ef';ctx.fillRect(s.x,s.y,s.r,s.r)}ctx.globalAlpha=1}
+function ellipseArc(progress,alpha){if(progress<=0)return;ctx.save();ctx.translate(640,337);ctx.rotate(-.2);ctx.scale(1,.36);ctx.beginPath();ctx.arc(0,0,250,-Math.PI*.92,-Math.PI*.92+Math.PI*2*progress);ctx.strokeStyle=`rgba(121,255,238,${alpha})`;ctx.lineWidth=3;ctx.shadowColor='#65fff1';ctx.shadowBlur=22;ctx.stroke();ctx.restore()}
+function particleTrail(t){let p=smooth((t-.25)/1.85);if(p<=0||p>=1)return;let a=-Math.PI*.92+Math.PI*2*p,ca=Math.cos(-.2),sa=Math.sin(-.2);for(let i=28;i>=0;i--){let q=a-i*.025,px=640+250*Math.cos(q)*ca-90*Math.sin(q)*sa,py=337+250*Math.cos(q)*sa+90*Math.sin(q)*ca,alpha=(1-i/29)*.85;ctx.fillStyle=`rgba(166,255,243,${alpha})`;ctx.shadowColor='#55fff0';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(px,py,Math.max(1,4-i*.1),0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0}
+function lightRays(t){
+ const intensity=smooth((t-.5)/1.2)*(.7+.3*Math.sin(t*.65));
+ ctx.save();ctx.translate(640,330);ctx.rotate(-.2);ctx.globalCompositeOperation='screen';
+ for(let i=0;i<9;i++){let angle=i*Math.PI*2/9+t*.018;ctx.save();ctx.rotate(angle);let beam=ctx.createLinearGradient(60,0,650,0);beam.addColorStop(0,`rgba(64,213,193,${.045*intensity})`);beam.addColorStop(1,'rgba(64,213,193,0)');ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(50,-5);ctx.lineTo(660,-35);ctx.lineTo(660,35);ctx.lineTo(50,5);ctx.fill();ctx.restore()}ctx.restore()
+}
+function logoShine(t,x,y,size){
+ const p=(t-2.15)/1.4;if(p<=0||p>=1)return;
+ const c=shineCtx;c.clearRect(0,0,512,512);let at=-300+p*1100;
+ let g=c.createLinearGradient(at-120,0,at+120,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(220,255,250,.55)');g.addColorStop(1,'rgba(255,255,255,0)');
+ c.save();c.translate(256,256);c.rotate(-.4);c.translate(-256,-256);c.fillStyle=g;c.fillRect(-400,-400,1400,1400);c.restore();c.globalCompositeOperation='destination-in';c.drawImage(logoCanvas,0,0,512,512);c.globalCompositeOperation='source-over';
+ ctx.save();ctx.globalCompositeOperation='screen';ctx.drawImage(shineCanvas,x,y,size,size);ctx.restore()
+}
+function draw(t){
+ background(t);lightRays(t);
+ let reveal=smooth((t-1.0)/1.25),ring=smooth((t-.25)/1.9);
+ ellipseArc(ring,.45*(1-reveal*.72));particleTrail(t);
+ if(logoCanvas&&reveal>0){
+   // A slow, eased push-in keeps the artwork crisp and readable on a landscape screen.
+   let scale=.89+.11*reveal+.015*smooth((t-2.4)/3.6),sz=520*scale,x=640-sz/2,y=350-sz/2;
+   ctx.save();ctx.globalAlpha=reveal;ctx.shadowColor='rgba(76,255,234,.38)';ctx.shadowBlur=25+7*Math.sin(t*1.5);ctx.drawImage(logoCanvas,x,y,sz,sz);ctx.restore();logoShine(t,x,y,sz)
+ }
+ // A soft lens flare marks the reveal, then disappears for a clean final hold.
+ let flash=Math.exp(-Math.pow((t-1.75)/.24,2));if(flash>.01){ctx.save();ctx.globalCompositeOperation='screen';let f=ctx.createRadialGradient(640,325,0,640,325,250);f.addColorStop(0,`rgba(177,255,246,${flash*.22})`);f.addColorStop(1,'rgba(79,255,233,0)');ctx.fillStyle=f;ctx.fillRect(350,40,580,570);ctx.fillStyle=`rgba(190,255,250,${flash*.12})`;ctx.fillRect(290,324,700,2);ctx.restore()}
+ if(t>2){let a=smooth((t-2)/.8);for(let i=0;i<42;i++){let px=70+rand(i+950)*1140,py=(rand(i+1100)*720-(t-2)*(7+rand(i+1300)*12)+720)%720;ctx.fillStyle=`rgba(114,235,218,${a*(.12+rand(i+1600)*.25)})`;let size=rand(i+1400)>.85?3:2;ctx.fillRect(px,py,size,size)}}
+ let v=ctx.createRadialGradient(640,350,190,640,350,730);v.addColorStop(0,'transparent');v.addColorStop(1,'rgba(0,0,0,.5)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);ctx.fillStyle=`rgba(0,0,0,${1-smooth(t/.45)})`;ctx.fillRect(0,0,W,H)
+}
+function synth(){let A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A();let at=audio.currentTime+.05;
+ function tone(freq,offset,dur,level){let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(freq,at+offset);g.gain.setValueAtTime(.0001,at+offset);g.gain.exponentialRampToValueAtTime(level,at+offset+.08);g.gain.exponentialRampToValueAtTime(.0001,at+offset+dur);o.connect(g).connect(audio.destination);o.start(at+offset);o.stop(at+offset+dur+.01)}
+ tone(110,.15,2.2,.055);tone(220,.45,2.3,.035);tone(329.63,1.3,2.8,.035);tone(493.88,1.55,3,.025);tone(659.25,1.8,2.8,.018);
+ let buf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),data=buf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/data.length)**2;let source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();source.buffer=buf;filter.type='bandpass';filter.frequency.setValueAtTime(350,at+.2);filter.frequency.exponentialRampToValueAtTime(2000,at+2.2);gain.gain.value=.045;source.connect(filter).connect(gain).connect(audio.destination);source.start(at+.2)
+}
+function tick(now){if(!playing)return;let t=Math.max(0,(now-start)/1000);draw(Math.min(t,DURATION));if(t<DURATION)animation=requestAnimationFrame(tick);else{playing=false;button.textContent='↻ Replay with sound'}}
+async function begin(){cancelAnimationFrame(animation);if(audio)await audio.close();try{synth()}catch(e){/* Animation remains usable if sound is unavailable. */}start=performance.now()+50;playing=true;animation=requestAnimationFrame(tick)}
+</script></body></html>

@@ -47,6 +47,9 @@ configurations {
     }
 }
 
+// Opt-in only: stable/release builds must not package the nightly intro.
+def orbitNightlyIntro = providers.gradleProperty("orbitNightlyIntro").map { it == "true" }.getOrElse(false)
+
 android {
     namespace 'git.artdeell.mojo'
 
@@ -103,6 +106,7 @@ android {
 
     buildTypes {
         debug {
+            buildConfigField 'boolean', 'ORBIT_NIGHTLY_INTRO', orbitNightlyIntro.toString()
             applicationIdSuffix '.debug'
             minifyEnabled false
             shrinkResources false
@@ -123,6 +127,7 @@ android {
         }
 
         release {
+            buildConfigField 'boolean', 'ORBIT_NIGHTLY_INTRO', 'false'
             // Don't set to true or java.awt will be a.a or something similar.
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
@@ -161,6 +166,12 @@ android {
         language {
             enableSplit = false
         }
+    }
+
+    if (orbitNightlyIntro) {
+        sourceSets.debug.java.srcDir('src/nightlyIntro/java')
+        sourceSets.debug.assets.srcDir('src/nightlyIntro/assets')
+        sourceSets.debug.manifest.srcFile('src/nightlyIntro/AndroidManifest.xml')
     }
 
     sourceSets.main.jniLibs.srcDir("$buildDir/orbit-renderers/jniLibs")

@@ -17,6 +17,9 @@ jobs:
     runs-on: ubuntu-22.04
     env:
       CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+      # The same CI job can publish explicitly authorized stable APKs; never include
+      # the opt-in intro in those builds, even though they use debug signing.
+      ORBIT_NIGHTLY_INTRO: ${{ !startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.2') && !startsWith(github.event.head_commit.message, 'Re-release Orbit 1.0.2 with built-in RustGL') && 'true' || 'false' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -67,7 +70,7 @@ jobs:
       - name: Build test APKs
         run: |
           set -o pipefail
-          if gradle :app_mojo:assembleFullDebug :app_mojo:assembleNoruntimeDebug 2>&1 | tee /tmp/orbit-gradle.log; then
+          if gradle -PorbitNightlyIntro="$ORBIT_NIGHTLY_INTRO" :app_mojo:assembleFullDebug :app_mojo:assembleNoruntimeDebug 2>&1 | tee /tmp/orbit-gradle.log; then
             :
           else
             python3 - <<'PYLOG'
@@ -86,6 +89,12 @@ jobs:
           build_tools="$ANDROID_HOME/build-tools/36.0.0"
           for apk in app_mojo/build/outputs/apk/{full/debug/app_mojo-full-debug,noruntime/debug/app_mojo-noruntime-debug}.apk; do
             unzip -tq "$apk"
+            if [[ "$ORBIT_NIGHTLY_INTRO" == true ]]; then
+              unzip -l "$apk" | grep -q 'assets/orbit_intro/index.html' || { echo 'Missing nightly intro' >&2; exit 1; }
+              unzip -l "$apk" | grep -q 'assets/orbit_intro/orbit-icon.png' || { echo 'Missing intro logo' >&2; exit 1; }
+            elif unzip -l "$apk" | grep -q 'assets/orbit_intro/'; then
+              echo 'Nightly intro must not be packaged in stable builds' >&2; exit 1
+            fi
             for abi in arm64-v8a armeabi-v7a x86 x86_64; do
               unzip -l "$apk" | grep -q "lib/$abi/librustgl.so" || { echo "Missing RustGL for $abi" >&2; exit 1; }
             done

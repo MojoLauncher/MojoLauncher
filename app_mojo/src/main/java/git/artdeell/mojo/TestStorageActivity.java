@@ -25,6 +25,14 @@ public class TestStorageActivity extends Activity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // The intro is packaged only in explicitly opted-in nightly debug builds.
+        if (BuildConfig.ORBIT_NIGHTLY_INTRO && !getIntent().getBooleanExtra("orbit_intro_complete", false)) {
+            Intent intro = new Intent();
+            intro.setClassName(this, "git.artdeell.mojo.OrbitIntroActivity");
+            startActivity(intro);
+            finish();
+            return;
+        }
         mPermsDialogShown = false;
         if(Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT < 29 && !isStorageAllowed(this)) {
             mPermsRequired = true;
