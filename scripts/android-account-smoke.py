@@ -26,6 +26,14 @@ def tap(n):
 def find(name, *, scroll=False):
     for attempt in range(5):
         root = tree()
+        # Emulator home occasionally ANRs under CI load after an orientation
+        # change. Dismiss only that unrelated system dialog, never our app's.
+        if any(n.get('text') == "Pixel Launcher isn't responding" for n in root.iter()):
+            close = next((n for n in root.iter() if n.get('resource-id') == 'android:id/aerr_close'), None)
+            if close is not None:
+                tap(close)
+                time.sleep(1)
+                continue
         item = node(root, name)
         if item is not None:
             bounds = [int(x) for x in re.findall(r'\d+', item.get('bounds', ''))]
