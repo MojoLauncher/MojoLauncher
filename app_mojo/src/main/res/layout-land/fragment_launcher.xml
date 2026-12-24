@@ -3,70 +3,70 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/fragment_menu_main" android:layout_width="match_parent"
     android:layout_height="match_parent" android:orientation="horizontal"
-    android:background="@android:color/transparent" android:padding="8dp">
-    <ScrollView android:layout_width="144dp" android:layout_height="match_parent"
+    android:background="@android:color/transparent" android:padding="6dp">
+    <ScrollView android:layout_width="136dp" android:layout_height="match_parent"
         android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:padding="8dp">
+            android:orientation="vertical" android:padding="6dp">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:text="@string/launcher_workspace_heading" android:textColor="#B8BEC8"
-                android:textSize="12sp" android:padding="8dp" />
+                android:textSize="10sp" android:padding="4dp" />
             <Button android:id="@+id/home_button" style="@style/OrbitModernNav" android:drawableStart="@drawable/orbit_modern_home"
-                android:layout_width="match_parent" android:layout_height="40dp" android:text="@string/launcher_home" />
+                android:layout_width="match_parent" android:layout_height="36dp" android:text="@string/launcher_home" />
             <Button android:id="@+id/versions_button" style="@style/OrbitModernNav" android:drawableStart="@drawable/orbit_modern_versions"
-                android:layout_width="match_parent" android:layout_height="40dp" android:text="@string/launcher_profile_heading" />
+                android:layout_width="match_parent" android:layout_height="36dp" android:text="@string/launcher_profile_heading" />
             <Button android:id="@+id/mods_button" style="@style/OrbitModernNav" android:drawableStart="@drawable/orbit_modern_mods"
-                android:layout_width="match_parent" android:layout_height="40dp" android:text="@string/launcher_mods" />
+                android:layout_width="match_parent" android:layout_height="36dp" android:text="@string/launcher_mods" />
             <Button android:id="@+id/modpacks_button" style="@style/OrbitModernNav" android:drawableStart="@drawable/orbit_modern_mods"
-                android:layout_width="match_parent" android:layout_height="40dp" android:text="@string/launcher_modpacks" />
+                android:layout_width="match_parent" android:layout_height="36dp" android:text="@string/launcher_modpacks" />
             <Button android:id="@+id/settings_button" style="@style/OrbitModernNav" android:drawableStart="@drawable/orbit_modern_settings"
-                android:layout_width="match_parent" android:layout_height="40dp" android:text="@string/launcher_settings" />
+                android:layout_width="match_parent" android:layout_height="36dp" android:text="@string/launcher_settings" />
             <Button android:id="@+id/tools_button" style="@style/OrbitModernNav" android:drawableStart="@drawable/orbit_modern_tools"
-                android:layout_width="match_parent" android:layout_height="40dp" android:text="@string/launcher_tools_heading" />
+                android:layout_width="match_parent" android:layout_height="36dp" android:text="@string/launcher_tools_heading" />
         </LinearLayout>
     </ScrollView>
     <ScrollView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-        android:fillViewport="true" android:layout_marginStart="8dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical">
+        android:fillViewport="true" android:layout_marginStart="6dp" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card" android:orientation="vertical" android:padding="12dp" android:layout_marginBottom="8dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/launcher_adventure" android:textColor="#F4F5F7" android:textSize="16sp" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/launcher_tagline" android:textColor="#B8BEC8" android:textSize="11sp" />
+                android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card" android:orientation="horizontal"
+                android:gravity="center_vertical" android:padding="8dp" android:layout_marginBottom="6dp">
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/launcher_adventure" android:textColor="#F4F5F7" android:textSize="15sp" android:singleLine="true" android:ellipsize="end" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/launcher_tagline" android:textColor="#B8BEC8" android:textSize="10sp" android:singleLine="true" android:ellipsize="end" />
+                </LinearLayout>
+                <Button android:id="@+id/social_media_button" style="@style/OrbitModernNav" android:layout_width="wrap_content" android:layout_height="40dp" android:drawableStart="@drawable/ic_social_media" android:text="@string/mcl_button_social_media" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card" android:orientation="vertical"
-                android:padding="16dp" android:layout_marginBottom="8dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:text="@string/launcher_profile_heading" android:textColor="#B8BEC8" android:textSize="12sp" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:gravity="center_vertical" android:orientation="horizontal">
-                    <com.kdt.mcgui.mcVersionSpinner android:id="@+id/mc_version_spinner"
-                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="@dimen/_52sdp"
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false">
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:id="@+id/tools_panel" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card" android:orientation="vertical" android:padding="8dp" android:visibility="gone">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/launcher_tools_heading" android:textColor="#B8BEC8" android:textSize="11sp" android:paddingBottom="4dp" />
+                    <Button android:id="@+id/custom_control_button" style="@style/OrbitModernNav" android:layout_width="match_parent" android:layout_height="40dp" android:drawableStart="@drawable/ic_px_gamepad" android:text="@string/mcl_option_customcontrol" />
+                    <Button android:id="@+id/open_files_button" style="@style/OrbitModernNav" android:layout_width="match_parent" android:layout_height="40dp" android:drawableStart="@drawable/ic_px_folder" android:text="@string/mcl_button_open_directory" />
+                    <Button android:id="@+id/install_jar_button" style="@style/OrbitModernNav" android:layout_width="match_parent" android:layout_height="40dp" android:drawableStart="@drawable/ic_px_java_run" android:text="@string/main_install_jar_file" />
+                    <Button android:id="@+id/share_logs_button" style="@style/OrbitModernNav" android:layout_width="match_parent" android:layout_height="40dp" android:drawableStart="@drawable/ic_px_sharelog" android:text="@string/main_share_logs" />
+                    <Button android:id="@+id/background_video_button" style="@style/OrbitModernNav" android:layout_width="match_parent" android:layout_height="40dp" android:drawableStart="@drawable/ic_px_image" android:text="@string/launcher_video_background" />
+                    <Button android:id="@+id/news_button" style="@style/OrbitModernNav" android:layout_width="match_parent" android:layout_height="40dp" android:drawableStart="@drawable/ic_px_book" android:text="@string/mcl_tab_wiki" />
+                </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/play_buttons_layout" android:layout_width="0dp" android:layout_weight="1.25" android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp" android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card" android:orientation="vertical" android:padding="10dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/launcher_profile_heading" android:textColor="#B8BEC8" android:textSize="11sp" />
+                    <com.kdt.mcgui.mcVersionSpinner android:id="@+id/mc_version_spinner" android:layout_width="match_parent" android:layout_height="48dp"
                         android:background="@android:color/transparent" android:drawableEnd="@drawable/spinner_arrow"
                         app:drawableEndSize="@dimen/padding_heavy" app:drawableStartIntegerScaling="true"
                         app:drawableStartSize="@dimen/_36sdp" app:drawableEndPadding="@dimen/_1sdp" />
-                    <ImageButton android:id="@+id/edit_profile_button" android:layout_width="48dp" android:layout_height="48dp"
-                        android:background="?android:attr/selectableItemBackground" android:src="@drawable/ic_px_edit"
-                        android:contentDescription="@string/launcher_edit_profile" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginVertical="4dp">
+                        <TextView android:id="@+id/renderer_summary" android:layout_width="0dp" android:layout_weight="1" android:layout_height="34dp" android:background="@drawable/orbit_modern_stat" android:gravity="center_vertical" android:padding="6dp" android:layout_marginEnd="6dp" android:textSize="10sp" android:textColor="#F4F5F7" android:ellipsize="end" android:singleLine="true" />
+                        <TextView android:id="@+id/memory_summary" android:layout_width="0dp" android:layout_weight="1" android:layout_height="34dp" android:background="@drawable/orbit_modern_stat" android:gravity="center_vertical" android:padding="6dp" android:textSize="10sp" android:textColor="#F4F5F7" android:ellipsize="end" android:singleLine="true" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                        <Button style="@style/OrbitModernPrimary" android:id="@+id/play_button" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:minHeight="44dp" android:text="@string/main_play" />
+                        <ImageButton android:id="@+id/edit_profile_button" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="6dp"
+                            android:background="@drawable/orbit_modern_stat" android:src="@drawable/ic_px_edit" android:padding="10dp" android:contentDescription="@string/launcher_edit_profile" />
+                    </LinearLayout>
                 </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
-                    <TextView android:id="@+id/renderer_summary" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:background="@drawable/orbit_modern_stat" android:gravity="center_vertical" android:padding="6dp" android:layout_marginEnd="6dp" android:textColor="#F4F5F7" android:ellipsize="end" android:singleLine="true" />
-                    <TextView android:id="@+id/memory_summary" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:background="@drawable/orbit_modern_stat" android:gravity="center_vertical" android:padding="6dp" android:textColor="#F4F5F7" android:ellipsize="end" android:singleLine="true" />
-                </LinearLayout>
-                <Button style="@style/OrbitModernPrimary" android:id="@+id/play_button" android:layout_width="match_parent"
-                    android:layout_height="56dp" android:text="@string/main_play" />
-            </LinearLayout>
-            <LinearLayout android:id="@+id/tools_panel" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:tag="orbit_panel" android:background="@drawable/launcher_workspace_card" android:orientation="vertical" android:padding="8dp"
-                android:visibility="gone">
-                <com.kdt.mcgui.LauncherMenuButton android:id="@+id/custom_control_button" style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent" android:drawableStart="@drawable/ic_px_gamepad" android:text="@string/mcl_option_customcontrol" />
-                <com.kdt.mcgui.LauncherMenuButton android:id="@+id/open_files_button" style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent" android:drawableStart="@drawable/ic_px_folder" android:text="@string/mcl_button_open_directory" />
-                <com.kdt.mcgui.LauncherMenuButton android:id="@+id/install_jar_button" style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent" android:drawableStart="@drawable/ic_px_java_run" android:text="@string/main_install_jar_file" />
-                <com.kdt.mcgui.LauncherMenuButton android:id="@+id/share_logs_button" style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent" android:drawableStart="@drawable/ic_px_sharelog" android:text="@string/main_share_logs" />
-                <com.kdt.mcgui.LauncherMenuButton android:id="@+id/background_video_button" style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent" android:drawableStart="@drawable/ic_px_image" android:text="@string/launcher_video_background" />
-                <com.kdt.mcgui.LauncherMenuButton android:id="@+id/news_button" style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent" android:drawableStart="@drawable/ic_px_book" android:text="@string/mcl_tab_wiki" />
-                <com.kdt.mcgui.LauncherMenuButton android:id="@+id/social_media_button" style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent" android:drawableStart="@drawable/ic_social_media" android:text="@string/mcl_button_social_media" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

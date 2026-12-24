@@ -35,6 +35,21 @@ class LauncherWorkspaceTest(unittest.TestCase):
         activity = next(e for e in manifest.iter('activity') if e.get(ns + 'name') == '.LauncherActivity')
         self.assertEqual(activity.get(ns + 'screenOrientation'), 'landscape')
 
+    def test_compact_landscape_reference_placement(self):
+        tree = ET.parse(RES / 'layout-land/fragment_launcher.xml')
+        android = '{http://schemas.android.com/apk/res/android}'
+        find = lambda ident: next(e for e in tree.iter() if e.get(android + 'id') == '@+id/' + ident)
+        play = find('play_buttons_layout')
+        self.assertEqual(play.get(android + 'layout_weight'), '1.25')
+        play_ids = [e.get(android + 'id', '') for e in play.iter()]
+        self.assertIn('@+id/play_button', play_ids)
+        self.assertIn('@+id/edit_profile_button', play_ids)
+        self.assertEqual(find('play_button').get(android + 'layout_height'), '44dp')
+        self.assertEqual(find('tools_panel').get(android + 'visibility'), 'gone')
+        tools = [e.get(android + 'id', '') for e in find('tools_panel').iter()]
+        self.assertIn('@+id/share_logs_button', tools)
+        self.assertIn('@+id/background_video_button', tools)
+
     def test_download_types_and_storage_label(self):
         source = (ROOT / 'app_mojo/src/main/java/git/artdeell/mojo/fragments/ModsDownloadFragment.java').read_text()
         self.assertIn('{"mod", "resourcepack", "shader"}', source)
