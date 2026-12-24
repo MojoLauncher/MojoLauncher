@@ -118,7 +118,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             String fileName = Tools.getFileName(context, uri);
             if (fileName == null) return;
             File outFile;
-            try { outFile = File.createTempFile("orbit-pack-", ".zip", new File(Tools.DIR_CACHE)); }
+            try { outFile = File.createTempFile("orbit-pack-", ".zip", Tools.DIR_CACHE); }
             catch (IOException e) { Tools.showErrorRemote("Error", e); return; }
             ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, R.string.multirt_progress_caching);
             try (InputStream inputStream = contentResolver.openInputStream(uri);
