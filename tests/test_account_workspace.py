@@ -25,7 +25,7 @@ class AccountWorkspaceTest(unittest.TestCase):
         self.assertIn('SelectAuthFragment.class', local)
     def test_renderer_audit_and_ltw_pin(self):
         workflow = (ROOT/'.github/workflows/android.yml').read_text()
-        self.assertIn('run_id: 47639049501', workflow)
+        self.assertIn('run_id: 51320194280', workflow)
         audit = (ROOT/'docs/renderer-versions.md').read_text()
         for renderer in ('Rust gl', 'MobileGlues', 'LTW', 'GL4ES', 'Mesa'):
             self.assertIn(renderer, audit)

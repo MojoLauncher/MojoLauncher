@@ -10,11 +10,12 @@ GPU behavior require separate verification.
 - **MobileGlues**: official release `V2.0.1.1`, already bundled and the latest
   non-prerelease on its release page when checked. Each ABI is subject to the
   upstream APK contents.
-- **LTW**: latest successful `MojoLauncher/LTW` `master` Android workflow run
-  at the time of this audit is `47639049501`, source commit
-  `0d2adfb90f25dba459f6281c0170df09b4f49e8f`. CI now selects that exact run
-  instead of silently changing artifacts between builds. Update this pin after
-  auditing a newer successful upstream build.
+- **LTW**: pinned to successful `MojoLauncher/LTW` `master` Android workflow
+  run `51320194280`, source commit `ec0e899247bf79e93159c9e63e01cad2a54449d4`,
+  replacing run `47639049501`. This update changes EGL entry points, context
+  handling and swap-buffer dispatch; upstream describes some changes as untested.
+  GitHub Actions verifies APK packaging, but real-device compatibility has not
+  been tested. Retain another renderer as a fallback.
 - **GL4ES**: the four bundled `libgl4es_114.so` files are byte-identical to
   `MojoLauncher/MojoLauncher` branch `v3_openjdk` at commit
   `39baabb80d1c57ef0a45caec62a09c1292e0da16`. An upstream GL4ES v1.1.6 tag
