@@ -50,8 +50,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Fetch pinned RustGL build artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p app_mojo/build/orbit-renderers
+          gh api repos/kushaladhikari982648-lgtm/RustGL/actions/artifacts/17733124373/zip > app_mojo/build/orbit-renderers/rustgl-native.zip
       - name: Fetch pinned built-in renderer libraries
-        run: python3 scripts/fetch-builtin-renderers.py
+        run: python3 scripts/fetch-builtin-renderers.py --rustgl-artifact app_mojo/build/orbit-renderers/rustgl-native.zip
       - name: Inspect bundled renderer dependencies
         run: |
           set -euo pipefail

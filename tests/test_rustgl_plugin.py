@@ -21,10 +21,49 @@ class RustGlBuiltinTest(unittest.TestCase):
 
     def test_pinned_upstream_artifacts_and_packaging(self):
         fetch = (ROOT/'scripts/fetch-builtin-renderers.py').read_text()
-        for token in ('eae4f4f3dac313b3fc61c760afdad6b330a6b2f0f8cfc0ccfa7776a33bf2f89d',
-                      'eadb82e23b7728bf3ce2dfb16f0045298dda5c0eb09925362216345a9d480f83',
-                      "{'armeabi-v7a', 'x86'}", "{'arm64-v8a', 'x86_64'}"):
+        for token in ('29a7a215ce5a67d2a5571507f29c16dd90f2facf1e4501f3045f6d7e2d648ede',
+                      "'arm64-v8a': (2, 183)", "'armeabi-v7a': (1, 40)",
+                      "'x86': (1, 3)", "'x86_64': (2, 62)"):
             self.assertIn(token, fetch)
         workflow = (ROOT/'.github/workflows/android.yml').read_text()
         self.assertIn('lib/$abi/librustgl.so', workflow)
+        self.assertIn('actions/artifacts/17733124373/zip', workflow)
         self.assertTrue((MAIN/'assets/licenses/orbit-renderers/RustGL-NOTICE.txt').is_file())
+
+class RustGlArtifactTest(unittest.TestCase):
+    def test_stage_checks_digest_and_all_elf_architectures(self):
+        import hashlib
+        import importlib.util
+        import struct
+        import tempfile
+        import zipfile
+        spec = importlib.util.spec_from_file_location('orbit_renderer_fetch', ROOT/'scripts/fetch-builtin-renderers.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            archive = path / 'native.zip'
+            with zipfile.ZipFile(archive, 'w') as out:
+                for abi, (elf_class, machine) in module.RUSTGL_ABIS.items():
+                    elf = bytearray(20)
+                    elf[:4] = b'\x7fELF'
+                    elf[4:6] = bytes((elf_class, 1))
+                    struct.pack_into('<H', elf, 18, machine)
+                    out.writestr(f'{abi}/librust_gl.so', elf)
+            module.DEST = path / 'dest'
+            with self.assertRaisesRegex(RuntimeError, 'SHA-256'):
+                module.stage_rustgl(archive)
+            module.RUSTGL_ARTIFACT_SHA256 = hashlib.sha256(archive.read_bytes()).hexdigest()
+            module.stage_rustgl(archive)
+            for abi in module.RUSTGL_ABIS:
+                self.assertTrue((module.DEST / abi / 'librustgl.so').is_file())
+            with zipfile.ZipFile(archive, 'w') as out:
+                for abi, (elf_class, machine) in module.RUSTGL_ABIS.items():
+                    elf = bytearray(20)
+                    elf[:4] = b'\x7fELF'
+                    elf[4:6] = bytes((elf_class, 1))
+                    struct.pack_into('<H', elf, 18, 0 if abi == 'armeabi-v7a' else machine)
+                    out.writestr(f'{abi}/librust_gl.so', elf)
+            module.RUSTGL_ARTIFACT_SHA256 = hashlib.sha256(archive.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(RuntimeError, 'Incorrect ELF architecture'):
+                module.stage_rustgl(archive)

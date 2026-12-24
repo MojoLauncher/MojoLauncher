@@ -4,9 +4,12 @@ Checked the renderer sources used by Orbit for this change. A newer version is
 not assumed compatible simply because it exists upstream; APK contents and real
 GPU behavior require separate verification.
 
-- **Rust gl [experimental]**: official RustGL `v0.3.0-gurkha.17`, commit
-  `89ce37a1d61ad466e4d1db026da1ae4e037c70bb`, already bundled. This was the
-  latest non-prerelease published on the RustGL release page when checked.
+- **Rust gl [experimental]**: RustGL branch `arena/90098156-rustgl`, commit
+  `5e99e2560154c1f9dc2313be295466e3865e3866`, from successful upstream workflow
+  run `51502138563`. This is 16 commits ahead of release `v0.3.0-gurkha.17` and
+  includes GLSL translation and texture changes. Orbit pins the native artifact
+  ZIP SHA-256, validates ELF architecture for all four ABIs, and keeps it
+  experimental: upstream tests used Mesa software rendering, not the user's GPU.
 - **MobileGlues**: official release `V2.0.1.1`, already bundled and the latest
   non-prerelease on its release page when checked. Each ABI is subject to the
   upstream APK contents.
