@@ -30,8 +30,8 @@ class ChristmasThemeTest(unittest.TestCase):
 
     def test_release_is_explicit_and_excludes_nightly_intro(self):
         workflow = (ROOT / '.github/workflows/android.yml').read_text()
-        self.assertIn("github.event.head_commit.message == 'Release Orbit Launcher 1.0.3'", workflow)
-        self.assertIn("github.event.head_commit.message != 'Release Orbit Launcher 1.0.3'", workflow)
+        self.assertIn("startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.3')", workflow)
+        self.assertIn("!startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.3')", workflow)
         self.assertIn("!startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.3')", workflow)
         release = workflow[workflow.index('  publish-authorized-103:'):]
         self.assertIn('needs: build', release)
