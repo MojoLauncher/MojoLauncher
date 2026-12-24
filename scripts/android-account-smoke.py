@@ -57,28 +57,26 @@ def find(name, *, scroll=False):
     raise RuntimeError(f'Account UI element not found: {name}')
 
 def find_text(text):
-    # Preference lists retain their scroll position when revisited. Start at the
-    # top so a second toggle can be found even after the list was scrolled down.
+    # Look in small increments: a long swipe can jump over an entire preference
+    # row on a short landscape display.
     root = tree()
     scroller = node(root, 'recycler_view')
     bounds = [int(x) for x in re.findall(r'\d+', scroller.get('bounds', ''))] if scroller is not None else []
-    if len(bounds) == 4 and bounds[3] > bounds[1]:
-        x = (bounds[0] + bounds[2]) // 2
-        for _ in range(4):
-            adb('shell', 'input', 'swipe', str(x), str(bounds[1] + 10), str(x), str(bounds[3] - 10), '300')
-    for attempt in range(10):
+    if len(bounds) != 4 or bounds[3] - bounds[1] < 50:
+        raise RuntimeError('Settings list has invalid bounds')
+    x = (bounds[0] + bounds[2]) // 2
+    height = bounds[3] - bounds[1]
+    for _ in range(4):
+        adb('shell', 'input', 'swipe', str(x), str(bounds[1] + 10), str(x), str(bounds[3] - 10), '300')
+    for attempt in range(30):
         root = tree()
         for item in root.iter():
             if item.get('text') == text:
-                bounds = [int(x) for x in re.findall(r'\d+', item.get('bounds', ''))]
-                if len(bounds) == 4 and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+                rect = [int(x) for x in re.findall(r'\d+', item.get('bounds', ''))]
+                if len(rect) == 4 and rect[2] > rect[0] and rect[3] > rect[1]:
                     return item
-        screen = next((n for n in root.iter() if n.get('bounds')), None)
-        bounds = [int(x) for x in re.findall(r'\d+', screen.get('bounds', ''))] if screen is not None else []
-        if len(bounds) == 4:
-            w, h = bounds[2], bounds[3]
-            adb('shell', 'input', 'swipe', str(w*3//4), str(h*8//10), str(w*3//4), str(h*3//10), '300')
-        time.sleep(1)
+        adb('shell', 'input', 'swipe', str(x), str(bounds[1] + height * 3 // 4),
+            str(x), str(bounds[1] + height // 2), '450')
     raise RuntimeError(f'UI text not found: {text}')
 
 def main():
