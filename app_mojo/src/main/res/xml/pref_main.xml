@@ -62,6 +62,9 @@
         android:title="@string/auto_performance_title" android:summary="@string/auto_performance_summary"
         android:icon="@drawable/ic_px_alt_sliders" />
 
+    <SwitchPreferenceCompat android:key="christmas_theme" android:defaultValue="true"
+        android:title="@string/christmas_theme_title" android:summary="@string/christmas_theme_summary" />
+
     <SwitchPreferenceCompat
         android:key="low_end_mode" android:defaultValue="false"
         android:title="@string/low_end_title" android:summary="@string/low_end_summary" />

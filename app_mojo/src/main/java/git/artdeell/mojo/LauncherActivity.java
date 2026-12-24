@@ -5,6 +5,7 @@ import android.Manifest;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -59,6 +60,10 @@ public class LauncherActivity extends BaseActivity {
     private LauncherBackgroundVideo mBackgroundVideo;
     private git.artdeell.mojo.views.LauncherBackgroundImage mBackgroundImage;
     private boolean mForeground;
+    private git.artdeell.mojo.views.ChristmasSnowView mChristmasSnow;
+    private final SharedPreferences.OnSharedPreferenceChangeListener mChristmasPreferenceListener = (preferences, key) -> {
+        if ("christmas_theme".equals(key) || "low_end_mode".equals(key)) runOnUiThread(this::applyChristmasTheme);
+    };
     private ProgressServiceKeeper mProgressServiceKeeper;
     private NotificationManager mNotificationManager;
     private static ActivityResultLauncher<String> mRequestPermissionLauncher;
@@ -69,6 +74,7 @@ public class LauncherActivity extends BaseActivity {
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             if (fm != getSupportFragmentManager()) return;
             applyLauncherBackground();
+            applyChristmasTheme();
             mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
                     ? R.drawable.ic_px_sliders : R.drawable.ic_px_home));
         }
@@ -217,12 +223,14 @@ public class LauncherActivity extends BaseActivity {
         ContextExecutor.setActivity(this);
         mForeground = true;
         applyLauncherBackground();
+        applyChristmasTheme();
         InstanceInstaller.postInstallCheck(this);
     }
 
     @Override
     protected void onPause() {
         mForeground = false;
+        if (mChristmasSnow != null) mChristmasSnow.setRunning(false, false);
         if (mBackgroundVideo != null) mBackgroundVideo.stop();
         if (mBackgroundImage != null) mBackgroundImage.stop();
         super.onPause();
@@ -232,7 +240,14 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        LauncherPreferences.DEFAULT_PREF.registerOnSharedPreferenceChangeListener(mChristmasPreferenceListener);
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentCallbackListener, true);
+    }
+
+    @Override
+    protected void onStop() {
+        LauncherPreferences.DEFAULT_PREF.unregisterOnSharedPreferenceChangeListener(mChristmasPreferenceListener);
+        super.onStop();
     }
 
     @Override
@@ -367,7 +382,16 @@ public class LauncherActivity extends BaseActivity {
         }
     }
 
+    private void applyChristmasTheme() {
+        boolean enabled = LauncherPreferences.DEFAULT_PREF.getBoolean("christmas_theme", true);
+        if (mChristmasSnow != null) mChristmasSnow.setRunning(mForeground && enabled,
+                LauncherPreferences.DEFAULT_PREF.getBoolean("low_end_mode", false));
+        View greeting = findViewById(R.id.christmas_greeting);
+        if (greeting != null) greeting.setVisibility(enabled ? View.VISIBLE : View.GONE);
+    }
+
     private void bindViews(){
+        mChristmasSnow = findViewById(R.id.christmas_snow);
         mBackgroundVideo = findViewById(R.id.launcher_background_video);
         mBackgroundImage = findViewById(R.id.launcher_background_image);
         if (mBackgroundImage != null) mBackgroundImage.setErrorListener(() -> {

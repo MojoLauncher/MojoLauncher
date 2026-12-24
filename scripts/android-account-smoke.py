@@ -56,6 +56,22 @@ def find(name, *, scroll=False):
         time.sleep(1)
     raise RuntimeError(f'Account UI element not found: {name}')
 
+def find_text(text):
+    for attempt in range(10):
+        root = tree()
+        for item in root.iter():
+            if item.get('text') == text:
+                bounds = [int(x) for x in re.findall(r'\d+', item.get('bounds', ''))]
+                if len(bounds) == 4 and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+                    return item
+        screen = next((n for n in root.iter() if n.get('bounds')), None)
+        bounds = [int(x) for x in re.findall(r'\d+', screen.get('bounds', ''))] if screen is not None else []
+        if len(bounds) == 4:
+            w, h = bounds[2], bounds[3]
+            adb('shell', 'input', 'swipe', str(w*3//4), str(h*8//10), str(w*3//4), str(h*3//10), '300')
+        time.sleep(1)
+    raise RuntimeError(f'UI text not found: {text}')
+
 def main():
     root = tree()
     if node(root, 'button_microsoft_authentication') is None:
@@ -67,7 +83,19 @@ def main():
     find('login_button', scroll=True)
     tap(find('login_back', scroll=True))
     find('button_microsoft_authentication')
-    print('Account selection, offline form, and return navigation passed; online login not exercised.')
+    tap(find('account_back'))
+    find('christmas_greeting')
+    tap(find('settings_button'))
+    tap(find_text('Christmas decorations'))
+    tap(find('setting_button'))
+    find('play_button')
+    if node(tree(), 'christmas_greeting') is not None:
+        raise RuntimeError('Christmas greeting remained visible after disabling decorations')
+    tap(find('settings_button'))
+    tap(find_text('Christmas decorations'))
+    tap(find('setting_button'))
+    find('christmas_greeting')
+    print('Account navigation and Christmas toggle passed; online login not exercised.')
 
 if __name__ == '__main__':
     try:

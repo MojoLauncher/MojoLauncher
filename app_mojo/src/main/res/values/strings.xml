@@ -580,4 +580,7 @@
     <string name="manual_browser_missing">No browser is available to open CurseForge.</string>
     <string name="manual_file_invalid">Choose a .jar for mods or a .zip for resource packs and shaders.</string>
     <string name="manual_import_confirm">Install %1$s into profile %2$s (%3$s, %4$s)?\n\nYou must check the game version, loader and dependencies yourself. Only import files you trust.</string>
+    <string name="christmas_theme_title">Christmas decorations</string>
+    <string name="christmas_theme_summary">Show falling snow and a Christmas greeting in the launcher.</string>
+    <string name="christmas_greeting">Merry Christmas to all! ❄</string>
 </resources>

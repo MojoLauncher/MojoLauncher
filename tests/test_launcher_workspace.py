@@ -46,6 +46,8 @@ class LauncherWorkspaceTest(unittest.TestCase):
         self.assertIn('@+id/edit_profile_button', play_ids)
         self.assertEqual(find('play_button').get(android + 'layout_height'), '44dp')
         self.assertEqual(find('tools_panel').get(android + 'visibility'), 'gone')
+        self.assertEqual(find('tools_panel').get(android + 'layout_width'), '0dp')
+        self.assertEqual(find('tools_panel').get(android + 'layout_weight'), '1')
         tools = [e.get(android + 'id', '') for e in find('tools_panel').iter()]
         self.assertIn('@+id/share_logs_button', tools)
         self.assertIn('@+id/background_video_button', tools)

@@ -19,7 +19,7 @@ jobs:
       CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
       # The same CI job can publish explicitly authorized stable APKs; never include
       # the opt-in intro in those builds, even though they use debug signing.
-      ORBIT_NIGHTLY_INTRO: ${{ !startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.2') && !startsWith(github.event.head_commit.message, 'Re-release Orbit 1.0.2 with built-in RustGL') && 'true' || 'false' }}
+      ORBIT_NIGHTLY_INTRO: ${{ !startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.3') && !startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.2') && !startsWith(github.event.head_commit.message, 'Re-release Orbit 1.0.2 with built-in RustGL') && 'true' || 'false' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -143,7 +143,7 @@ jobs:
   publish-nightly:
     name: Update nightly pre-release
     needs: build
-    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher'
+    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher' && github.event.head_commit.message != 'Release Orbit Launcher 1.0.3'
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -270,3 +270,43 @@ jobs:
           NOTES
           gh release upload orbit-v1.0.2 Orbit-Launcher-1.0.2-full.apk Orbit-Launcher-1.0.2-noruntime.apk SHA256SUMS-1.0.2.txt --clobber
           gh release edit orbit-v1.0.2 --title 'Orbit Launcher 1.0.2' --notes-file release-notes.txt --latest
+
+  publish-authorized-103:
+    name: Publish authorized Christmas version 1.0.3
+    needs: build
+    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher' && github.event.head_commit.message == 'Release Orbit Launcher 1.0.3'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-debug
+          path: full
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-debug-noruntime
+          path: noruntime
+      - name: Publish 1.0.3 once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view orbit-v1.0.3 >/dev/null 2>&1; then
+            echo 'Release 1.0.3 already exists; refusing to replace it.' >&2
+            exit 1
+          fi
+          cp full/app_mojo-full-debug.apk Orbit-Launcher-1.0.3-full.apk
+          cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-1.0.3-noruntime.apk
+          sha256sum Orbit-Launcher-1.0.3-*.apk > SHA256SUMS-1.0.3.txt
+          cat > release-notes.txt <<NOTES
+          Merry Christmas to all! This release adds optional falling snow and a greeting. Turn Christmas decorations on or off in Settings → General. Low-end mode reduces animation work.
+
+          Includes the experimental RustGL branch build, updated OpenLTW, and manual import of compatible CurseForge files downloaded through its website. RustGL and renderer performance are not verified on physical devices and a black screen may still occur. Discord presence is not yet available. Automatic CurseForge browsing still requires a key.
+
+          APK build source commit: $GITHUB_SHA
+
+          The full APK includes a runtime. The no-runtime APK requires a separately installed runtime. These builds use the existing debug application ID and debug signing key; they are not production-signed. Back up your data before updating. If Android reports a signing or version conflict, do not uninstall the existing app to work around it.
+          NOTES
+          gh release create orbit-v1.0.3 Orbit-Launcher-1.0.3-full.apk Orbit-Launcher-1.0.3-noruntime.apk SHA256SUMS-1.0.3.txt --target "$GITHUB_SHA" --title 'Orbit Launcher 1.0.3 · Christmas' --notes-file release-notes.txt --latest
