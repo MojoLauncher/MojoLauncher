@@ -131,13 +131,12 @@ public class CommonApi implements ModpackApi {
             case PACK_MODRINTH:
                 return mModrinthApi.installLocalModpack(modpackName, modpackFile, icon);
             case PACK_CURSEFORGE:
-                if (mCurseforgeApi == null) return null;
+                if (mCurseforgeApi == null) throw new IOException("CurseForge import needs a configured CurseForge API key");
                 else return mCurseforgeApi.installLocalModpack(modpackName, modpackFile, icon);
             case PACK_UNDEFINED:
-                modpackFile.delete();
-                return null;
+                throw new IOException("Not a Modrinth or CurseForge modpack archive");
             default:
-                return null;
+                throw new IOException("Could not read modpack archive");
         }
     }
 

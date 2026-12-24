@@ -566,4 +566,13 @@
     <string name="pref_clean_partfiles_subtitle">Clear partially downloaded game files. %.2f MB of space in use</string>
     <string name="clean_partfiles_wait">Clearing download cache…</string>
     <string name="warn_auth_type_missing">%s is not available, using local account</string>
+    <string name="export_modpack">Export selected profile</string>
+    <string name="export_modpack_warning">Export mods, configuration, resource packs and shader packs as a Modrinth-format file? Worlds, accounts and launcher files are excluded. Configuration files can contain private information; review them before sharing. Only redistribute content you have permission to share.</string>
+    <string name="export_modpack_done">Modpack exported.</string>
+    <string name="export_modpack_failed">Could not export modpack: %1$s</string>
+    <string name="download_source">Download source</string>
+    <string name="curseforge_key_title">CurseForge API key</string>
+    <string name="curseforge_key_help">CurseForge requires an API key. Enter your own key here, or clear it to use the build-provided key. The key is stored in app-private preferences and sent only to api.curseforge.com. Some files cannot be downloaded automatically due to their authors’ settings.</string>
+    <string name="curseforge_key_required">CurseForge needs an API key. Set it using the CurseForge API key button.</string>
+    <string name="curseforge_dependencies_manual">CurseForge dependencies are not installed automatically. Check the project’s required dependencies before launching.</string>
 </resources>

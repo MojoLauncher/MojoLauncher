@@ -114,9 +114,19 @@
         android:layout_marginBottom="@dimen/padding_moderate"
         android:text="@string/import_local_modpack"
 
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/export_local_modpack"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintVertical_bias="1.0" />
+
+    <Button
+        android:id="@+id/export_local_modpack"
+        style="@style/OrbitModernNav"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="@string/export_modpack"
+        app:layout_constraintStart_toEndOf="@id/mineButton_import_local_modpack"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

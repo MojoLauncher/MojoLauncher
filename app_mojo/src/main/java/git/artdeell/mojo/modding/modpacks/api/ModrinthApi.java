@@ -150,6 +150,11 @@ public class ModrinthApi implements ModpackApi{
             // "Vanilla" pack. Possibly GT:NH, let's try to detect lwjgl3ify
             File lwjgl3ifyJar = Lwjgl3ifyUtils.detectLwjgl3ifyJar(installDestination);
             if(lwjgl3ifyJar != null) return new Lwjgl3ifyLoaderInstaller(lwjgl3ifyJar);
+            return new LoaderInstaller() {
+                @Override public boolean requiresGuiInstallation() { return false; }
+                @Override public git.artdeell.mojo.instances.InstanceInstaller createInstaller() { return null; }
+                @Override public String installHeadlessly() { return mcVersion; }
+            };
         }
 
         return null;
@@ -160,6 +165,7 @@ public class ModrinthApi implements ModpackApi{
             ModrinthIndex modrinthIndex = Tools.GLOBAL_GSON.fromJson(
                     Tools.read(ZipUtils.getEntryStream(modpackZipFile, "modrinth.index.json")),
                     ModrinthIndex.class);
+            if (modrinthIndex == null || modrinthIndex.formatVersion != 1 || !"minecraft".equals(modrinthIndex.game) || modrinthIndex.files == null || modrinthIndex.dependencies == null) throw new IOException("Invalid Modrinth modpack index");
             try {
                 new ModrinthDownloader().startDownloads(modrinthIndex.files, instanceDestination);
             }catch (InterruptedException e) {
@@ -186,11 +192,14 @@ public class ModrinthApi implements ModpackApi{
             String absoluteInstancePath = instanceDestination.getAbsolutePath();
             ArrayList<TaskMetadata> taskMetadatas = new ArrayList<>(indexFiles.length);
             for(ModrinthIndex.ModrinthIndexFile file : indexFiles) {
-                File targetPath = new File(instanceDestination, file.path);
-                if(!targetPath.getAbsolutePath().startsWith(absoluteInstancePath)) throw new IOException("Bad path!");
+                if (file.env != null && "unsupported".equals(file.env.client)) continue;
+                File targetPath = ZipUtils.safeChild(instanceDestination, file.path);
+                if (file.downloads == null || file.downloads.length == 0 || file.hashes == null || file.hashes.sha1 == null || !file.hashes.sha1.matches("[0-9a-fA-F]{40}")) throw new IOException("Missing file download or SHA-1");
+                URL url = new URL(file.downloads[0]);
+                if (!"https".equalsIgnoreCase(url.getProtocol())) throw new IOException("Insecure modpack download URL");
                 FileUtils.ensureParentDirectory(targetPath);
                 taskMetadatas.add(new TaskMetadata(
-                        targetPath, new URL(file.downloads[0]), // TODO source selection
+                        targetPath, url,
                         file.fileSize, file.hashes.sha1,
                         DownloadMirror.DOWNLOAD_CLASS_NONE
                 ));

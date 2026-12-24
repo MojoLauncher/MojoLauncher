@@ -34,6 +34,11 @@ import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.modding.modpacks.ModItemAdapter;
 import git.artdeell.mojo.modding.modpacks.api.CommonApi;
 import git.artdeell.mojo.modding.modpacks.api.ModpackApi;
+import git.artdeell.mojo.modding.modpacks.api.ModpackExporter;
+import git.artdeell.mojo.modding.browser.ProfileCompatibility;
+import git.artdeell.mojo.modding.browser.CurseForgeSettings;
+import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.modding.modpacks.models.SearchFilters;
 import git.artdeell.mojo.utils.profiles.VersionSelectorDialog;
 import git.artdeell.mojo.progresskeeper.ProgressKeeper;
@@ -75,6 +80,30 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     private Button mImportButton;
     private TaskCountListener mTaskCountListener;
 
+    private ProfileCompatibility exportProfile;
+    private final ActivityResultLauncher<String> exportLauncher = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/zip"), uri -> {
+                ProfileCompatibility expected = exportProfile;
+                exportProfile = null;
+                Context context = getContext();
+                if (uri == null || expected == null || context == null) return;
+                Instance instance = Instances.loadSelectedInstance();
+                if (!expected.sameProfile(ProfileCompatibility.resolve(instance))) {
+                    android.widget.Toast.makeText(context, R.string.profile_changed, android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Context app = context.getApplicationContext();
+                MojoApplication.sExecutorService.execute(() -> {
+                    try (OutputStream out = app.getContentResolver().openOutputStream(uri, "w")) {
+                        if (out == null) throw new IOException("Could not open destination");
+                        ModpackExporter.export(instance, expected, out);
+                        Tools.runOnUiThread(() -> android.widget.Toast.makeText(app, R.string.export_modpack_done, android.widget.Toast.LENGTH_LONG).show());
+                    } catch (Exception e) {
+                        Tools.runOnUiThread(() -> android.widget.Toast.makeText(app, app.getString(R.string.export_modpack_failed, e.getMessage()), android.widget.Toast.LENGTH_LONG).show());
+                    }
+                });
+            });
+
     ActivityResultLauncher<String> mImportLauncher = registerForActivityResult(new ActivityResultContracts.GetContent(),
             uri -> {
                 if (uri == null) return;
@@ -88,14 +117,22 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     public void performLocalInstall(Uri uri, Context context, ContentResolver contentResolver) {
             String fileName = Tools.getFileName(context, uri);
             if (fileName == null) return;
-            File outFile = new File(Tools.DIR_CACHE, fileName + ".cf");
+            File outFile;
+            try { outFile = File.createTempFile("orbit-pack-", ".zip", new File(Tools.DIR_CACHE)); }
+            catch (IOException e) { Tools.showErrorRemote("Error", e); return; }
             ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, R.string.multirt_progress_caching);
             try (InputStream inputStream = contentResolver.openInputStream(uri);
                  OutputStream outputStream = new FileOutputStream(outFile)) {
-                if (inputStream == null) return;
-                IOUtils.copy(inputStream, outputStream);
+                if (inputStream == null) throw new IOException("Could not open selected file");
+                byte[] buffer = new byte[16384]; int n; long total = 0;
+                while ((n = inputStream.read(buffer)) != -1) {
+                    total += n;
+                    if (total > 1024L * 1024 * 1024) throw new IOException("Modpack exceeds 1 GiB");
+                    outputStream.write(buffer, 0, n);
+                }
                 outputStream.flush();
             } catch (IOException e) {
+                outFile.delete();
                 Tools.showErrorRemote("Error", e);
                 ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
                 return;
@@ -119,7 +156,8 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
-        modpackApi = new CommonApi(context.getString(R.string.curseforge_api_key));
+        String key = CurseForgeSettings.key(context);
+        modpackApi = new CommonApi(key.isEmpty() ? "DUMMY" : key);
     }
 
     @Override
@@ -160,6 +198,19 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         mImportButton = view.findViewById(R.id.mineButton_import_local_modpack);
         mImportButton.setOnClickListener(v -> {
             mImportLauncher.launch("*/*");
+        });
+        view.findViewById(R.id.export_local_modpack).setOnClickListener(v -> {
+            ProfileCompatibility profile = ProfileCompatibility.resolve(Instances.loadSelectedInstance());
+            if (profile == null || profile.gameVersion == null || "unknown".equals(profile.loader)) {
+                android.widget.Toast.makeText(requireContext(), R.string.profile_compatibility_unknown, android.widget.Toast.LENGTH_LONG).show(); return;
+            }
+            new AlertDialog.Builder(requireContext()).setTitle(R.string.export_modpack)
+                    .setMessage(R.string.export_modpack_warning)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.export_modpack, (dialog, which) -> {
+                        exportProfile = profile;
+                        exportLauncher.launch("Orbit-" + profile.gameVersion.replaceAll("[^A-Za-z0-9_.-]", "_") + ".mrpack");
+                    }).show();
         });
         mTaskCountListener = taskCount -> {
             runOnUiThread(() -> mImportButton.setEnabled(taskCount == 0));

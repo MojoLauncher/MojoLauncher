@@ -83,7 +83,7 @@ public class CurseforgeApi implements ModpackApi{
             JsonElement allowModDistribution = dataElement.get("allowModDistribution");
             // Gson automatically casts null to false, which leans to issues
             // So, only check the distribution flag if it is non-null
-            if(!allowModDistribution.isJsonNull() && !allowModDistribution.getAsBoolean()) {
+            if(allowModDistribution != null && !allowModDistribution.isJsonNull() && !allowModDistribution.getAsBoolean()) {
                 Log.i("CurseforgeApi", "Skipping modpack "+dataElement.get("name").getAsString() + " because curseforge sucks");
                 continue;
             }
@@ -92,7 +92,7 @@ public class CurseforgeApi implements ModpackApi{
                     dataElement.get("id").getAsString(),
                     dataElement.get("name").getAsString(),
                     dataElement.get("summary").getAsString(),
-                    dataElement.getAsJsonObject("logo").get("thumbnailUrl").getAsString());
+                    dataElement.has("logo") && dataElement.get("logo").isJsonObject() ? GsonJsonUtils.getStringSafe(dataElement.getAsJsonObject("logo"), "thumbnailUrl") : null);
             modItemList.add(modItem);
         }
         if(curseforgeSearchResult == null) curseforgeSearchResult = new CurseforgeSearchResult();
@@ -122,7 +122,7 @@ public class CurseforgeApi implements ModpackApi{
             versionNames[i] = modDetail.get("displayName").getAsString();
 
             JsonElement downloadUrl = modDetail.get("downloadUrl");
-            versionUrls[i] = downloadUrl.getAsString();
+            versionUrls[i] = downloadUrl == null || downloadUrl.isJsonNull() ? null : downloadUrl.getAsString();
 
             JsonArray gameVersions = modDetail.getAsJsonArray("gameVersions");
             for(JsonElement jsonElement : gameVersions) {
@@ -141,7 +141,7 @@ public class CurseforgeApi implements ModpackApi{
 
     @Override
     public LoaderInstaller installModpack(ModDetail modDetail, int selectedVersion) throws IOException{
-        //TODO considering only modpacks for now
+        if (modDetail.versionUrls[selectedVersion] == null) throw new IOException("CurseForge does not allow automatic download of this modpack version.");
         return ModpackInstaller.downloadModpack(modDetail, selectedVersion, this::installCurseforgeZip);
     }
 
@@ -161,7 +161,7 @@ public class CurseforgeApi implements ModpackApi{
         Log.i("CurseforgeApi", "filtering...");
         for(int i = 0; i < data.size(); i++) {
             JsonObject fileInfo = data.get(i).getAsJsonObject();
-            if(fileInfo.get("isServerPack").getAsBoolean()) continue;
+            if(fileInfo.has("isServerPack") && !fileInfo.get("isServerPack").isJsonNull() && fileInfo.get("isServerPack").getAsBoolean()) continue;
             objectList.add(fileInfo);
         }
         Log.i("CurseforgeApi", "pag_end");
@@ -187,7 +187,8 @@ public class CurseforgeApi implements ModpackApi{
             }
             String overridesDir = "overrides";
             if(curseManifest.overrides != null) overridesDir = curseManifest.overrides;
-            ZipUtils.zipExtract(modpackZipFile, overridesDir, instanceDestination);
+            if (overridesDir.startsWith("/") || overridesDir.contains("..") || overridesDir.contains("\\")) throw new IOException("Invalid overrides directory");
+            ZipUtils.zipExtract(modpackZipFile, overridesDir.replaceAll("/+$", "") + "/", instanceDestination);
             return createInfo(curseManifest.minecraft);
         }
     }
@@ -227,11 +228,10 @@ public class CurseforgeApi implements ModpackApi{
 
         // First try the official api endpoint
         JsonObject response = mApiHandler.get("mods/"+projectID+"/files/"+fileID+"/download-url", JsonObject.class);
-        if (response != null && !response.get("data").isJsonNull())
+        if (response != null && response.has("data") && !response.get("data").isJsonNull())
             return response.get("data").getAsString();
 
-        // Otherwise, fallback to building an edge link
-        return String.format("https://edge.forgecdn.net/files/%s/%s/%s", fileID/1000, fileID % 1000, fileMetadata.get("fileName").getAsString());
+        throw new IOException("CurseForge does not permit an automatic download for project " + projectID + " file " + fileID);
     }
 
     private void checkRequiredFileFields(JsonObject fileMetadata) throws IOException {
@@ -313,7 +313,8 @@ public class CurseforgeApi implements ModpackApi{
             checkRequiredFileFields(fileMetadata);
             String url = getDownloadUrl(fileMetadata);
             this.url = new URL(url);
-            this.path = new File(mInstanceDestination, "mods/"+ URLDecoder.decode(FileUtils.getFileName(url),"UTF-8"));
+            if (!"https".equalsIgnoreCase(this.url.getProtocol())) throw new IOException("Insecure CurseForge download URL");
+            this.path = ZipUtils.safeChild(mInstanceDestination, "mods/"+ URLDecoder.decode(FileUtils.getFileName(url),"UTF-8"));
             FileUtils.ensureParentDirectorySilently(this.path);
             this.sha1Hash = getSha1FromModData(fileMetadata);
             this.size = fileMetadata.get("fileLength").getAsLong();

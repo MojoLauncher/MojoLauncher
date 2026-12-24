@@ -56,7 +56,7 @@ public final class ProjectIconLoader {
         HttpURLConnection connection = null;
         try {
             URL url = new URL(address);
-            if (!"https".equals(url.getProtocol()) || !"cdn.modrinth.com".equals(url.getHost())) return null;
+            if (!"https".equals(url.getProtocol()) || !("cdn.modrinth.com".equals(url.getHost()) || "media.forgecdn.net".equals(url.getHost()) || "mediafilez.forgecdn.net".equals(url.getHost()))) return null;
             connection = (HttpURLConnection) url.openConnection();
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(10000);

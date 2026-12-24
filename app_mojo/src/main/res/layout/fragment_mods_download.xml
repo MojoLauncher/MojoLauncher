@@ -25,6 +25,10 @@
         <Spinner android:id="@+id/download_type" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:visibility="gone" android:contentDescription="@string/download_type_label" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Spinner android:id="@+id/download_source" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:contentDescription="@string/download_source" />
+            <Button android:id="@+id/curseforge_key" style="@style/OrbitModernNav" android:layout_width="wrap_content" android:layout_height="40dp" android:text="@string/curseforge_key_title" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
             <EditText android:id="@+id/mods_query" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="48dp" android:singleLine="true" android:inputType="text"
                 android:imeOptions="actionSearch" android:fontFamily="sans-serif" android:background="@drawable/orbit_modern_stat" android:paddingStart="10dp" android:paddingEnd="10dp" android:layout_marginEnd="6dp" android:hint="@string/mods_search_hint" />

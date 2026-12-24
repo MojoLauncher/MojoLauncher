@@ -39,19 +39,34 @@ public class ZipUtils {
      */
     public static void zipExtract(ZipFile zipFile, String dirName, File destination) throws IOException {
         Enumeration<? extends ZipEntry> zipEntries = zipFile.entries();
-
-        int dirNameLen = dirName.length();
-        while(zipEntries.hasMoreElements()) {
-            ZipEntry zipEntry = zipEntries.nextElement();
-            String entryName = zipEntry.getName();
-            if(!entryName.startsWith(dirName) || zipEntry.isDirectory()) continue;
-            File zipDestination = new File(destination, entryName.substring(dirNameLen));
-            FileUtils.ensureParentDirectory(zipDestination);
-            try (InputStream inputStream = zipFile.getInputStream(zipEntry);
-                 OutputStream outputStream = new FileOutputStream(zipDestination)) {
-                IOUtils.copy(inputStream, outputStream);
+        long extracted = 0;
+        int count = 0;
+        while (zipEntries.hasMoreElements()) {
+            ZipEntry entry = zipEntries.nextElement();
+            String name = entry.getName();
+            if (!name.startsWith(dirName) || entry.isDirectory()) continue;
+            if (++count > 20000) throw new IOException("Archive contains too many files");
+            File target = safeChild(destination, name.substring(dirName.length()));
+            FileUtils.ensureParentDirectory(target);
+            try (InputStream in = zipFile.getInputStream(entry); OutputStream out = new FileOutputStream(target)) {
+                byte[] buffer = new byte[16384]; int n;
+                while ((n = in.read(buffer)) != -1) {
+                    extracted += n;
+                    if (extracted > 1024L * 1024 * 1024) throw new IOException("Archive is too large");
+                    out.write(buffer, 0, n);
+                }
             }
         }
+    }
+
+    /** Reject absolute, traversal and symlink escapes, including sibling-prefix paths. */
+    public static File safeChild(File root, String relative) throws IOException {
+        if (relative == null || relative.isEmpty() || relative.startsWith("/") || relative.indexOf('\\') >= 0)
+            throw new IOException("Invalid archive path");
+        File base = root.getCanonicalFile();
+        File child = new File(base, relative).getCanonicalFile();
+        if (!child.getPath().startsWith(base.getPath() + File.separator)) throw new IOException("Archive path escapes destination");
+        return child;
     }
 
     /**
