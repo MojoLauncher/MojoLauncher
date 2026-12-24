@@ -33,8 +33,21 @@ class ChristmasThemeTest(unittest.TestCase):
         self.assertIn("startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.3')", workflow)
         self.assertIn("!startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.3')", workflow)
         self.assertIn("!startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.3')", workflow)
-        release = workflow[workflow.index('  publish-authorized-103:'):]
+        release = workflow[workflow.index('  publish-authorized-103:'):workflow.index('  replace-authorized-103-intro:')]
         self.assertIn('needs: build', release)
         self.assertIn('gh release create orbit-v1.0.3', release)
         self.assertNotIn('--clobber', release)
         self.assertIn('APK build source commit: $GITHUB_SHA', release)
+
+    def test_intro_rerelease_is_explicit_and_built_before_publication(self):
+        workflow = (ROOT / '.github/workflows/android.yml').read_text()
+        replacement = workflow[workflow.index('  replace-authorized-103-intro:'):]
+        self.assertIn("startsWith(github.event.head_commit.message, 'Re-release Orbit Launcher 1.0.3 with intro')", replacement)
+        self.assertIn('needs: build', replacement)
+        self.assertIn('gh release upload orbit-v1.0.3', replacement)
+        self.assertIn('--clobber', replacement)
+        self.assertIn('gh release create orbit-v1.0.3', replacement)
+        self.assertIn('APK build source commit: $GITHUB_SHA', replacement)
+        env = next(line for line in workflow.splitlines() if 'ORBIT_NIGHTLY_INTRO:' in line)
+        self.assertNotIn('Re-release Orbit Launcher 1.0.3 with intro', env)
+        self.assertIn('assets/orbit_intro/index.html', workflow)

@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-22.04
     env:
       CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
-      # The same CI job can publish explicitly authorized stable APKs; never include
-      # the opt-in intro in those builds, even though they use debug signing.
+      # The explicitly authorized 1.0.3 intro re-release includes the intro.
+      # Earlier stable release triggers continue to exclude it.
       ORBIT_NIGHTLY_INTRO: ${{ !startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.3') && !startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.2') && !startsWith(github.event.head_commit.message, 'Re-release Orbit 1.0.2 with built-in RustGL') && 'true' || 'false' }}
     steps:
       - name: Checkout
@@ -143,7 +143,7 @@ jobs:
   publish-nightly:
     name: Update nightly pre-release
     needs: build
-    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher' && !startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.3')
+    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher' && !startsWith(github.event.head_commit.message, 'Release Orbit Launcher 1.0.3') && !startsWith(github.event.head_commit.message, 'Re-release Orbit Launcher 1.0.3 with intro')
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -310,3 +310,45 @@ jobs:
           The full APK includes a runtime. The no-runtime APK requires a separately installed runtime. These builds use the existing debug application ID and debug signing key; they are not production-signed. Back up your data before updating. If Android reports a signing or version conflict, do not uninstall the existing app to work around it.
           NOTES
           gh release create orbit-v1.0.3 Orbit-Launcher-1.0.3-full.apk Orbit-Launcher-1.0.3-noruntime.apk SHA256SUMS-1.0.3.txt --target "$GITHUB_SHA" --title 'Orbit Launcher 1.0.3 · Christmas' --notes-file release-notes.txt --latest
+
+  replace-authorized-103-intro:
+    name: Re-release 1.0.3 with approved intro
+    needs: build
+    if: github.event_name == 'push' && github.repository == 'kushaladhikari982648-lgtm/Orbit-Launcher' && github.ref == 'refs/heads/arena/3d2867c6-orbit-launcher' && startsWith(github.event.head_commit.message, 'Re-release Orbit Launcher 1.0.3 with intro')
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-debug
+          path: full
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-debug-noruntime
+          path: noruntime
+      - name: Publish authorized replacement APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cp full/app_mojo-full-debug.apk Orbit-Launcher-1.0.3-full.apk
+          cp noruntime/app_mojo-noruntime-debug.apk Orbit-Launcher-1.0.3-noruntime.apk
+          sha256sum Orbit-Launcher-1.0.3-*.apk > SHA256SUMS-1.0.3.txt
+          cat > release-notes.txt <<NOTES
+          Merry Christmas to all! This re-release adds the approved landscape Orbit Launcher intro. Toggle the falling snow and greeting in Settings → General → Christmas decorations. Low-end mode reduces animation work.
+
+          Includes experimental RustGL, updated OpenLTW, and manual import of compatible CurseForge files downloaded through its website. RustGL and renderer performance are not verified on physical devices and a black screen may still occur. Discord presence is not yet available. Automatic CurseForge browsing still requires a key.
+
+          APK build source commit: $GITHUB_SHA
+
+          The full APK includes a runtime. The no-runtime APK requires a separately installed runtime. These builds use the existing debug application ID and debug signing key; they are not production-signed. Back up your data before updating. If Android reports a signing or version conflict, do not uninstall the existing app to work around it.
+          NOTES
+          if gh release view orbit-v1.0.3 >/dev/null 2>&1; then
+            test "$(gh release view orbit-v1.0.3 --json isDraft,isPrerelease --jq '.isDraft == false and .isPrerelease == false')" = true
+            gh release upload orbit-v1.0.3 Orbit-Launcher-1.0.3-full.apk Orbit-Launcher-1.0.3-noruntime.apk SHA256SUMS-1.0.3.txt --clobber
+            gh release edit orbit-v1.0.3 --title 'Orbit Launcher 1.0.3 · Christmas' --notes-file release-notes.txt --latest
+          else
+            gh release create orbit-v1.0.3 Orbit-Launcher-1.0.3-full.apk Orbit-Launcher-1.0.3-noruntime.apk SHA256SUMS-1.0.3.txt --target "$GITHUB_SHA" --title 'Orbit Launcher 1.0.3 · Christmas' --notes-file release-notes.txt --latest
+          fi
