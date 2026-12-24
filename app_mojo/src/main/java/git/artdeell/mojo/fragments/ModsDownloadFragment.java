@@ -1,6 +1,12 @@
 package git.artdeell.mojo.fragments;
 
 import android.os.Bundle;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.OpenableColumns;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
@@ -57,7 +63,66 @@ public class ModsDownloadFragment extends Fragment {
     private static final String[] TYPES = {"mod", "resourcepack", "shader"};
     private static final String[] FOLDERS = {"mods", "resourcepacks", "shaderpacks"};
 
+    private ProfileCompatibility importProfile;
+    private int importType;
+    private final ActivityResultLauncher<String[]> importFile = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) installLocalFile(uri);
+            });
+
     public ModsDownloadFragment() { super(R.layout.fragment_mods_download); }
+
+    private void installLocalFile(Uri uri) {
+        View view = getView();
+        ProfileCompatibility profile = importProfile;
+        int type = importType;
+        if (view == null || profile == null || !profile.sameProfile(ProfileCompatibility.resolve(Instances.loadSelectedInstance()))) {
+            if (view != null) status(view, getString(R.string.profile_changed));
+            return;
+        }
+        String name = null;
+        try (Cursor cursor = requireContext().getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) name = cursor.getString(0);
+        } catch (Exception ignored) { }
+        if (name == null || !name.equals(new File(name).getName()) || name.contains("\\") ||
+                !name.toLowerCase(Locale.ROOT).endsWith(type == 0 ? ".jar" : ".zip")) {
+            status(view, getString(R.string.manual_file_invalid)); return;
+        }
+        final String filename = name;
+        final android.content.Context context = requireContext().getApplicationContext();
+        new AlertDialog.Builder(requireContext()).setTitle(R.string.mods_confirm_title)
+                .setMessage(getString(R.string.manual_import_confirm, filename, profile.profileVersion, profile.gameVersion, profile.loader))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.mods_install, (dialog, which) -> {
+                    if (!profile.sameProfile(ProfileCompatibility.resolve(Instances.loadSelectedInstance()))) { status(view, getString(R.string.profile_changed)); return; }
+                    File directory = new File(profile.directory, FOLDERS[type]);
+                    status(view, getString(R.string.mods_installing));
+                    MojoApplication.sExecutorService.execute(() -> {
+                        File temp = null;
+                        try {
+                            if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Cannot create destination folder");
+                            File target = new File(directory, filename);
+                            if (target.exists()) throw new IOException("A file with this name already exists");
+                            temp = File.createTempFile("mod-import-", ".tmp", directory);
+                            try (InputStream input = context.getContentResolver().openInputStream(uri); FileOutputStream output = new FileOutputStream(temp)) {
+                                if (input == null) throw new IOException("Cannot open selected file");
+                                byte[] buffer = new byte[16384]; int count; long total = 0;
+                                while ((count = input.read(buffer)) != -1) {
+                                    total += count;
+                                    if (total > 200L * 1024 * 1024) throw new IOException("File is too large");
+                                    output.write(buffer, 0, count);
+                                }
+                            }
+                            synchronized (ModsDownloadFragment.class) {
+                                if (target.exists() || !temp.renameTo(target)) throw new IOException("Cannot save file");
+                            }
+                            status(view, context.getString(R.string.mods_installed, filename));
+                        } catch (Exception e) {
+                            status(view, context.getString(R.string.mods_install_error, e.getMessage()));
+                        } finally { if (temp != null) temp.delete(); }
+                    });
+                }).show();
+    }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -69,6 +134,19 @@ public class ModsDownloadFragment extends Fragment {
         sources.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> parent, View item, int position, long id) { search(view, query.getText().toString()); }
             @Override public void onNothingSelected(AdapterView<?> parent) { }
+        });
+        view.findViewById(R.id.curseforge_website).setOnClickListener(v -> {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.curseforge.com/minecraft"));
+            try { startActivity(intent); }
+            catch (android.content.ActivityNotFoundException e) { status(view, getString(R.string.manual_browser_missing)); }
+        });
+        view.findViewById(R.id.import_downloaded_file).setOnClickListener(v -> {
+            ProfileCompatibility profile = ProfileCompatibility.resolve(Instances.loadSelectedInstance());
+            int type = ((Spinner) view.findViewById(R.id.download_type)).getSelectedItemPosition();
+            if (profile == null || type < 0 || type >= FOLDERS.length) { status(view, getString(R.string.profile_compatibility_unknown)); return; }
+            importProfile = profile;
+            importType = type;
+            importFile.launch(new String[]{"*/*"});
         });
         view.findViewById(R.id.curseforge_key).setOnClickListener(v -> {
             EditText input = new EditText(requireContext());

@@ -92,6 +92,16 @@ class LauncherWorkspaceTest(unittest.TestCase):
         self.assertIn('{"mods", "resourcepacks", "shaderpacks"}', source)
         self.assertIn('name.endsWith(".zip")', source)
 
+    def test_manual_curseforge_file_import_is_available(self):
+        source = (ROOT / 'app_mojo/src/main/java/git/artdeell/mojo/fragments/ModsDownloadFragment.java').read_text()
+        ids = [node.get(ANDROID_ID, '').removeprefix('@+id/') for node in ET.parse(RES / 'layout/fragment_mods_download.xml').iter()]
+        for name in ('curseforge_website', 'import_downloaded_file'):
+            self.assertIn(name, ids)
+            self.assertIn('R.id.' + name, source)
+        for token in ('ActivityResultContracts.OpenDocument()', 'profile.sameProfile(', 'target.exists()',
+                      '200L * 1024 * 1024', 'manual_import_confirm'):
+            self.assertIn(token, source)
+
     def test_download_pagination(self):
         downloads = (ROOT / 'app_mojo/src/main/java/git/artdeell/mojo/fragments/ModsDownloadFragment.java').read_text()
         for token in ('PAGE_SIZE', 'pageOffset', 'total_hits', 'download_previous', 'download_next'):

@@ -13,6 +13,8 @@
             <Button android:id="@+id/download_modpacks" style="@style/OrbitModernNav" android:layout_width="match_parent" android:layout_height="40dp" android:text="@string/downloads_modpacks" />
             <Button android:id="@+id/download_resources" style="@style/OrbitModernNav" android:layout_width="match_parent" android:layout_height="40dp" android:text="@string/downloads_resourcepacks" />
             <Button android:id="@+id/download_shaders" style="@style/OrbitModernNav" android:layout_width="match_parent" android:layout_height="40dp" android:text="@string/downloads_shaders" />
+            <Button android:id="@+id/curseforge_website" style="@style/OrbitModernNav" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/manual_curseforge_site" />
+            <Button android:id="@+id/import_downloaded_file" style="@style/OrbitModernNav" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/manual_import_file" />
         </LinearLayout>
     </ScrollView>
     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"

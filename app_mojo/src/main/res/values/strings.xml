@@ -573,6 +573,11 @@
     <string name="download_source">Download source</string>
     <string name="curseforge_key_title">CurseForge API key</string>
     <string name="curseforge_key_help">CurseForge requires an API key. Enter your own key here, or clear it to use the build-provided key. The key is stored in app-private preferences and sent only to api.curseforge.com. Some files cannot be downloaded automatically due to their authors’ settings.</string>
-    <string name="curseforge_key_required">CurseForge needs an API key. Set it using the CurseForge API key button.</string>
+    <string name="curseforge_key_required">Automatic CurseForge search needs an API key. Without one, open the CurseForge website, download a compatible file, and use Import downloaded file.</string>
     <string name="curseforge_dependencies_manual">CurseForge dependencies are not installed automatically. Check the project’s required dependencies before launching.</string>
+    <string name="manual_curseforge_site">CurseForge website</string>
+    <string name="manual_import_file">Import downloaded file</string>
+    <string name="manual_browser_missing">No browser is available to open CurseForge.</string>
+    <string name="manual_file_invalid">Choose a .jar for mods or a .zip for resource packs and shaders.</string>
+    <string name="manual_import_confirm">Install %1$s into profile %2$s (%3$s, %4$s)?\n\nYou must check the game version, loader and dependencies yourself. Only import files you trust.</string>
 </resources>
