@@ -57,6 +57,15 @@ def find(name, *, scroll=False):
     raise RuntimeError(f'Account UI element not found: {name}')
 
 def find_text(text):
+    # Preference lists retain their scroll position when revisited. Start at the
+    # top so a second toggle can be found even after the list was scrolled down.
+    root = tree()
+    scroller = node(root, 'recycler_view')
+    bounds = [int(x) for x in re.findall(r'\d+', scroller.get('bounds', ''))] if scroller is not None else []
+    if len(bounds) == 4 and bounds[3] > bounds[1]:
+        x = (bounds[0] + bounds[2]) // 2
+        for _ in range(4):
+            adb('shell', 'input', 'swipe', str(x), str(bounds[1] + 10), str(x), str(bounds[3] - 10), '300')
     for attempt in range(10):
         root = tree()
         for item in root.iter():
