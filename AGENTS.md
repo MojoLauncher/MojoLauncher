@@ -11,9 +11,9 @@ MojoLauncher is a launcher for managed runtime games using GLFW or SDL3. Current
 ### Structure
 The launcher code is located in `app_mojo` directory. GLFW, SDL3 provide WSI for games and present as submodules `sdl`, `glfw`. `mojoexec` submodule is used for sharing EGL/Vulkan handles and providing launcher-specific logic for mentioned WSI libraries. WSI libraries are wired up in the static `Platform` facade located in the application.
 
-AWT is implemented through `pojavexec_awt` on the native side and `caciocavallo` project on the JVM side. AWT is available either in-game before SDL/GLFW do a takeover or when launching the JAR installer.
+AWT is implemented through `mojoawt` on the native side and `caciocavallo` project on the JVM side. AWT is available either in-game before SDL/GLFW do a takeover or when launching the JAR installer.
 
-JNI code uses C & CMake build system.  SDL, GLFW, AWT and mojoexec are linked to the application's JNI library - `pojavexec`.
+JNI code uses C & CMake build system.  SDL, GLFW, AWT and mojoexec are linked to the application's JNI library - `mojort`.
 
 Vulkan is provided either as a system driver or as the "Turnip" Mesa3D driver on Qualcomm devices loaded through `mojoexec`.
 
