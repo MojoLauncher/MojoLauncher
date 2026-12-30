@@ -2,12 +2,15 @@ package git.artdeell.mojo.fragments.modding;
 
 import android.content.Context;
 import android.net.Uri;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+
+import com.kdt.mcgui.ProgressLayout;
 
 import org.apache.commons.io.IOUtils;
 
@@ -16,11 +19,16 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.List;
 
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.contracts.OpenDocumentWithExtension;
+import git.artdeell.mojo.modding.PlatformMetadata;
+import git.artdeell.mojo.modding.modmanager.DependencyChecker;
+import git.artdeell.mojo.modding.modmanager.ModInfo;
+import git.artdeell.mojo.modding.modmanager.ModScanner;
 import git.artdeell.mojo.modding.modplatforms.ModItemAdapter;
 import git.artdeell.mojo.modding.modplatforms.api.ModInstaller;
 import git.artdeell.mojo.modding.modplatforms.models.SearchFilters;
@@ -46,24 +54,12 @@ public class ModSearchFragment extends BaseSearchFragment {
         return R.string.search_mod_error;
     }
 
-    private static String loaderName(Platform platform) {
-        switch (platform) {
-            case FABRIC: return "fabric";
-            case QUILT: return "quilt";
-            case NEOFORGE: return "neoforge";
-            // There's of course a question how will the filter handle that
-            case FORGE:
-            case FORGE_LEGACY: return "forge";
-            default: return null;
-        }
-    }
-
     @Override
     protected void prepareFilters(SearchFilters filters) {
         filters.isModpack = false;
         if(instance == null || instance.moddingData == null) return;
         filters.mcVersion = instance.moddingData.gameVersion;
-        filters.modLoader = loaderName(instance.moddingData.platform);
+        filters.modLoader = PlatformMetadata.loaderName(instance.moddingData.platform);
     }
 
     private void importMod(String fileName, Uri modUri, Context context) {
@@ -75,8 +71,26 @@ public class ModSearchFragment extends BaseSearchFragment {
             IOUtils.copy(inputStream, outputStream);
         }catch (IOException e) {
             Tools.showErrorRemote(e);
+            return;
         }
+        postInstallCheck();
         Tools.runOnUiThread(() -> onModInstalled(context));
+    }
+
+    private void postInstallCheck() {
+        ProgressLayout.setProgress(ProgressLayout.MOD_DEP, 0, R.string.mod_deps_checking);
+        try {
+            File modsDir = new File(instance.getGameDirectory(), "mods");
+            // TODO: Might be better to handoff scanned mod list from mod manager fragment. Somehow.
+            List<ModInfo> modInfos = ModScanner.findMods(modsDir, instance.moddingData.platform);
+            if(modInfos == null) return;
+            DependencyChecker.Result result = DependencyChecker.checkAndDisable(modInfos, instance.moddingData);
+            if(result.hasMissingDeps()) DependencyChecker.Result.showReport(result);
+        } catch (RuntimeException e) {
+            Log.e("ModSearchFragment", "Failed to check mod dependencies", e);
+        } finally {
+            ProgressLayout.clearProgress(ProgressLayout.MOD_DEP);
+        }
     }
 
     private final ActivityResultLauncher<Object> mModImportLauncher =
@@ -103,7 +117,7 @@ public class ModSearchFragment extends BaseSearchFragment {
     protected ModItemAdapter.ModInstallHandler createInstallHandler() {
         return ((context, detail, version) -> {
             try {
-                ModInstaller.install(context, instance, detail, version, f -> onModInstalled(context));
+                ModInstaller.install(context, instance, moddingApi, detail, version, f -> onModInstalled(context));
             } catch (IOException e) {
                 Tools.showError(context, e);
             }

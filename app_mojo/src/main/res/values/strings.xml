@@ -586,4 +586,14 @@
     <string name="search_mod_error">Failed to find mods</string>
     <string name="mod_install_toast_success">Mod installed</string>
     <string name="mod_local_install">Import local mod</string>
+    <string name="mod_deps_checking">Checking mod dependencies…</string>
+    <string name="mod_deps_resolving">Resolving mod dependencies…</string>
+    <string name="mod_deps_report_title">Missing dependencies</string>
+    <string name="mod_deps_report_mod">%1$s (%2$s):</string>
+    <string name="mod_deps_report_missing"> - %1$s: missing or disabled</string>
+    <string name="mod_deps_report_version_mismatch"> - %1$s: wrong version (needed: %2$s)</string>
+    <string name="mod_deps_report_suggest">It\'s not possible to use this mod without downloading dependencies. Get them from Modrinth or CurseForge</string>
+    <string name="mod_deps_modapi_title">Dependencies required</string>
+    <string name="mod_deps_modapi_message">The mod you\'re installing requires %1$d additional mods to work:\n%2$s\nDo you wish to continue?</string>
+    <string name="mod_deps_modapi_installing">Installing %1$d dependent mod(s)</string>
 </resources>

@@ -80,7 +80,7 @@ public class ModScanner {
                     modInfo = new CorruptModInfo(mModFile, CorruptModInfo.CORRUPTION_REASON_NOT_A_MOD);
                 } else {
                     BasicModInfo basicModInfo = infos[0];
-                    modInfo = new ContainedModInfo(mModFile, modFile, createSearchTerms(basicModInfo));
+                    modInfo = new ContainedModInfo(mModFile, modFile, basicModInfo, createSearchTerms(basicModInfo));
                 }
                 if(mModFile.getName().endsWith(".jar.disabled")) modInfo.disabled = true;
             } catch (ModInfoParseException e){

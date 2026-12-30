@@ -17,4 +17,16 @@ public class PlatformMetadata {
         this.gameVersion = gameVersion;
         this.platform = platform;
     }
+
+    public static String loaderName(Platform platform) {
+        switch (platform) {
+            case FABRIC: return "fabric";
+            case QUILT: return "quilt";
+            case NEOFORGE: return "neoforge";
+            // There's of course a question how will the filter handle that
+            case FORGE:
+            case FORGE_LEGACY: return "forge";
+            default: return null;
+        }
+    }
 }
