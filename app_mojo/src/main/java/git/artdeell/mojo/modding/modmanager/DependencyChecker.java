@@ -98,9 +98,10 @@ public class DependencyChecker {
         baseInfos.add(loaderInfo);
         Map<ModInfo, List<MissingDependency>> missing = new LinkedHashMap<>();
         Set<ContainedModInfo> unavail = new HashSet<>();
-        boolean changed = false;
+        boolean changed;
         // I hope this shit works
         do {
+            changed = false;
             List<BasicModInfo> available = new ArrayList<>(baseInfos);
             for(ContainedModInfo modInfo : enabled) {
                 if(!unavail.contains(modInfo)) available.addAll(modInfo.getAllBasicInfos(metadata.platform));
