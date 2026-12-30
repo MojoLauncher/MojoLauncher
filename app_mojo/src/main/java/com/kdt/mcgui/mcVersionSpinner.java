@@ -24,9 +24,9 @@ import git.artdeell.mojo.R;
 
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.extra.ExtraConstants;
-import git.artdeell.mojo.extra.ExtraCore;
-import git.artdeell.mojo.extra.ExtraListener;
+import git.artdeell.mojo.data.DataValue;
+import git.artdeell.mojo.data.DataBus;
+import git.artdeell.mojo.data.DataBusListener;
 import git.artdeell.mojo.fragments.InstanceEditorFragment;
 import git.artdeell.mojo.fragments.ProfileTypeSelectFragment;
 import git.artdeell.mojo.instances.DisplayInstance;
@@ -118,7 +118,7 @@ public class mcVersionSpinner extends ExtendedTextView {
         int endPadding = getContext().getResources().getDimensionPixelOffset(R.dimen._5sdp);
         setPaddingRelative(startPadding, 0, endPadding, 0);
         setCompoundDrawablePadding(startPadding);
-        addOnAttachStateChangeListener(new ExtraAttachListener());
+        addOnAttachStateChangeListener(new DataBusAttachListener());
         setSelection(0);
 
         // Popup window behavior
@@ -201,22 +201,22 @@ public class mcVersionSpinner extends ExtendedTextView {
         }
     }
 
-    class ExtraAttachListener implements OnAttachStateChangeListener, ExtraListener<Void> {
+    class DataBusAttachListener implements OnAttachStateChangeListener, DataBusListener<Void> {
         @Override
         public void onViewAttachedToWindow(@NonNull View view) {
             reloadProfiles();
-            ExtraCore.addExtraListener(ExtraConstants.REFRESH_VERSION_SPINNER, this);
+            DataBus.addDataListener(DataValue.REFRESH_VERSION_SPINNER, this);
         }
 
         @Override
         public void onViewDetachedFromWindow(@NonNull View view) {
-            ExtraCore.removeExtraListenerFromValue(ExtraConstants.REFRESH_VERSION_SPINNER, this);
+            DataBus.removeDataListenerFromValue(DataValue.REFRESH_VERSION_SPINNER, this);
         }
 
         @Override
         public boolean onValueSet(String key, @NonNull Void value) {
             post(mcVersionSpinner.this::reloadProfiles);
-            ExtraCore.consumeValue(key);
+            DataBus.consumeValue(key);
             return false;
         }
     }

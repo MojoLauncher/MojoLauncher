@@ -1,4 +1,4 @@
-package git.artdeell.mojo.extra;
+package git.artdeell.mojo.data;
 
 import java.lang.ref.WeakReference;
 import java.util.Map;
@@ -6,36 +6,36 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
- * Class providing callback across all of a program
+ * Class providing value modify callbacks across all the app
  * to allow easy thread safe implementations of UI update without context leak
  * It is also perfectly engineered to make it unpleasant to use.
  *
  * This class uses a singleton pattern to simplify access to it
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
-public final class ExtraCore {
+public final class DataBus {
     // No unwanted instantiation
-    private ExtraCore(){}
+    private DataBus(){}
 
     // Singleton instance
-    private static volatile ExtraCore sExtraCoreSingleton = null;
+    private static volatile DataBus sDataBusSingleton = null;
 
     // Store the key-value pair
     private final Map<String, Object> mValueMap = new ConcurrentHashMap<>();
 
-    // Store what each ExtraListener listen to
-    private final Map<String, ConcurrentLinkedQueue<WeakReference<ExtraListener>>> mListenerMap = new ConcurrentHashMap<>();
+    // Store what each DataBusListener listen to
+    private final Map<String, ConcurrentLinkedQueue<WeakReference<DataBusListener>>> mListenerMap = new ConcurrentHashMap<>();
 
     // All public methods will pass through this one
-    private static ExtraCore getInstance(){
-        if(sExtraCoreSingleton == null){
-            synchronized(ExtraCore.class){
-                if(sExtraCoreSingleton == null){
-                    sExtraCoreSingleton = new ExtraCore();
+    private static DataBus getInstance(){
+        if(sDataBusSingleton == null){
+            synchronized(DataBus.class){
+                if(sDataBusSingleton == null){
+                    sDataBusSingleton = new DataBus();
                 }
             }
         }
-        return sExtraCoreSingleton;
+        return sDataBusSingleton;
     }
 
     /**
@@ -47,9 +47,9 @@ public final class ExtraCore {
         if(value == null || key == null) return; // null values create an NPE on insertion
 
         getInstance().mValueMap.put(key, value);
-        ConcurrentLinkedQueue<WeakReference<ExtraListener>> extraListenerList = getInstance().mListenerMap.get(key);
+        ConcurrentLinkedQueue<WeakReference<DataBusListener>> extraListenerList = getInstance().mListenerMap.get(key);
         if(extraListenerList == null) return; //No listeners
-        for(WeakReference<ExtraListener> listener : extraListenerList){
+        for(WeakReference<DataBusListener> listener : extraListenerList){
             if(listener.get() == null){
                 extraListenerList.remove(listener);
                 continue;
@@ -57,7 +57,7 @@ public final class ExtraCore {
 
             //Notify the listener about a state change and remove it if asked for
             if(listener.get().onValueSet(key, value)){
-                ExtraCore.removeExtraListenerFromValue(key, listener.get());
+                DataBus.removeDataListenerFromValue(key, listener.get());
             }
         }
     }
@@ -94,8 +94,8 @@ public final class ExtraCore {
      * @param key The value key to look for
      * @param listener The ExtraListener to link
      */
-    public static void addExtraListener(String key, ExtraListener listener){
-        ConcurrentLinkedQueue<WeakReference<ExtraListener>> listenerList = getInstance().mListenerMap.get(key);
+    public static void addDataListener(String key, DataBusListener listener){
+        ConcurrentLinkedQueue<WeakReference<DataBusListener>> listenerList = getInstance().mListenerMap.get(key);
         // Look for new sets
         if(listenerList == null){
             listenerList = new ConcurrentLinkedQueue<>();
@@ -107,13 +107,13 @@ public final class ExtraCore {
     }
 
     /**
-     * Unlink an ExtraListener from a value.
+     * Unlink an DataBusListener from a value.
      * Unlink null references found along the way
      * @param key The value key to ignore now
-     * @param listener The ExtraListener to unlink
+     * @param listener The DataBusListener to unlink
      */
-    public static void removeExtraListenerFromValue(String key, ExtraListener listener){
-        ConcurrentLinkedQueue<WeakReference<ExtraListener>> listenerList = getInstance().mListenerMap.get(key);
+    public static void removeDataListenerFromValue(String key, DataBusListener listener){
+        ConcurrentLinkedQueue<WeakReference<DataBusListener>> listenerList = getInstance().mListenerMap.get(key);
         // Look for new sets
         if(listenerList == null){
             listenerList = new ConcurrentLinkedQueue<>();
@@ -121,8 +121,8 @@ public final class ExtraCore {
         }
 
         // Removes all occurrences of ExtraListener and all null references
-        for(WeakReference<ExtraListener> listenerWeakReference : listenerList){
-            ExtraListener actualListener = listenerWeakReference.get();
+        for(WeakReference<DataBusListener> listenerWeakReference : listenerList){
+            DataBusListener actualListener = listenerWeakReference.get();
 
             if(actualListener == null || actualListener == listener){
                 listenerList.remove(listenerWeakReference);
@@ -131,11 +131,11 @@ public final class ExtraCore {
     }
 
     /**
-     * Unlink all ExtraListeners from a value
-     * @param key The key to which ExtraListener are linked
+     * Unlink all DataBusListeners from a value
+     * @param key The key to which DataBusListener are linked
      */
-    public static void removeAllExtraListenersFromValue(String key){
-        ConcurrentLinkedQueue<WeakReference<ExtraListener>> listenerList = getInstance().mListenerMap.get(key);
+    public static void removeAllDataListenersFromValue(String key){
+        ConcurrentLinkedQueue<WeakReference<DataBusListener>> listenerList = getInstance().mListenerMap.get(key);
         // Look for new sets
         if(listenerList == null){
             listenerList = new ConcurrentLinkedQueue<>();
@@ -146,9 +146,9 @@ public final class ExtraCore {
     }
 
     /**
-     * Remove all ExtraListeners from listening to any value
+     * Remove all DataBusListeners from listening to any value
      */
-    public static void removeAllExtraListeners(){
+    public static void removeAllDataListeners(){
         getInstance().mListenerMap.clear();
     }
 

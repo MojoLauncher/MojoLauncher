@@ -23,8 +23,8 @@ import androidx.fragment.app.Fragment;
 
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.extra.ExtraConstants;
-import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.data.DataValue;
+import git.artdeell.mojo.data.DataBus;
 import git.artdeell.mojo.game.renderer.RendererCache;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.Instances;
@@ -64,7 +64,7 @@ public class InstanceEditorFragment extends Fragment implements CropperUtils.Cro
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         // Paths, which can be changed
-        String value = (String) ExtraCore.consumeValue(ExtraConstants.FILE_SELECTOR);
+        String value = (String) DataBus.consumeValue(DataValue.FILE_SELECTOR);
         if(value != null){
             mSelectedControlLayout = value;
         }

@@ -4,8 +4,8 @@ import android.util.Log;
 
 import git.artdeell.mojo.JVersionList;
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.extra.ExtraConstants;
-import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.data.DataValue;
+import git.artdeell.mojo.data.DataBus;
 
 import java.text.ParseException;
 import java.util.Date;
@@ -19,7 +19,7 @@ public class OldVersionsUtils {
         // 1309989600 is 2011-07-07  2011-07-07T22:00:00+00:00
         String creationTime = version.time;
         if(!Tools.isValidString(creationTime)){
-            ExtraCore.setValue(ExtraConstants.OPEN_GL_VERSION, "2");
+            DataBus.setValue(DataValue.OPEN_GL_VERSION, "2");
             return;
         }
 
@@ -27,15 +27,15 @@ public class OldVersionsUtils {
            Date creationDate = DateUtils.parseReleaseDate(creationTime);
             if(creationDate == null) {
                 Log.e("GL_SELECT", "Failed to parse version date");
-                ExtraCore.setValue(ExtraConstants.OPEN_GL_VERSION, "2");
+                DataBus.setValue(DataValue.OPEN_GL_VERSION, "2");
                 return;
             }
             String openGlVersion =  DateUtils.dateBefore(creationDate, 2011, 6, 8) ? "1" : "2";
             Log.i("GL_SELECT", openGlVersion);
-            ExtraCore.setValue(ExtraConstants.OPEN_GL_VERSION, openGlVersion);
+            DataBus.setValue(DataValue.OPEN_GL_VERSION, openGlVersion);
         }catch (ParseException exception){
             Log.e("GL_SELECT", exception.toString());
-            ExtraCore.setValue(ExtraConstants.OPEN_GL_VERSION, "2");
+            DataBus.setValue(DataValue.OPEN_GL_VERSION, "2");
         }
     }
 }

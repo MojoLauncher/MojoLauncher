@@ -18,8 +18,8 @@ import com.kdt.pickafile.FileSelectedListener;
 
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.extra.ExtraConstants;
-import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.data.DataValue;
+import git.artdeell.mojo.data.DataBus;
 
 import java.io.File;
 public class FileSelectorFragment extends Fragment {
@@ -77,14 +77,14 @@ public class FileSelectorFragment extends Fragment {
         });
 
         mSelectFolderButton.setOnClickListener(v -> {
-            ExtraCore.setValue(ExtraConstants.FILE_SELECTOR, removeLockPath(mFileListView.getFullPath().getAbsolutePath()));
+            DataBus.setValue(DataValue.FILE_SELECTOR, removeLockPath(mFileListView.getFullPath().getAbsolutePath()));
             Tools.removeCurrentFragment(requireActivity());
         });
 
         mFileListView.setFileSelectedListener(new FileSelectedListener() {
             @Override
             public void onFileSelected(File file, String path) {
-                ExtraCore.setValue(ExtraConstants.FILE_SELECTOR, removeLockPath(path));
+                DataBus.setValue(DataValue.FILE_SELECTOR, removeLockPath(path));
                 Tools.removeCurrentFragment(requireActivity());
             }
         });

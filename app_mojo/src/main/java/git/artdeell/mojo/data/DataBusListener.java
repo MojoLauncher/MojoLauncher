@@ -1,12 +1,12 @@
-package git.artdeell.mojo.extra;
+package git.artdeell.mojo.data;
 
 import androidx.annotation.NonNull;
 
 /**
- * Listener class for the ExtraCore
- * An ExtraListener can listen to a virtually unlimited amount of values
+ * Listener class for the data bus
+ * An DataBusListener can listen to a virtually unlimited amount of values
  */
-public interface ExtraListener<T> {
+public interface DataBusListener<T> {
 
     /**
      * Called upon a new value being set

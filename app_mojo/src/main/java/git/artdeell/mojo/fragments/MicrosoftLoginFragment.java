@@ -1,6 +1,6 @@
 package git.artdeell.mojo.fragments;
 
-import git.artdeell.mojo.extra.ExtraConstants;
+import git.artdeell.mojo.data.DataValue;
 
 public class MicrosoftLoginFragment extends OAuthFragment {
     public static final String TAG = "MICROSOFT_LOGIN_FRAGMENT";
@@ -11,6 +11,6 @@ public class MicrosoftLoginFragment extends OAuthFragment {
                         "&response_type=code" +
                         "&scope=service%3A%3Auser.auth.xboxlive.com%3A%3AMBI_SSL" +
                         "&redirect_url=https%3A%2F%2Flogin.live.com%2Foauth20_desktop.srf",
-                ExtraConstants.MICROSOFT_LOGIN_TODO);
+                DataValue.MICROSOFT_LOGIN_TODO);
     }
 }

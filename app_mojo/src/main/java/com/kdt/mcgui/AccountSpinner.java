@@ -34,9 +34,9 @@ import git.artdeell.mojo.authenticator.BackgroundLogin;
 import git.artdeell.mojo.authenticator.accounts.Accounts;
 import git.artdeell.mojo.authenticator.accounts.Account;
 import git.artdeell.mojo.authenticator.listener.LoginListener;
-import git.artdeell.mojo.extra.ExtraConstants;
-import git.artdeell.mojo.extra.ExtraCore;
-import git.artdeell.mojo.extra.ExtraListener;
+import git.artdeell.mojo.data.DataValue;
+import git.artdeell.mojo.data.DataBus;
+import git.artdeell.mojo.data.DataBusListener;
 import git.artdeell.mojo.progresskeeper.ProgressKeeper;
 
 import java.io.IOException;
@@ -54,10 +54,10 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
     private final Paint mLoginBarPaint = new Paint();
     private float mLoginStep;
 
-    class LoginExtraListener implements ExtraListener<String> {
+    class LoginDataBusListener implements DataBusListener<String> {
         private final AuthType mAuthType;
 
-        LoginExtraListener(AuthType mAuthType) {
+        LoginDataBusListener(AuthType mAuthType) {
             this.mAuthType = mAuthType;
         }
 
@@ -71,9 +71,9 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
     }
 
     /* Login listeners */
-    private final ExtraListener<String> mMicrosoftLoginListener = new LoginExtraListener(AuthType.MICROSOFT);
-    private final ExtraListener<String> mElyByLoginListener = new LoginExtraListener(AuthType.ELY_BY);
-    private final ExtraListener<String[]> mMojangLoginListener = (key, value) -> {
+    private final DataBusListener<String> mMicrosoftLoginListener = new LoginDataBusListener(AuthType.MICROSOFT);
+    private final DataBusListener<String> mElyByLoginListener = new LoginDataBusListener(AuthType.ELY_BY);
+    private final DataBusListener<String[]> mMojangLoginListener = (key, value) -> {
         try {
             Account account = Accounts.create(acc-> acc.username = value[0]);
             onLoginDone(account);
@@ -84,7 +84,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
     };
 
     /* Account main menu refresh listener */
-    private final ExtraListener<Boolean> mRefreshAccountsListener = (k,v)->{
+    private final DataBusListener<Boolean> mRefreshAccountsListener = (k, v)->{
         reload();
         return false;
     };
@@ -133,10 +133,10 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
         mLoginStepAnimator.addUpdateListener(this);
         mLoginStep = mMaxSteps;
 
-        ExtraCore.addExtraListener(ExtraConstants.MOJANG_LOGIN_TODO, mMojangLoginListener);
-        ExtraCore.addExtraListener(ExtraConstants.MICROSOFT_LOGIN_TODO, mMicrosoftLoginListener);
-        ExtraCore.addExtraListener(ExtraConstants.ELYBY_LOGIN_TODO, mElyByLoginListener);
-        ExtraCore.addExtraListener(ExtraConstants.REFRESH_ACCOUNT_SPINNER, mRefreshAccountsListener);
+        DataBus.addDataListener(DataValue.MOJANG_LOGIN_TODO, mMojangLoginListener);
+        DataBus.addDataListener(DataValue.MICROSOFT_LOGIN_TODO, mMicrosoftLoginListener);
+        DataBus.addDataListener(DataValue.ELYBY_LOGIN_TODO, mElyByLoginListener);
+        DataBus.addDataListener(DataValue.REFRESH_ACCOUNT_SPINNER, mRefreshAccountsListener);
     }
 
     private void reload() {
@@ -187,7 +187,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
     private void createAccount() {
         setSelection(0);
         dismissPopup();
-        ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true);
+        DataBus.setValue(DataValue.SELECT_AUTH_METHOD, true);
     }
 
     @Override

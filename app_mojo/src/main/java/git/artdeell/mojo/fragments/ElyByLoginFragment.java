@@ -1,6 +1,6 @@
 package git.artdeell.mojo.fragments;
 
-import git.artdeell.mojo.extra.ExtraConstants;
+import git.artdeell.mojo.data.DataValue;
 
 public class ElyByLoginFragment extends OAuthFragment {
     public static final String TAG = "ELYBY_LOGIN_FRAGMENT";
@@ -11,6 +11,6 @@ public class ElyByLoginFragment extends OAuthFragment {
                         "&redirect_uri=internalredirect%3A%2F%2Fcomplete" +
                         "&response_type=code" +
                         "&scope=account_info%20offline_access%20minecraft_server_session",
-                ExtraConstants.ELYBY_LOGIN_TODO);
+                DataValue.ELYBY_LOGIN_TODO);
     }
 }

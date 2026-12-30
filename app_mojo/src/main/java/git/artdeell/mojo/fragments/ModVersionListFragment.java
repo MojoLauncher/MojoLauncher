@@ -17,7 +17,7 @@ import com.kdt.mcgui.ProgressLayout;
 
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.data.DataBus;
 import git.artdeell.mojo.modding.ModloaderDownloadListener;
 import git.artdeell.mojo.modding.ModloaderListenerProxy;
 
@@ -147,11 +147,11 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
     }
 
     private void setTaskProxy(ModloaderListenerProxy proxy) {
-        ExtraCore.setValue(mExtraTag, proxy);
+        DataBus.setValue(mExtraTag, proxy);
     }
 
     private ModloaderListenerProxy getTaskProxy() {
-        return (ModloaderListenerProxy) ExtraCore.getValue(mExtraTag);
+        return (ModloaderListenerProxy) DataBus.getValue(mExtraTag);
     }
 
     public abstract int getTitleText();

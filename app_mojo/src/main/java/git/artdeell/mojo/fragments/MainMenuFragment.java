@@ -24,8 +24,8 @@ import git.artdeell.mojo.R;
 
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.contracts.OpenDocumentWithExtension;
-import git.artdeell.mojo.extra.ExtraConstants;
-import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.data.DataValue;
+import git.artdeell.mojo.data.DataBus;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.utils.FileUtils;
@@ -65,7 +65,7 @@ public class MainMenuFragment extends Fragment {
         mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation());
         mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
 
-        mPlayButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
+        mPlayButton.setOnClickListener(v -> DataBus.setValue(DataValue.LAUNCH_GAME, true));
 
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
 
@@ -95,7 +95,7 @@ public class MainMenuFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
+        DataBus.setValue(DataValue.REFRESH_ACCOUNT_SPINNER, true);
     }
 
     private void runInstallerWithConfirmation() {

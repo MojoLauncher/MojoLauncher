@@ -7,7 +7,7 @@ import android.widget.Toast;
 import androidx.fragment.app.FragmentActivity;
 
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.data.DataBus;
 
 import git.artdeell.mojo.R;
 
@@ -48,7 +48,7 @@ public class OAuthFragment extends WebViewCompletionFragment {
             return;
         }
         // Captured by the listener in the mcAccountSpinner
-        ExtraCore.setValue(mExtraCoreConstant, code);
+        DataBus.setValue(mExtraCoreConstant, code);
         Toast.makeText(activity, R.string.oauth_web_complete, Toast.LENGTH_SHORT).show();
         Tools.backToMainMenu(activity);
     }

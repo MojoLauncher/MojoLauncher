@@ -12,8 +12,8 @@ import git.artdeell.mojo.awt.AWTActivity;
 import git.artdeell.mojo.LauncherActivity;
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.extra.ExtraConstants;
-import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.data.DataValue;
+import git.artdeell.mojo.data.DataBus;
 import git.artdeell.mojo.instances.profcompat.ProfileWatcher;
 import git.artdeell.mojo.utils.lifecycle.ContextExecutor;
 import git.artdeell.mojo.utils.lifecycle.ContextExecutorTask;
@@ -98,7 +98,7 @@ public class InstanceInstaller implements ContextExecutorTask {
             instance.versionId = targetVersionId;
             instance.write();
         }
-        ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER, null);
+        DataBus.setValue(DataValue.REFRESH_VERSION_SPINNER, null);
     }
 
     public static void postInstallCheck(Context context) {

@@ -26,9 +26,9 @@ import androidx.fragment.app.FragmentManager;
 import com.kdt.mcgui.ProgressLayout;
 
 import git.artdeell.mojo.authenticator.accounts.Accounts;
-import git.artdeell.mojo.extra.ExtraConstants;
-import git.artdeell.mojo.extra.ExtraCore;
-import git.artdeell.mojo.extra.ExtraListener;
+import git.artdeell.mojo.data.DataValue;
+import git.artdeell.mojo.data.DataBus;
+import git.artdeell.mojo.data.DataBusListener;
 import git.artdeell.mojo.fragments.MainMenuFragment;
 import git.artdeell.mojo.fragments.MicrosoftLoginFragment;
 import git.artdeell.mojo.fragments.SelectAuthFragment;
@@ -68,13 +68,13 @@ public class LauncherActivity extends BaseActivity {
     };
 
     /* Listener for the back button in settings */
-    private final ExtraListener<String> mBackPreferenceListener = (key, value) -> {
+    private final DataBusListener<String> mBackPreferenceListener = (key, value) -> {
         if(value.equals("true")) onBackPressed();
         return false;
     };
 
     /* Listener for the auth method selection screen */
-    private final ExtraListener<Boolean> mSelectAuthMethod = (key, value) -> {
+    private final DataBusListener<Boolean> mSelectAuthMethod = (key, value) -> {
         // The "false" value is used to stop auth method selection
         FragmentManager manager = getSupportFragmentManager();
         if(!value || manager.isStateSaved()) return false;
@@ -99,7 +99,7 @@ public class LauncherActivity extends BaseActivity {
         }
     };
 
-    private final ExtraListener<Boolean> mLaunchGameListener = (key, value) -> {
+    private final DataBusListener<Boolean> mLaunchGameListener = (key, value) -> {
         if(!ProgressLayout.ensureNoOngoingTasks(this)) return false;
 
         Instance selectedInstance = Instances.loadSelectedInstance();
@@ -121,7 +121,7 @@ public class LauncherActivity extends BaseActivity {
 
         if(Accounts.getCurrent() == null){
             Toast.makeText(this, R.string.no_saved_accounts, Toast.LENGTH_LONG).show();
-            ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true);
+            DataBus.setValue(DataValue.SELECT_AUTH_METHOD, true);
             return false;
         }
         String normalizedVersionId = MoJsonExtras.normalizeVersionId(selectedInstance.versionId);
@@ -188,12 +188,12 @@ public class LauncherActivity extends BaseActivity {
 
         mSettingsButton.setOnClickListener(mSettingButtonListener);
         ProgressKeeper.addTaskCountListener(mProgressLayout);
-        ExtraCore.addExtraListener(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener);
-        ExtraCore.addExtraListener(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
+        DataBus.addDataListener(DataValue.BACK_PREFERENCE, mBackPreferenceListener);
+        DataBus.addDataListener(DataValue.SELECT_AUTH_METHOD, mSelectAuthMethod);
 
-        ExtraCore.addExtraListener(ExtraConstants.LAUNCH_GAME, mLaunchGameListener);
+        DataBus.addDataListener(DataValue.LAUNCH_GAME, mLaunchGameListener);
 
-        new AsyncVersionList().getVersionList(versions -> ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, versions));
+        new AsyncVersionList().getVersionList(versions -> DataBus.setValue(DataValue.RELEASE_TABLE, versions));
 
         mProgressLayout.observe(ProgressLayout.DOWNLOAD_GAME);
         mProgressLayout.observe(ProgressLayout.UNPACK_RUNTIME);
@@ -229,9 +229,9 @@ public class LauncherActivity extends BaseActivity {
         mProgressLayout.cleanUpObservers();
         ProgressKeeper.removeTaskCountListener(mProgressLayout);
         ProgressKeeper.removeTaskCountListener(mProgressServiceKeeper);
-        ExtraCore.removeExtraListenerFromValue(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener);
-        ExtraCore.removeExtraListenerFromValue(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
-        ExtraCore.removeExtraListenerFromValue(ExtraConstants.LAUNCH_GAME, mLaunchGameListener);
+        DataBus.removeDataListenerFromValue(DataValue.BACK_PREFERENCE, mBackPreferenceListener);
+        DataBus.removeDataListenerFromValue(DataValue.SELECT_AUTH_METHOD, mSelectAuthMethod);
+        DataBus.removeDataListenerFromValue(DataValue.LAUNCH_GAME, mLaunchGameListener);
 
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);
     }

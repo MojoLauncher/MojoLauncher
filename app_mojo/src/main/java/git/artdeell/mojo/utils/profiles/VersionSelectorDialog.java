@@ -1,6 +1,6 @@
 package git.artdeell.mojo.utils.profiles;
 
-import static git.artdeell.mojo.extra.ExtraCore.getValue;
+import static git.artdeell.mojo.data.DataBus.getValue;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -10,14 +10,14 @@ import androidx.appcompat.app.AlertDialog;
 
 import git.artdeell.mojo.JVersionList;
 import git.artdeell.mojo.R;
-import git.artdeell.mojo.extra.ExtraConstants;
+import git.artdeell.mojo.data.DataValue;
 
 public class VersionSelectorDialog {
     public static void open(Context context, boolean hideCustomVersions, VersionSelectorListener listener) {
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
         ExpandableListView expandableListView = (ExpandableListView) LayoutInflater.from(context)
                 .inflate(R.layout.dialog_expendable_list_view , null);
-        JVersionList jVersionList = (JVersionList) getValue(ExtraConstants.RELEASE_TABLE);
+        JVersionList jVersionList = (JVersionList) getValue(DataValue.RELEASE_TABLE);
         JVersionList.Version[] versionArray;
         if(jVersionList == null || jVersionList.versions == null) versionArray = new JVersionList.Version[0];
         else versionArray = jVersionList.versions;

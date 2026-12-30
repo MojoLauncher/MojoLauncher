@@ -6,8 +6,8 @@ import android.util.AttributeSet;
 import androidx.preference.Preference;
 
 import git.artdeell.mojo.R;
-import git.artdeell.mojo.extra.ExtraConstants;
-import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.data.DataValue;
+import git.artdeell.mojo.data.DataBus;
 
 public class BackButtonPreference extends Preference {
     public BackButtonPreference(Context context, AttributeSet attrs) {
@@ -32,6 +32,6 @@ public class BackButtonPreference extends Preference {
     @Override
     protected void onClick() {
         // It is caught by an ExtraListener in the LauncherActivity
-        ExtraCore.setValue(ExtraConstants.BACK_PREFERENCE, "true");
+        DataBus.setValue(DataValue.BACK_PREFERENCE, "true");
     }
 }

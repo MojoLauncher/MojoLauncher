@@ -22,7 +22,7 @@ import com.kdt.mcgui.ProgressLayout;
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.data.DataBus;
 import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.modding.fabric.FabriclikeUtils;
 import git.artdeell.mojo.modding.fabric.FabricVersion;
@@ -308,9 +308,9 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
     }
 
     private ModloaderListenerProxy getListenerProxy() {
-        return (ModloaderListenerProxy) ExtraCore.getValue(mExtraTag);
+        return (ModloaderListenerProxy) DataBus.getValue(mExtraTag);
     }
     private void setListenerProxy(ModloaderListenerProxy listenerProxy) {
-        ExtraCore.setValue(mExtraTag, listenerProxy);
+        DataBus.setValue(mExtraTag, listenerProxy);
     }
 }
