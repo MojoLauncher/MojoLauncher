@@ -13,6 +13,7 @@ import android.content.Context;
 import android.os.Build;
 import android.util.AttributeSet;
 import android.util.Log;
+import android.view.Display;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -282,7 +283,9 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
             Log.w("MGLSurface", "Attempt to refresh size on null surface");
             return;
         }
-        windowRate = mSurface.getDisplay().getRefreshRate();
+        Display current = mSurface.getDisplay();
+        // Default to 60Hz update rate if we can't fetch Display object
+        windowRate = current != null ? current.getRefreshRate() : 60f;
         MojoExec.setDisplayParams(windowWidth, windowHeight, windowRate);
         mSurfaceProvider.updateSize();
     }

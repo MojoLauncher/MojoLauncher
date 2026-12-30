@@ -52,7 +52,7 @@ If you are building on Windows:
 - [x] Out-of-the box 1.21.5 support
 - [x] mrpack/CurseForge zip import
 - [x] LTW: enable compute shader/image extensions
-- [ ] LTW: resolve issues with Create
+- [x] LTW: resolve issues with Create
 - [ ] LTW: switch to a color-renderable format for framebuffers
 - [ ] Modpack/mod management tool
 - [ ] MMC-compatible instance import
