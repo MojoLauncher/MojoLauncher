@@ -24,14 +24,18 @@ import androidx.appcompat.widget.SwitchCompat;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.kdt.mcgui.ProgressLayout;
+
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.modding.PlatformMetadata;
 import git.artdeell.mojo.modding.modplatforms.SelfReferencingFuture;
 import git.artdeell.mojo.utils.FilteredSubList;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -48,12 +52,12 @@ public class ModAdapter extends RecyclerView.Adapter<ModAdapter.ViewHolder> {
     private final ExecutorService mIconLoadingService = Executors.newFixedThreadPool(2);
     private final List<ModInfo> mModInfos;
     private final FilteredSubList<ModInfo> mDisplayModInfos;
-    private final Platform mPlatform;
+    private final PlatformMetadata mMetadata;
     private final DependencyScanner mDependencyScanner;
 
-    public ModAdapter(List<ModInfo> modInfos, Platform mPlatform, DependencyScanner dependencyScanner)  {
+    public ModAdapter(List<ModInfo> modInfos, PlatformMetadata metadata, DependencyScanner dependencyScanner)  {
         this.mModInfos = modInfos;
-        this.mPlatform = mPlatform;
+        this.mMetadata = metadata;
         this.mDependencyScanner = dependencyScanner;
         this.mDisplayModInfos = new FilteredSubList<>(Collections.emptySet(), i->true);
     }
@@ -175,7 +179,7 @@ public class ModAdapter extends RecyclerView.Adapter<ModAdapter.ViewHolder> {
         private void bindContained(ContainedModInfo containedModInfo) {
             mName.setTextColor(mDefaultNameColor);
             mDescription.setTextColor(mDefaultDescriptionColor);
-            BasicModInfo basicModInfo = containedModInfo.modFile.getInfo(mPlatform)[0];
+            BasicModInfo basicModInfo = containedModInfo.basicModInfo;
             String name = basicModInfo.getName();
             String description = basicModInfo.getDescription();
             Version<?> version = basicModInfo.getVersion();
@@ -216,23 +220,30 @@ public class ModAdapter extends RecyclerView.Adapter<ModAdapter.ViewHolder> {
     }
 
     private boolean toggleMod(ModInfo modInfo) {
-        String name = modInfo.disabled ?
-                modInfo.jarFile.getAbsolutePath().replace(".jar.disabled", ".jar") :
-                modInfo.jarFile.getAbsolutePath() + ".disabled";
-        File newFile = new File(name);
-        if(modInfo.jarFile.renameTo(newFile)) {
-            modInfo.jarFile = newFile;
-            modInfo.disabled = !modInfo.disabled;
-            if(modInfo instanceof ContainedModInfo) {
-                try {
-                    ((ContainedModInfo)modInfo).modFile = ModFile.create(newFile);
-                    return true;
-                } catch (IOException e) {
-                    Log.e("ModAdapter", "Failed to rescan the mod!");
-                }
+        return DependencyChecker.setModDisabled(modInfo, !modInfo.disabled);
+    }
+
+    private void postCheckDependencies(DependencyChecker.Result result) {
+        Log.i("ModAdapter", "PostCheckDependencies");
+        ProgressLayout.clearProgress(ProgressLayout.MOD_DEP);
+        notifyDataSetChanged();
+        if(result != null && result.hasMissingDeps()) DependencyChecker.Result.showReport(result);
+    }
+
+    private void checkDependencies() {
+        Log.i("ModAdapter", "CheckDependencies");
+        ProgressLayout.setProgress(ProgressLayout.MOD_DEP, 0, R.string.mod_deps_checking);
+        List<ModInfo> snapshot = new ArrayList<>(mModInfos);
+        MojoApplication.sExecutorService.execute(() -> {
+            DependencyChecker.Result result = null;
+            try {
+                result = DependencyChecker.checkAndDisable(snapshot, mMetadata);
+            } catch (RuntimeException e) {
+                Log.e("ModAdapter", "Failed to check mod dependencies");
             }
-        }
-        return false;
+            DependencyChecker.Result finalResult = result;
+            Tools.runOnUiThread(() -> postCheckDependencies(finalResult));
+        });
     }
 
     private void toggleMods(ModInfo target, List<ModInfo> deps) {
@@ -244,25 +255,28 @@ public class ModAdapter extends RecyclerView.Adapter<ModAdapter.ViewHolder> {
     }
 
     private void toggleModWithDependencies(Context context, ModInfo modInfo, int index) {
-        List<ModInfo> deps = !modInfo.disabled ? mDependencyScanner.getEnabledDependencies(modInfo) : null;
-        if(deps != null && !deps.isEmpty()) {
-            new AlertDialog.Builder(context)
-                    .setTitle(R.string.mod_manager_disable_title)
-                    .setMessage(context.getString(R.string.mod_manager_disable_message, deps.size()))
-                    .setPositiveButton(android.R.string.ok, (d, i) -> toggleMods(modInfo, deps))
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show();
-        }
-        else {
-            if(toggleMod(modInfo)) {
-                notifyItemChanged(index);
+        if(!modInfo.disabled) {
+            List<ModInfo> deps = mDependencyScanner.getEnabledDependencies(modInfo);
+            if(deps != null && !deps.isEmpty()) {
+                new AlertDialog.Builder(context)
+                        .setTitle(R.string.mod_manager_disable_title)
+                        .setMessage(context.getString(R.string.mod_manager_disable_message, deps.size()))
+                        .setPositiveButton(android.R.string.ok, (d, i) -> toggleMods(modInfo, deps))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+                return;
             }
+        }
+        if(toggleMod(modInfo)) {
+            notifyItemChanged(index);
+            checkDependencies();
         }
     }
 
     private void deleteMod(ModInfo target) {
         target.jarFile.delete();
         mDisplayModInfos.remove(target);
+        mModInfos.remove(target);
     }
     private void deleteMods(ModInfo target, List<ModInfo> deps, boolean remove) {
         for(ModInfo mod : deps) {

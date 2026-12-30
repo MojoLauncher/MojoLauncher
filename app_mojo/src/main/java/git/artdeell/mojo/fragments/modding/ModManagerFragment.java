@@ -64,7 +64,7 @@ public class ModManagerFragment extends Fragment {
             DependencyScanner scanner = new DependencyScanner(modPlatform, modInfoList);
             Tools.runOnUiThread(()->{
                 if(isRemoving() || isDetached()) return;
-                ModAdapter modAdapter = new ModAdapter(modInfoList, modPlatform, scanner);
+                ModAdapter modAdapter = new ModAdapter(modInfoList, instance.moddingData, scanner);
                 mModRecyclerView.setAdapter(modAdapter);
                 modAdapter.performSearch(m->true, mProgressBar);
             });
