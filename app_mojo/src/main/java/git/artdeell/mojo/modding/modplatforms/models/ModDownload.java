@@ -13,8 +13,10 @@ public class ModDownload {
     public final long fileSize;
     public final String[] gameVersions;
     public final String[] loaders;
+    public final ModDependency[] deps;
 
-    public ModDownload(String versionName, String mcVersion, String versionUrl, String versionHash, String fileName, String versionId, long fileSize, String[] gameVersions, String[] loaders) {
+    public ModDownload(String versionName, String mcVersion, String versionUrl, String versionHash, String fileName, String versionId, long fileSize, String[] gameVersions, String[] loaders, ModDependency[] deps) {
+        this.deps = deps;
         if(mcVersion != null && !versionName.contains(mcVersion)) versionName = versionName + " - " + mcVersion;
         this.versionName = versionName;
         this.mcVersion = mcVersion;
@@ -26,8 +28,13 @@ public class ModDownload {
         this.gameVersions = gameVersions;
         this.loaders = loaders;
     }
+
+    // compat
+    public ModDownload(String versionName, String mcVersion, String versionUrl, String versionHash, String fileName, String versionId, long fileSize, String[] gameVersions, String[] loaders){
+        this(versionName, mcVersion, versionUrl, versionHash, fileName, versionId, fileSize,gameVersions, loaders, null);
+    }
     public ModDownload(String versionName, String mcVersion, String versionUrl, String versionHash) {
-        this(versionName, mcVersion, versionUrl, versionHash, null, null, -1, null, null);
+        this(versionName, mcVersion, versionUrl, versionHash, null, null, -1, null, null, null);
     }
 
     @NonNull

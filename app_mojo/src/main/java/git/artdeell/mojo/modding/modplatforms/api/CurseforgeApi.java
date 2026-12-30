@@ -13,6 +13,7 @@ import com.kdt.mcgui.ProgressLayout;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.downloader.AcquireableTaskMetadata;
 import git.artdeell.mojo.downloader.Downloader;
+import git.artdeell.mojo.modding.modplatforms.models.ModDependency;
 import git.artdeell.mojo.modding.modplatforms.models.ModSource;
 import git.artdeell.mojo.tasks.mojson.mirrors.DownloadMirror;
 import git.artdeell.mojo.modding.fabric.FabriclikeUtils;
@@ -37,6 +38,7 @@ import java.net.URL;
 import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
@@ -54,6 +56,7 @@ public class CurseforgeApi implements ModdingApi {
     private static final int CURSEFORGE_PAGINATION_SIZE = 50;
     private static final int CURSEFORGE_PAGINATION_END_REACHED = -1;
     private static final int CURSEFORGE_PAGINATION_ERROR = -2;
+    private static final int CURSEFORGE_RELATION_REQUIRED = 3; // ????????????????
 
     // Mod loader magic constants (idk if they're correct)
     private static final int CURSEFORGE_LOADER_FORGE = 1;
@@ -140,31 +143,70 @@ public class CurseforgeApi implements ModdingApi {
         int length = allModDetails.size();
         ModDownload[] downloads = new ModDownload[length];
         for(int i = 0; i < allModDetails.size(); i++) {
-            JsonObject modDetail = allModDetails.get(i);
-            // TODO: be more robust
-            String versionName = modDetail.get("displayName").getAsString();
-            String downloadUrl = modDetail.get("downloadUrl").getAsString();
-            String fileName = modDetail.get("fileName").getAsString();
-            String versionId = modDetail.get("id").getAsString();
-            long fileSize = modDetail.get("fileLength").getAsLong();
-
-            String mcVersion = null;
-            ArrayList<String> gameVersionList = new ArrayList<>();
-            ArrayList<String> loaderList = new ArrayList<>();
-            JsonArray gameVersions = modDetail.getAsJsonArray("gameVersions");
-            for(JsonElement jsonElement : gameVersions) {
-                String gameVersion = jsonElement.getAsString();
-                if(sMcVersionPattern.matcher(gameVersion).matches()) {
-                    gameVersionList.add(gameVersion);
-                    if(mcVersion == null) mcVersion = gameVersion;
-                } else loaderList.add(gameVersion);
-            }
-
-            String hash = getSha1FromModData(modDetail);
-            downloads[i] = new ModDownload(versionName, mcVersion, downloadUrl, hash, fileName, versionId, fileSize,
-                    gameVersionList.toArray(new String[0]), loaderList.toArray(new String[0]));
+            downloads[i] = parseDownload(allModDetails.get(i));
         }
         return downloads;
+    }
+
+    private ModDownload parseDownload(JsonObject modDetail) {
+        // TODO: be more robust
+        String versionName = modDetail.get("displayName").getAsString();
+        String downloadUrl = modDetail.get("downloadUrl").getAsString();
+        String fileName = modDetail.get("fileName").getAsString();
+        String versionId = modDetail.get("id").getAsString();
+        long fileSize = modDetail.get("fileLength").getAsLong();
+
+        String mcVersion = null;
+        ArrayList<String> gameVersionList = new ArrayList<>();
+        ArrayList<String> loaderList = new ArrayList<>();
+        JsonArray gameVersions = modDetail.getAsJsonArray("gameVersions");
+        for(JsonElement jsonElement : gameVersions) {
+            String gameVersion = jsonElement.getAsString();
+            if(sMcVersionPattern.matcher(gameVersion).matches()) {
+                gameVersionList.add(gameVersion);
+                if(mcVersion == null) mcVersion = gameVersion;
+            } else loaderList.add(gameVersion);
+        }
+
+        String hash = getSha1FromModData(modDetail);
+        ModDependency[] deps = parseDependencies(modDetail);
+        return new ModDownload(versionName, mcVersion, downloadUrl, hash, fileName, versionId, fileSize,
+                gameVersionList.toArray(new String[0]), loaderList.toArray(new String[0]), deps);
+    }
+
+    private ModDependency[] parseDependencies(JsonObject mod) {
+        JsonArray depsArray = mod.getAsJsonArray("dependencies");
+        if(depsArray == null) return new ModDependency[0];
+        List<ModDependency> deps = new ArrayList<>(depsArray.size());
+        for(JsonElement e : depsArray) {
+            JsonObject depObj = e.getAsJsonObject();
+            int relation = depObj.get("relationType").getAsInt();
+            if(relation != CURSEFORGE_RELATION_REQUIRED) continue;
+            JsonElement modId = depObj.get("modId");
+            String projId = modId.getAsString();
+            deps.add(new ModDependency(projId, null, true)); // See ModrinthApi for more info about "required" tag
+        }
+        return deps.toArray(new ModDependency[0]);
+    }
+
+    // TODO: EXTREME SAFETY CHECK
+    @Override
+    public ModDownload resolveDependency(ModSource source, ModDependency dep, SearchFilters filters) {
+        HashMap<String, Object> params = new HashMap<>();
+        params.put("index", 0);
+        params.put("pageSize", CURSEFORGE_PAGINATION_SIZE);
+        addSearchFilterParams(filters, params);
+        JsonObject resp =  mApiHandler.get("mods/" + dep.projectId + "/files", params, JsonObject.class);
+        JsonArray data = resp.get("data").getAsJsonArray();
+        if(data == null) return null;
+        for(JsonElement e : data) {
+            JsonObject file = e.getAsJsonObject();
+            if(file.get("isServerPack").getAsBoolean()) continue;
+            ModDownload mod = parseDownload(file);
+            if(filters != null && !mod.matches(filters.mcVersion, filters.modLoader)) continue;
+            return mod;
+        }
+        return null;
     }
 
     @Override
@@ -181,16 +223,7 @@ public class CurseforgeApi implements ModdingApi {
         params.put("index", index);
         params.put("pageSize", CURSEFORGE_PAGINATION_SIZE);
 
-        if(filters != null) {
-            if (filters.mcVersion != null && !filters.mcVersion.isEmpty()) {
-                params.put("gameVersion", filters.mcVersion);
-            }
-            int loaderType = getModLoaderType(filters.modLoader);
-            // Can't use quilt or fabric for CF. CF sucks.
-            if(loaderType != 0 && loaderType != CURSEFORGE_LOADER_QUILT) {
-                params.put("modLoaderType", loaderType);
-            }
-        }
+        addSearchFilterParams(filters, params);
 
         JsonObject response = mApiHandler.get("mods/"+modId+"/files", params, JsonObject.class);
         JsonArray data = GsonJsonUtils.getJsonArraySafe(response, "data");
@@ -207,6 +240,19 @@ public class CurseforgeApi implements ModdingApi {
             return CURSEFORGE_PAGINATION_END_REACHED; // we read the remainder! yay!
         }
         return index + data.size();
+    }
+
+    private static void addSearchFilterParams(SearchFilters filters, HashMap<String, Object> params) {
+        if(filters != null) {
+            if (filters.mcVersion != null && !filters.mcVersion.isEmpty()) {
+                params.put("gameVersion", filters.mcVersion);
+            }
+            int loaderType = getModLoaderType(filters.modLoader);
+            // Can't use quilt or fabric for CF. CF sucks.
+            if(loaderType != 0 && loaderType != CURSEFORGE_LOADER_QUILT) {
+                params.put("modLoaderType", loaderType);
+            }
+        }
     }
 
     private LoaderInstaller installCurseforgeZip(File zipFile, File instanceDestination) throws IOException {

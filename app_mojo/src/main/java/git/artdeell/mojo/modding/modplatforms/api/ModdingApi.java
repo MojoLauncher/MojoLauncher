@@ -9,6 +9,7 @@ import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.modding.modplatforms.api.modloader.LoaderInstaller;
+import git.artdeell.mojo.modding.modplatforms.models.ModDependency;
 import git.artdeell.mojo.modding.modplatforms.models.ModDetail;
 import git.artdeell.mojo.modding.modplatforms.models.ModDownload;
 import git.artdeell.mojo.modding.modplatforms.models.ModItem;
@@ -58,6 +59,10 @@ public interface ModdingApi {
 
     default ModDownload[] getDownloads(ModSource source, SearchFilters filters) {
         return getDownloads(source);
+    }
+
+    default ModDownload resolveDependency(ModSource source, ModDependency dep, SearchFilters filters) {
+        return null;
     }
 
     /**

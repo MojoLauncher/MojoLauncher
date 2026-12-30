@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.modding.modplatforms.api.modloader.LoaderInstaller;
 import git.artdeell.mojo.modding.modplatforms.models.Constants;
+import git.artdeell.mojo.modding.modplatforms.models.ModDependency;
 import git.artdeell.mojo.modding.modplatforms.models.ModDetail;
 import git.artdeell.mojo.modding.modplatforms.models.ModDownload;
 import git.artdeell.mojo.modding.modplatforms.models.ModItem;
@@ -128,6 +129,11 @@ public class CommonApi implements ModdingApi {
     public ModDownload[] getDownloads(ModSource item, SearchFilters filters) {
         ModdingApi api = getModpackApi(item.apiSource);
         return api.getDownloads(item, filters);
+    }
+
+    @Override
+    public ModDownload resolveDependency(ModSource source, ModDependency dep, SearchFilters filters) {
+        return getModpackApi(source.apiSource).resolveDependency(source, dep, filters);
     }
 
     @Override
