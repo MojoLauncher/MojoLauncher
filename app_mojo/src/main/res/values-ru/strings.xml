@@ -517,7 +517,7 @@
     <string name="mod_deps_report_mod">%1$s (%2$s):</string>
     <string name="mod_deps_report_missing"> - %1$s: отсутствует или отключен</string>
     <string name="mod_deps_report_version_mismatch"> - %1$s: неверная версия (требуется: %2$s)</string>
-    <string name="mod_deps_report_suggest">Данный мод невозможно использовать без установки данных зависимостей. Загрузите их с Modrinth или CurseForge</string>
+    <string name="mod_deps_report_suggest">Данный мод невозможно использовать без установки зависимостей. Загрузите их с Modrinth или CurseForge</string>
     <string name="mod_deps_modapi_title">Требуются зависимости</string>
     <string name="mod_deps_modapi_message">Мод, который вы устанавливаете, требует %1$d мод(ов) для работы: \n%2$s\nВы желаете продолжить?</string>
     <string name="mod_deps_modapi_installing">Установка %1$d мод(ов)</string>
