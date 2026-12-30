@@ -510,7 +510,7 @@
     <string name="search_mod_no_result">Моды не найдены</string>
     <string name="search_mod_error">Не удалось найти моды</string>
     <string name="mod_install_toast_success">Мод установлен</string>
-    <string name="mod_local_install">Добавить локальный мод</string>
+    <string name="mod_local_install">Добавить .jar</string>
     <string name="mod_deps_checking">Проверка зависимостей мода…</string>
     <string name="mod_deps_resolving">Разрешение зависимостей мода…</string>
     <string name="mod_deps_report_title">Отсутствуют зависимости</string>
