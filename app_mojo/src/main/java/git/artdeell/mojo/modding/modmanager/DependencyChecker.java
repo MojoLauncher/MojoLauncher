@@ -193,7 +193,7 @@ public class DependencyChecker {
     }
 
     /**
-     * Get list of mods that are enabled and depend on the provided mod
+     * Get list of mods that are enabled and depend on the provided mod i.e. mods that will break if it's disabled
      * @param mi provided mod
      * @return list of the currently enabled mods
      */
