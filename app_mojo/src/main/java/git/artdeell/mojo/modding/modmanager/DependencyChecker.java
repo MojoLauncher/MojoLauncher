@@ -365,18 +365,18 @@ public class DependencyChecker {
             StringBuilder sb = new StringBuilder();
             for(Map.Entry<ModInfo, List<MissingDependency>> e : missingDependencies.entrySet()) {
                 ModInfo mi = e.getKey();
-                sb.append(context.getString(R.string.mod_deps_report_mod, getModName(mi), mi.jarFile.getName())).append('\n');
+                sb.append(context.getString(R.string.mod_manager_deps_report_mod, getModName(mi), mi.jarFile.getName())).append('\n');
                 for(MissingDependency md : e.getValue()) {
                     String mid = md.dependency.getModId();
                     VersionRange<?> range = md.dependency.getVersionRange();
                     if(md.status == PresenceStatus.VERSION_MISMATCH && range != null)
-                        sb.append(context.getString(R.string.mod_deps_report_version_mismatch, mid, range.getStringRepresentation()));
+                        sb.append(context.getString(R.string.mod_manager_deps_report_version_mismatch, mid, range.getStringRepresentation()));
                     else // Assuming it's not present. Well, it won't be in this list if it's present, right?
-                        sb.append(context.getString(R.string.mod_deps_report_missing, mid));
+                        sb.append(context.getString(R.string.mod_manager_deps_report_missing, mid));
                     sb.append('\n');
                 }
             }
-            sb.append('\n').append(context.getString(R.string.mod_deps_report_suggest));
+            sb.append('\n').append(context.getString(R.string.mod_manager_deps_report_suggest));
             return sb.toString();
         }
 
@@ -395,7 +395,7 @@ public class DependencyChecker {
                 @Override
                 public void executeWithActivity(Activity activity) {
                     new AlertDialog.Builder(activity)
-                            .setTitle(R.string.mod_deps_report_title)
+                            .setTitle(R.string.mod_manager_deps_report_title)
                             .setMessage(result.createReport(activity))
                             .setPositiveButton(android.R.string.ok, null)
                             .show();

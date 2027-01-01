@@ -46,12 +46,12 @@ public class ModSearchFragment extends BaseSearchFragment {
 
     @Override
     protected int getNoResultsString() {
-        return R.string.search_mod_no_result;
+        return R.string.mod_manager_search_mod_no_result;
     }
 
     @Override
     protected int getErrorString() {
-        return R.string.search_mod_error;
+        return R.string.mod_manager_search_mod_error;
     }
 
     @Override
@@ -78,7 +78,7 @@ public class ModSearchFragment extends BaseSearchFragment {
     }
 
     private void postInstallCheck() {
-        ProgressLayout.setProgress(ProgressLayout.MOD_DEP, 0, R.string.mod_deps_checking);
+        ProgressLayout.setProgress(ProgressLayout.MOD_DEP, 0, R.string.mod_manager_deps_checking);
         try {
             File modsDir = new File(instance.getGameDirectory(), "mods");
             // TODO: Might be better to handoff scanned mod list from mod manager fragment. Somehow.
@@ -105,7 +105,7 @@ public class ModSearchFragment extends BaseSearchFragment {
 
     @Override
     protected void setupImportButton(Button button) {
-        button.setText(R.string.mod_local_install);
+        button.setText(R.string.mod_manager_local_install);
         button.setOnClickListener(v -> mModImportLauncher.launch(null));
     }
 
@@ -126,7 +126,7 @@ public class ModSearchFragment extends BaseSearchFragment {
     }
 
     private void onModInstalled(Context context) {
-        Toast.makeText(context, R.string.mod_install_toast_success,
+        Toast.makeText(context, R.string.mod_manager_install_toast_success,
                 Toast.LENGTH_SHORT).show();
     }
 

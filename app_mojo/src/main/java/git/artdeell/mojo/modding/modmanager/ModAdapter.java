@@ -232,7 +232,7 @@ public class ModAdapter extends RecyclerView.Adapter<ModAdapter.ViewHolder> {
     }
 
     private void checkDependencies() {
-        ProgressLayout.setProgress(ProgressLayout.MOD_DEP, 0, R.string.mod_deps_checking);
+        ProgressLayout.setProgress(ProgressLayout.MOD_DEP, 0, R.string.mod_manager_deps_checking);
         MojoApplication.sExecutorService.execute(() -> {
             DependencyChecker.Result result = null;
             try {

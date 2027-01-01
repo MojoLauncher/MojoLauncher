@@ -110,7 +110,7 @@ public class ModInstaller {
         }
         String fileName = FileUtils.escapeFileName(downloader.fileName);
         File target = new File(modsDir, fileName);
-        ProgressLayout.setProgress(ProgressLayout.MOD_INSTALL, 0, R.string.mod_deps_resolving);
+        ProgressLayout.setProgress(ProgressLayout.MOD_INSTALL, 0, R.string.mod_manager_deps_resolving);
 
         MojoApplication.sExecutorService.execute(() -> {
             SearchFilters sf = new SearchFilters();
@@ -132,15 +132,15 @@ public class ModInstaller {
         ContextExecutor.execute(new ContextExecutorTask() {
             @Override
             public void executeWithApplication(Context context) {
-                Toast.makeText(context, context.getString(R.string.mod_deps_modapi_installing, deps.size()), Toast.LENGTH_LONG).show();
+                Toast.makeText(context, context.getString(R.string.mod_manager_deps_modapi_installing, deps.size()), Toast.LENGTH_LONG).show();
                 startDownload(context, t, modsDir, target, root, deps, callback);
             }
 
             @Override
             public void executeWithActivity(Activity activity) {
                 new AlertDialog.Builder(activity)
-                        .setTitle(R.string.mod_deps_modapi_title)
-                        .setMessage(activity.getString(R.string.mod_deps_modapi_message, deps.size(), sb.toString()))
+                        .setTitle(R.string.mod_manager_deps_modapi_title)
+                        .setMessage(activity.getString(R.string.mod_manager_deps_modapi_message, deps.size(), sb.toString()))
                         .setPositiveButton(android.R.string.ok, (d, w) -> startDownload(context, t, modsDir, target, root, deps, callback))
                         .setNegativeButton(android.R.string.cancel, (d,w) -> ProgressLayout.clearProgress(ProgressLayout.MOD_INSTALL))
                         .setOnCancelListener(d -> ProgressLayout.clearProgress(ProgressLayout.MOD_INSTALL))
@@ -163,7 +163,7 @@ public class ModInstaller {
             ArrayList<TaskMetadata> tasks = new ArrayList<>(tasksByPath.values());
             new ModsDownloader().download(tasks);
 
-            ProgressLayout.setProgress(ProgressLayout.MOD_INSTALL, 0, R.string.mod_deps_checking);
+            ProgressLayout.setProgress(ProgressLayout.MOD_INSTALL, 0, R.string.mod_manager_deps_checking);
             List<ModInfo> modInfos = ModScanner.findMods(modsDir, to.moddingData.platform);
             if(modInfos != null) {
                 DependencyChecker.Result result = new DependencyChecker(modInfos, to.moddingData).checkAndDisable();
