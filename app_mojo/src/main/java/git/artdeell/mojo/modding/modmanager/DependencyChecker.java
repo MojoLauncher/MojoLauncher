@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
@@ -113,6 +114,7 @@ public class DependencyChecker {
             loaderInfo = new StandardBasicModInfo(loader, loader, null, null, Collections.emptyList(), null, metadata.platform);
         }
         ret.add(loaderInfo);
+        collectLoaderInfos(ret);
         return ret;
     }
 
@@ -123,6 +125,31 @@ public class DependencyChecker {
         if(provided == null) return;
         for(ProvidedMod<?> mod : provided) {
             if(Tools.isValidString(mod.getId())) ids.add(mod.getId());
+        }
+    }
+
+    // Collect all basic infos from loader jars. Applicable only to fabric/quilt
+    // Let me explain why is this needed: fabric(quilt) loader jar provides some extra dependencies such as mixintrace
+    // Some mods depend on it, however, we ignored it causing unresolved dependencies (version mismatch or straight up missing mod)
+    private void collectLoaderInfos(List<BasicModInfo> infos) {
+        String path = null;
+        switch(metadata.platform) {
+            case FABRIC: path =  "net/fabricmc/fabric-loader/" + metadata.modloaderVersion + "/fabric-loader-" + metadata.modloaderVersion + ".jar"; break;
+            case QUILT: path = "org/quiltmc/quilt-loader/" + metadata.modloaderVersion + "/quilt-loader-" + metadata.modloaderVersion + ".jar"; break;
+        }
+        if(path == null) return;
+        File loaderJar = new File(Tools.DIR_HOME_LIBRARY, path);
+        if(!loaderJar.isFile()) return;
+        try {
+            Deque<ModFile> stack = new ArrayDeque<>();
+            stack.add(ModFile.create(loaderJar));
+            while(!stack.isEmpty()) {
+                ModFile mod = stack.removeFirst();
+                infos.addAll(Arrays.asList(mod.getInfo(metadata.platform)));
+                stack.addAll(mod.getJarInJars());
+            }
+        } catch (IOException | RuntimeException e) {
+            Log.e("DependencyChecker", "Failed to parse loader jar " + loaderJar.getName(), e);
         }
     }
 
