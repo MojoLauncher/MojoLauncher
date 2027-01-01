@@ -165,7 +165,7 @@ public class ModInstaller {
             ProgressLayout.setProgress(ProgressLayout.MOD_INSTALL, 0, R.string.mod_deps_checking);
             List<ModInfo> modInfos = ModScanner.findMods(modsDir, to.moddingData.platform);
             if(modInfos != null) {
-                DependencyChecker.Result result = DependencyChecker.checkAndDisable(modInfos, to.moddingData);
+                DependencyChecker.Result result = new DependencyChecker(modInfos, to.moddingData).checkAndDisable();
                 if(result.hasMissingDeps()) DependencyChecker.Result.showReport(result);
             }
         } catch (InterruptedException | IOException e) {

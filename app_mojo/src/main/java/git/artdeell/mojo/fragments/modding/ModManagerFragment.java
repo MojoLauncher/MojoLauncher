@@ -1,14 +1,11 @@
 package git.artdeell.mojo.fragments.modding;
 
-import android.content.Context;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 
-import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -17,22 +14,14 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.contracts.OpenDocumentWithExtension;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.Instances;
-import git.artdeell.mojo.modding.modmanager.DependencyScanner;
+import git.artdeell.mojo.modding.modmanager.DependencyChecker;
 import git.artdeell.mojo.modding.modmanager.ModAdapter;
 import git.artdeell.mojo.modding.modmanager.ModInfo;
 import git.artdeell.mojo.modding.modmanager.ModScanner;
-import git.artdeell.mojo.utils.FileUtils;
-
-import org.apache.commons.io.IOUtils;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.List;
 
 import git.artdeell.mojo.R;
@@ -61,10 +50,10 @@ public class ModManagerFragment extends Fragment {
             }
             Platform modPlatform = instance.moddingData.platform;
             List<ModInfo> modInfoList = ModScanner.findMods(mModsFolder, modPlatform);
-            DependencyScanner scanner = new DependencyScanner(modPlatform, modInfoList);
+            DependencyChecker checker = new DependencyChecker(modInfoList, instance.moddingData);
             Tools.runOnUiThread(()->{
                 if(isRemoving() || isDetached()) return;
-                ModAdapter modAdapter = new ModAdapter(modInfoList, instance.moddingData, scanner);
+                ModAdapter modAdapter = new ModAdapter(modInfoList, instance.moddingData, checker);
                 mModRecyclerView.setAdapter(modAdapter);
                 modAdapter.performSearch(m->true, mProgressBar);
             });

@@ -84,7 +84,8 @@ public class ModSearchFragment extends BaseSearchFragment {
             // TODO: Might be better to handoff scanned mod list from mod manager fragment. Somehow.
             List<ModInfo> modInfos = ModScanner.findMods(modsDir, instance.moddingData.platform);
             if(modInfos == null) return;
-            DependencyChecker.Result result = DependencyChecker.checkAndDisable(modInfos, instance.moddingData);
+            // TODO: THIS IS HELLA SLOW!!! FOR NOW
+            DependencyChecker.Result result = new DependencyChecker(modInfos, instance.moddingData).check();
             if(result.hasMissingDeps()) DependencyChecker.Result.showReport(result);
         } catch (RuntimeException e) {
             Log.e("ModSearchFragment", "Failed to check mod dependencies", e);

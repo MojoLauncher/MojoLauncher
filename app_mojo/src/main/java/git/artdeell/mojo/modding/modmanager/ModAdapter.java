@@ -53,12 +53,12 @@ public class ModAdapter extends RecyclerView.Adapter<ModAdapter.ViewHolder> {
     private final List<ModInfo> mModInfos;
     private final FilteredSubList<ModInfo> mDisplayModInfos;
     private final PlatformMetadata mMetadata;
-    private final DependencyScanner mDependencyScanner;
+    private final DependencyChecker mDependencyChecker;
 
-    public ModAdapter(List<ModInfo> modInfos, PlatformMetadata metadata, DependencyScanner dependencyScanner)  {
+    public ModAdapter(List<ModInfo> modInfos, PlatformMetadata metadata, DependencyChecker checker)  {
         this.mModInfos = modInfos;
         this.mMetadata = metadata;
-        this.mDependencyScanner = dependencyScanner;
+        this.mDependencyChecker = checker;
         this.mDisplayModInfos = new FilteredSubList<>(Collections.emptySet(), i->true);
     }
 
@@ -224,20 +224,17 @@ public class ModAdapter extends RecyclerView.Adapter<ModAdapter.ViewHolder> {
     }
 
     private void postCheckDependencies(DependencyChecker.Result result) {
-        Log.i("ModAdapter", "PostCheckDependencies");
         ProgressLayout.clearProgress(ProgressLayout.MOD_DEP);
         notifyDataSetChanged();
         if(result != null && result.hasMissingDeps()) DependencyChecker.Result.showReport(result);
     }
 
     private void checkDependencies() {
-        Log.i("ModAdapter", "CheckDependencies");
         ProgressLayout.setProgress(ProgressLayout.MOD_DEP, 0, R.string.mod_deps_checking);
-        List<ModInfo> snapshot = new ArrayList<>(mModInfos);
         MojoApplication.sExecutorService.execute(() -> {
             DependencyChecker.Result result = null;
             try {
-                result = DependencyChecker.checkAndDisable(snapshot, mMetadata);
+                result = mDependencyChecker.checkAndDisable();
             } catch (RuntimeException e) {
                 Log.e("ModAdapter", "Failed to check mod dependencies");
             }
@@ -256,7 +253,7 @@ public class ModAdapter extends RecyclerView.Adapter<ModAdapter.ViewHolder> {
 
     private void toggleModWithDependencies(Context context, ModInfo modInfo, int index) {
         if(!modInfo.disabled) {
-            List<ModInfo> deps = mDependencyScanner.getEnabledDependencies(modInfo);
+            List<ModInfo> deps = mDependencyChecker.getEnabledDependants(modInfo);
             if(deps != null && !deps.isEmpty()) {
                 new AlertDialog.Builder(context)
                         .setTitle(R.string.mod_manager_disable_title)
@@ -288,7 +285,7 @@ public class ModAdapter extends RecyclerView.Adapter<ModAdapter.ViewHolder> {
     }
 
     private void deleteModWithDependencies(Context context, ModInfo target) {
-        List<ModInfo> deps = mDependencyScanner.getEnabledDependencies(target);
+        List<ModInfo> deps = mDependencyChecker.getEnabledDependants(target);
         if(deps.isEmpty())
             new AlertDialog.Builder(context)
                 .setTitle(R.string.mod_manager_mod_delete_title)
