@@ -3,8 +3,10 @@ package git.artdeell.mojo.modding.modmanager;
 import android.util.Log;
 
 import java.io.File;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.List;
 
 import me.andreasmelone.basicmodinfoparser.modfile.ModFile;
@@ -28,13 +30,15 @@ public class ContainedModInfo extends ModInfo {
         List<BasicModInfo> infos = new ArrayList<>();
         infos.add(basicModInfo);
         try {
-            List<ModFile> inner = modFile.getJarInJars();
-            for (ModFile innerJar : inner) {
-                BasicModInfo[] innerInfos = innerJar.getInfo(platform);
-                infos.addAll(Arrays.asList(innerInfos));
+            Deque<ModFile> stack = new ArrayDeque<>(modFile.getJarInJars());
+            while (!stack.isEmpty()) {
+                ModFile innerJar = stack.removeFirst();
+                BasicModInfo[] inner = innerJar.getInfo(platform);
+                infos.addAll(Arrays.asList(inner));
+                stack.addAll(innerJar.getJarInJars());
             }
         } catch (RuntimeException e) {
-            Log.e("ContainedModInfo", "Failed to parse jar-in-jar of mod " + jarFile.getName(), e);
+            Log.e("ContainedModInfo", "Failed to parse jar-in-jars of mod " + jarFile.getName(), e);
         }
         basicModInfos = infos;
         modPlatform = platform;
