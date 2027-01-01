@@ -27,6 +27,7 @@ import git.artdeell.mojo.modding.modplatforms.models.ModrinthIndex;
 import git.artdeell.mojo.modding.modplatforms.models.SearchFilters;
 import git.artdeell.mojo.modding.modplatforms.models.SearchResult;
 import git.artdeell.mojo.utils.FileUtils;
+import git.artdeell.mojo.utils.GsonJsonUtils;
 import git.artdeell.mojo.utils.ZipUtils;
 
 import java.io.File;
@@ -107,16 +108,16 @@ public class ModrinthApi implements ModdingApi {
         return modrinthSearchResult;
     }
 
-    // TODO: check safety
     private ModDependency[] parseDependencies(JsonObject object) {
-        JsonArray deps = object.getAsJsonArray("dependencies");
-        if(deps == null) return new ModDependency[0];
+        JsonElement element = object.get("dependencies");
+        if(element == null || !element.isJsonArray()) return new ModDependency[0];
+        JsonArray deps = element.getAsJsonArray();
         List<ModDependency> depList = new ArrayList<>(deps.size());
         for(JsonElement e : deps) {
             JsonObject depObj = e.getAsJsonObject();
-            if(depObj == null || !depObj.get("dependency_type").getAsString().equals("required")) continue;
-            String id = depObj.get("project_id").getAsString();
-            String vid = depObj.get("version_id").getAsString();
+            if(depObj == null || "required".equals(GsonJsonUtils.getStringSafe(depObj, "dependency_type"))) continue;
+            String id = GsonJsonUtils.getStringSafe(depObj, "project_id");
+            String vid = GsonJsonUtils.getStringSafe(depObj, "version_id");
             // In the future we might support optional dependencies. So, in this case, you might want to pass real "required" tag here
             depList.add(new ModDependency(id, vid, true));
         }
@@ -194,11 +195,12 @@ public class ModrinthApi implements ModdingApi {
 
     @Override
     public ModDownload resolveDependency(ModSource source, ModDependency dep, SearchFilters filters) {
-        if(!Tools.isValidString(dep.projectId)) return null;
         if(Tools.isValidString(dep.versionId)) {
             JsonElement resp = mApiHandler.get(String.format("version/%s", dep.versionId), JsonObject.class);
+            if(resp == null || !resp.isJsonObject()) return null;
             return parseVersion(resp.getAsJsonObject());
         }
+        if(!Tools.isValidString(dep.projectId)) return null;
         JsonArray resp = mApiHandler.get(String.format("project/%s/version", dep.projectId), getSearchFiltersParams(filters), JsonArray.class);
         if(resp == null || resp.size() == 0) return null;
         for(JsonElement e : resp) {

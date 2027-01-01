@@ -175,8 +175,9 @@ public class CurseforgeApi implements ModdingApi {
     }
 
     private ModDependency[] parseDependencies(JsonObject mod) {
-        JsonArray depsArray = mod.getAsJsonArray("dependencies");
-        if(depsArray == null) return new ModDependency[0];
+        JsonElement element = mod.get("dependencies");
+        if(element == null || !element.isJsonArray()) return new ModDependency[0];
+        JsonArray depsArray = element.getAsJsonArray();
         List<ModDependency> deps = new ArrayList<>(depsArray.size());
         for(JsonElement e : depsArray) {
             JsonObject depObj = e.getAsJsonObject();
