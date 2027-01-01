@@ -115,7 +115,7 @@ public class ModrinthApi implements ModdingApi {
         List<ModDependency> depList = new ArrayList<>(deps.size());
         for(JsonElement e : deps) {
             JsonObject depObj = e.getAsJsonObject();
-            if(depObj == null || "required".equals(GsonJsonUtils.getStringSafe(depObj, "dependency_type"))) continue;
+            if(depObj == null || !"required".equals(GsonJsonUtils.getStringSafe(depObj, "dependency_type"))) continue;
             String id = GsonJsonUtils.getStringSafe(depObj, "project_id");
             String vid = GsonJsonUtils.getStringSafe(depObj, "version_id");
             // In the future we might support optional dependencies. So, in this case, you might want to pass real "required" tag here
