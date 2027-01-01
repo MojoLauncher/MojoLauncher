@@ -1,0 +1,96 @@
+package git.artdeell.mojo.fragments.modding;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ProgressBar;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import git.artdeell.mojo.MojoApplication;
+import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.instances.Instances;
+import git.artdeell.mojo.modding.modmanager.DependencyChecker;
+import git.artdeell.mojo.modding.modmanager.ModAdapter;
+import git.artdeell.mojo.modding.modmanager.ModInfo;
+import git.artdeell.mojo.modding.modmanager.ModScanner;
+
+import java.io.File;
+import java.util.List;
+
+import git.artdeell.mojo.R;
+import me.andreasmelone.basicmodinfoparser.platform.Platform;
+
+public class ModManagerFragment extends Fragment {
+    public static final String TAG = "ModManagerFragment";
+    private RecyclerView mModRecyclerView;
+    private ProgressBar mProgressBar;
+    private EditText mSearchEditText;
+    private File mModsFolder;
+
+    private Instance mInstance;
+
+    public ModManagerFragment() {
+        super(R.layout.fragment_mod_manager);
+    }
+
+    private void refreshModsList() {
+        mProgressBar.setVisibility(View.VISIBLE);
+        MojoApplication.sExecutorService.execute(()->{
+            Instance instance = Instances.loadSelectedInstance();
+            if(instance == null  || instance.moddingData == null || instance.moddingData.platform == null) {
+                Tools.runOnUiThread(() -> mProgressBar.setVisibility(View.GONE));
+                return;
+            }
+            Platform modPlatform = instance.moddingData.platform;
+            List<ModInfo> modInfoList = ModScanner.findMods(mModsFolder, modPlatform, instance.moddingData.gameVersion);
+            DependencyChecker checker = new DependencyChecker(modInfoList, instance.moddingData);
+            Tools.runOnUiThread(()->{
+                if(isRemoving() || isDetached()) return;
+                ModAdapter modAdapter = new ModAdapter(modInfoList, instance.moddingData, checker);
+                mModRecyclerView.setAdapter(modAdapter);
+                modAdapter.performSearch(m->true, mProgressBar);
+            });
+        });
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        mInstance = Instances.loadSelectedInstance();
+        mModsFolder = new File(mInstance.getGameDirectory(), "mods");
+        mModRecyclerView = view.findViewById(R.id.mod_manager_recyclerview);
+        mProgressBar = view.findViewById(R.id.search_mod_progressbar);
+        View mOverlay = view.findViewById(R.id.search_mod_overlay);
+        Button mImportButton = view.findViewById(R.id.mod_manager_import_button);
+        mImportButton.setOnClickListener(v->{
+            if(mInstance == null) {
+                throw new IllegalArgumentException("Instance is null!");
+            }
+            Bundle b = new Bundle();
+            Tools.swapFragment(requireActivity(), ModSearchFragment.class, ModSearchFragment.TAG, b);
+        });
+        mSearchEditText = view.findViewById(R.id.search_mod_edittext);
+        mSearchEditText.setOnEditorActionListener(((textView, i, keyEvent) -> {
+            String searchText = mSearchEditText.getText().toString().toLowerCase();
+            ModAdapter modAdapter = (ModAdapter) mModRecyclerView.getAdapter();
+            if(modAdapter != null) {
+                modAdapter.performSearch(m->m.searchTerms.contains(searchText), mProgressBar);
+            }
+            return true;
+        }));
+        mModRecyclerView.setLayoutManager(new LinearLayoutManager(view.getContext()));
+        Tools.setupOverlayView(mModRecyclerView, mOverlay);
+    }
+
+    @Override
+    public void onResume(){
+        super.onResume();
+        refreshModsList();
+    }
+}

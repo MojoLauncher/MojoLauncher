@@ -332,6 +332,7 @@
 
 
     <string name="hint_search_modpack">Search for modpacks</string>
+    <string name="hint_search_mods">Search for mods</string>
 
     <string name="preference_vulkan_driver_system_title">Use system Vulkan driver</string>
     <string name="preference_vulkan_driver_system_description">Force the launcher to use the system Vulkan driver. Affects anything that uses Vulkan API.</string>
@@ -512,6 +513,20 @@
     <string name="preference_show_memory_warning_summary">If enabled, displays the warning dialog that is shown during game launch if the amount of free memory is less than allocated to the game</string>
     <string name="option_do_not_show_again">Don\'t show again</string>
     <string name="loading_screen_title">Waiting for a game window to appear…</string>
+    <string name="vprof_editor_manage_mods">Manage mods</string>
+    <string name="mod_manager_import_mod">Import</string>
+    <string name="mod_manager_mod_corrupt">Corrupt mod</string>
+    <string name="mod_manager_mod_corrupt_cant_read">This file cannot be read</string>
+    <string name="mod_manager_mod_corrupt_not_a_mod">This file isn\'t a mod or isn\'t compatible with this mod loader</string>
+    <string name="mod_manager_mod_unknown_description">No description</string>
+    <string name="mod_manager_mod_unknown_version">Unknown version</string>
+    <string name="mod_manager_mod_delete_title">Delete mod</string>
+    <string name="mod_manager_mod_delete_message">Are you sure you want to delete this mod? You cannot undo this action.</string>
+    <string name="mod_manager_mod_delete_message_deps">Are you sure you want to delete this mod? The mod also has %1$d dependencies, you can either disable them or remove. You cannot undo the remove action.</string>
+    <string name="mod_manager_mod_disable">Disable</string>
+    <string name="mod_manager_mod_remove">Remove</string>
+    <string name="mod_manager_disable_title">Disable mod</string>
+    <string name="mod_manager_disable_message">Disabling this mod will also disable %1$d mods dependent on it. Do you want to continue?</string>
     <string name="loading_screen_booted">Ready - running on %1$s!</string>
     <string name="loading_screen_warning">If you are stuck here, the game might have crashed</string>
     <string name="preference_metadata_clear">Clear metadata cache</string>
@@ -566,4 +581,19 @@
     <string name="pref_clean_partfiles_subtitle">Clear partially downloaded game files. %.2f MB of space in use</string>
     <string name="clean_partfiles_wait">Clearing download cache…</string>
     <string name="warn_auth_type_missing">%s is not available, using local account</string>
+
+    <string name="mod_manager_search_mod_no_result">No mods found</string>
+    <string name="mod_manager_search_mod_error">Failed to find mods</string>
+    <string name="mod_manager_install_toast_success">Mod installed</string>
+    <string name="mod_manager_local_install">Add .jar</string>
+    <string name="mod_manager_deps_checking">Checking mod dependencies…</string>
+    <string name="mod_manager_deps_resolving">Resolving mod dependencies…</string>
+    <string name="mod_manager_deps_report_title">Missing dependencies</string>
+    <string name="mod_manager_deps_report_mod">%1$s (%2$s):</string>
+    <string name="mod_manager_deps_report_missing"> - %1$s: missing or disabled</string>
+    <string name="mod_manager_deps_report_version_mismatch"> - %1$s: wrong version (needed: %2$s)</string>
+    <string name="mod_manager_deps_report_suggest">It\'s not possible to use this mod without downloading dependencies. Get them from Modrinth or CurseForge</string>
+    <string name="mod_manager_deps_modapi_title">Dependencies required</string>
+    <string name="mod_manager_deps_modapi_message">The mod you\'re installing requires %1$d additional mods to work:\n%2$s\nDo you wish to continue?</string>
+    <string name="mod_manager_deps_modapi_installing">Installing %1$d dependent mod(s)</string>
 </resources>

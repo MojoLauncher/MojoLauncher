@@ -30,14 +30,14 @@ import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
 import git.artdeell.mojo.extra.ExtraListener;
 import git.artdeell.mojo.fragments.MainMenuFragment;
-import git.artdeell.mojo.fragments.MicrosoftLoginFragment;
-import git.artdeell.mojo.fragments.SelectAuthFragment;
+import git.artdeell.mojo.fragments.auth.MicrosoftLoginFragment;
+import git.artdeell.mojo.fragments.auth.SelectAuthFragment;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.InstanceInstaller;
 import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.utils.lifecycle.ContextAwareDoneListener;
 import git.artdeell.mojo.utils.lifecycle.ContextExecutor;
-import git.artdeell.mojo.modding.modpacks.imagecache.IconCacheJanitor;
+import git.artdeell.mojo.modding.modplatforms.imagecache.IconCacheJanitor;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.prefs.screens.LauncherPreferenceFragment;
 import git.artdeell.mojo.progresskeeper.ProgressKeeper;
@@ -202,6 +202,8 @@ public class LauncherActivity extends BaseActivity {
         mProgressLayout.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
         mProgressLayout.observe(ProgressLayout.INSTANCE_INSTALL);
         mProgressLayout.observe(ProgressLayout.DATA_MIGRATION);
+        mProgressLayout.observe(ProgressLayout.MOD_INSTALL);
+        mProgressLayout.observe(ProgressLayout.MOD_DEP);
     }
 
     @Override
