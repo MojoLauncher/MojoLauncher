@@ -274,7 +274,7 @@
     <string name="mod_dl_install_optifine">Установить OptiFine</string>
     <string name="hint_search_modpack">Поиск сборок</string>
     <string name="hint_search_mods">Поиск модов</string>
-    <string name="vprof_editor_manage_mods">Manage mods</string>
+    <string name="vprof_editor_manage_mods">Управление модами</string>
     <string name="mod_manager_import_mod">Добавить</string>
     <string name="mod_manager_mod_corrupt">Повреждённый мод</string>
     <string name="mod_manager_mod_corrupt_cant_read">Файл не может быть прочитан</string>
@@ -519,6 +519,13 @@
     <string name="mod_deps_report_version_mismatch"> - %1$s: неверная версия (требуется: %2$s)</string>
     <string name="mod_deps_report_suggest">Данный мод невозможно использовать без установки зависимостей. Загрузите их с Modrinth или CurseForge</string>
     <string name="mod_deps_modapi_title">Требуются зависимости</string>
-    <string name="mod_deps_modapi_message">Мод, который вы устанавливаете, требует %1$d мод(ов) для работы: \n%2$s\nВы желаете продолжить?</string>
+    <string name="mod_deps_modapi_message">Мод, который вы устанавливаете, требует %1$d мод(ов) для работы: \n%2$s\nВы хотите продолжить?</string>
     <string name="mod_deps_modapi_installing">Установка %1$d мод(ов)</string>
+    <string name="mod_manager_mod_delete_title">Удаление мода</string>
+    <string name="mod_manager_mod_delete_message">Вы действительно хотите удалить данный мод? Это действие нельзя отменить.</string>
+    <string name="mod_manager_mod_delete_message_deps">Вы действительно хотите удалить данный мод? Он также имеет %1$d зависимость(ей), вы можете отключить или удалить их. Удаление нельзя отменить.</string>
+    <string name="mod_manager_mod_disable">Отключить</string>
+    <string name="mod_manager_mod_remove">Удалить</string>
+    <string name="mod_manager_disable_title">Отключение мода</string>
+    <string name="mod_manager_disable_message">Отключение этого мода также отключит %1$d модов, которые зависят от него. Вы хотите продолжить?</string>
 </resources>
