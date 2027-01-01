@@ -225,8 +225,10 @@ public class ModAdapter extends RecyclerView.Adapter<ModAdapter.ViewHolder> {
 
     private void postCheckDependencies(DependencyChecker.Result result) {
         ProgressLayout.clearProgress(ProgressLayout.MOD_DEP);
-        notifyDataSetChanged();
-        if(result != null && result.hasMissingDeps()) DependencyChecker.Result.showReport(result);
+        if(result != null && result.hasMissingDeps()) {
+            notifyDataSetChanged(); // We call checkAndDisable below. So kinda need to update the dataset too
+            DependencyChecker.Result.showReport(result);
+        }
     }
 
     private void checkDependencies() {
@@ -266,6 +268,7 @@ public class ModAdapter extends RecyclerView.Adapter<ModAdapter.ViewHolder> {
         }
         if(toggleMod(modInfo)) {
             notifyItemChanged(index);
+            // There are still some edge cases uncaught by enabled dependants check
             checkDependencies();
         }
     }
