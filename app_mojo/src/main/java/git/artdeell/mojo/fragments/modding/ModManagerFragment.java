@@ -49,7 +49,7 @@ public class ModManagerFragment extends Fragment {
                 return;
             }
             Platform modPlatform = instance.moddingData.platform;
-            List<ModInfo> modInfoList = ModScanner.findMods(mModsFolder, modPlatform);
+            List<ModInfo> modInfoList = ModScanner.findMods(mModsFolder, modPlatform, instance.moddingData.gameVersion);
             DependencyChecker checker = new DependencyChecker(modInfoList, instance.moddingData);
             Tools.runOnUiThread(()->{
                 if(isRemoving() || isDetached()) return;

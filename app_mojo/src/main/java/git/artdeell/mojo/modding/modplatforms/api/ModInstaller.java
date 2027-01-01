@@ -164,7 +164,7 @@ public class ModInstaller {
             new ModsDownloader().download(tasks);
 
             ProgressLayout.setProgress(ProgressLayout.MOD_INSTALL, 0, R.string.mod_manager_deps_checking);
-            List<ModInfo> modInfos = ModScanner.findMods(modsDir, to.moddingData.platform);
+            List<ModInfo> modInfos = ModScanner.findMods(modsDir, to.moddingData.platform, to.moddingData.gameVersion);
             if(modInfos != null) {
                 DependencyChecker.Result result = new DependencyChecker(modInfos, to.moddingData).checkAndDisable();
                 if(result.hasMissingDeps()) DependencyChecker.Result.showReport(result);

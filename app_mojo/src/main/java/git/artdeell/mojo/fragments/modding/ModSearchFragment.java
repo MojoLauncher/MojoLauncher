@@ -82,7 +82,7 @@ public class ModSearchFragment extends BaseSearchFragment {
         try {
             File modsDir = new File(instance.getGameDirectory(), "mods");
             // TODO: Might be better to handoff scanned mod list from mod manager fragment. Somehow.
-            List<ModInfo> modInfos = ModScanner.findMods(modsDir, instance.moddingData.platform);
+            List<ModInfo> modInfos = ModScanner.findMods(modsDir, instance.moddingData.platform, instance.moddingData.gameVersion);
             if(modInfos == null) return;
             // TODO: THIS IS HELLA SLOW!!! FOR NOW
             DependencyChecker.Result result = new DependencyChecker(modInfos, instance.moddingData).check();

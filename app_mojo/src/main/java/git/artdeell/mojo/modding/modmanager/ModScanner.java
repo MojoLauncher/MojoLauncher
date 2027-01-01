@@ -26,17 +26,19 @@ public class ModScanner {
         DumbZipFactory.use();
     }
     private final Platform mPlatform;
+    private final String mGameVersion;
     private final ArrayList<ModInfo> mList;
     private ModInfo[] mModInfos;
-    private ModScanner(Platform mPlatform, ArrayList<ModInfo> mList) {
+    private ModScanner(Platform mPlatform, ArrayList<ModInfo> mList, String mGameVersion) {
         this.mPlatform = mPlatform;
         this.mList = mList;
+        this.mGameVersion = mGameVersion;
     }
 
-    public static List<ModInfo> findMods(File directory, Platform platform) {
+    public static List<ModInfo> findMods(File directory, Platform platform, String gameVersion) {
         ArrayList<ModInfo> modInfos = new ArrayList<>();
         try {
-            new ModScanner(platform, modInfos).findModFiles(directory);
+            new ModScanner(platform, modInfos, gameVersion).findModFiles(directory);
         }catch (InterruptedException e) {
             return null;
         }
@@ -45,8 +47,11 @@ public class ModScanner {
 
     private void findModFiles(File directory) throws InterruptedException{
         File[] files = directory.listFiles(((file,name) -> name.endsWith(".jar") || name.endsWith(".jar.disabled")));
-        File[] directories = directory.listFiles(File::isDirectory);
-        if(directories != null) for(File f : directories) findModFiles(f);
+        if(mPlatform != Platform.FABRIC && mPlatform != Platform.QUILT) {
+            File versionSpecificDir = new File(directory, mGameVersion);
+            if(versionSpecificDir.isDirectory()) findModFiles(versionSpecificDir);
+        }
+
         if(files == null) return;
         mModInfos = new ModInfo[files.length];
         try(ExecutorService executorService = Executors.newFixedThreadPool(4)) {
