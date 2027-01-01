@@ -227,6 +227,7 @@ public class DependencyChecker {
     public List<ModInfo> getEnabledDependants(ModInfo mi) {
         List<ModInfo> result = new ArrayList<>();
         List<String> targetProvides = getOrCreateProvides(mi);
+        if(targetProvides == null) return Collections.emptyList();
         Set<ModInfo> removed = new HashSet<>();
         removed.add(mi);
         Set<String> lostIds = new HashSet<>(targetProvides);
