@@ -72,6 +72,7 @@ public class ModInstaller {
             if (current.deps == null) continue;
             for (ModDependency dependency : current.deps) {
                 String key = dependency.projectId != null ? dependency.projectId : dependency.versionId;
+                if(key == null) continue; // Not handling that
                 key = key.toLowerCase(Locale.ROOT);
                 if (!visited.add(key)) continue;
                 ModDownload depDownload = api.resolveDependency(detail, dependency, filters);
